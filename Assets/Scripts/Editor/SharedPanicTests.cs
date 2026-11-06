@@ -357,15 +357,17 @@ public class SharedPanicTests
     }
 
     [Test]
-    public void EnemyLethargyHalvesDamageButKeepsAttacking()
+    public void EnemyLethargySkipsAttackPatternsOrIdles()
     {
-        var player = Unit(false);
+        Unit(false);
         var ai = EnemyWithPatterns(out var enemy, true, false);
         Panic(enemy, PanicType.Lethargy);
         Assert.IsTrue(ai.PrepareTurn());
-        Assert.AreEqual(0, PreparedIndex(ai), "Attack patterns stay usable");
-        ai.ExecuteTurn();
-        Assert.AreEqual(99f, player.status.currentHp, "3 damage −50% = 1.5 → 1");
+        Assert.AreEqual(1, PreparedIndex(ai), "Uses the non-attack pattern");
+
+        var idle = EnemyWithPatterns(out var attacker, true, true);
+        Panic(attacker, PanicType.Lethargy);
+        Assert.IsFalse(idle.PrepareTurn(), "No usable pattern → no action");
     }
 
     [Test]
