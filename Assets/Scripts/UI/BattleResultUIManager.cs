@@ -41,15 +41,30 @@ namespace UI
         {
             if (_targetCanvas != null) return _targetCanvas;
 
-            _targetCanvas = FindObjectOfType<Canvas>();
-            if (_targetCanvas != null) return _targetCanvas;
-
-            GameObject canvasObj = new GameObject("BattleResultCanvas");
-            _targetCanvas = canvasObj.AddComponent<Canvas>();
+            // A character canvas can render behind the HUD; a tooltip canvas has no raycaster.
+            // Results need their own visible, clickable overlay regardless of discovery order.
+            GameObject canvasObj = new GameObject("BattleResultCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(canvasObj, gameObject.scene);
+            _targetCanvas = canvasObj.GetComponent<Canvas>();
             _targetCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvasObj.AddComponent<CanvasScaler>();
-            canvasObj.AddComponent<GraphicRaycaster>();
+            _targetCanvas.sortingOrder = 400;
+            var scaler = canvasObj.GetComponent<CanvasScaler>();
+            scaler.enabled = false;
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = .5f;
+            scaler.enabled = true;
             return _targetCanvas;
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+            if (_targetCanvas != null)
+            {
+                if (Application.isPlaying) Destroy(_targetCanvas.gameObject);
+                else DestroyImmediate(_targetCanvas.gameObject);
+            }
         }
 
         private TMP_FontAsset GetFontAsset()

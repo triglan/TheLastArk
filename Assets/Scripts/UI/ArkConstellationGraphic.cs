@@ -6,48 +6,24 @@ using UnityEngine.UI;
 
 namespace TheLastArk.UI
 {
-    public enum ArkVisual { Nebula, DistantStars, NearStars, Constellation, Star, Symbol }
+    public enum ArkVisual { DistantStars = 1, NearStars = 2, Constellation = 3, Symbol = 5 }
 
-    /// <summary>Native UI geometry: no per-frame textures, materials, or star GameObjects.</summary>
+    /// <summary>Draws each star field as one mesh, along with separate route and node glyph graphics.</summary>
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class ArkConstellationGraphic : UnityEngine.UI.MaskableGraphic
     {
         public ArkVisual visual;
         public ArkNodeKind symbol;
-        public bool major;
-        public bool compact;
-        public bool highlighted;
+        public Sprite starSprite;
+        public override Texture mainTexture => starSprite != null ? starSprite.texture : base.mainTexture;
         public string selectedId;
         protected override void OnPopulateMesh(VertexHelper vh)
         {
             vh.Clear();
             Rect r = rectTransform.rect;
-            if (visual == ArkVisual.Nebula)
+            if (visual == ArkVisual.DistantStars || visual == ArkVisual.NearStars)
             {
-                var random = new System.Random(417);
-                for (int i = 0; i < 22; i++)
-                {
-                    float t = i / 21f;
-                    Vector2 p = new Vector2(r.xMin + r.width * t, r.yMin + r.height * (.26f + t * .42f + (float)random.NextDouble() * .18f));
-                    Color c = Color.Lerp(new Color(.12f,.19f,.42f,.24f), new Color(.24f,.10f,.35f,.20f), (float)random.NextDouble());
-                    Glow(vh, p, new Vector2(r.width * .21f, r.height * .29f), c);
-                }
-                Glow(vh, new Vector2(r.xMin+r.width*.36f,r.yMin+r.height*.54f), new Vector2(r.width*.32f,r.height*.32f), new Color(.12f,.32f,.42f,.12f));
-            }
-            else if (visual == ArkVisual.DistantStars || visual == ArkVisual.NearStars)
-            {
-                bool near = visual == ArkVisual.NearStars;
-                var random = new System.Random(near ? 144 : 732);
-                int count = near ? 65 : 330;
-                for (int i = 0; i < count; i++)
-                {
-                    Vector2 p = new Vector2(Mathf.Lerp(r.xMin,r.xMax,(float)random.NextDouble()),Mathf.Lerp(r.yMin,r.yMax,(float)random.NextDouble()));
-                    float size = near ? 1.1f + (float)random.NextDouble()*1.7f : .5f + (float)random.NextDouble()*.8f;
-                    Color c = new Color(.88f,.94f,1f, (near ? .25f : .10f) + (float)random.NextDouble()*.45f);
-                    Glow(vh,p,Vector2.one*size*2.5f,new Color(c.r,c.g,c.b,c.a*.28f),2,8);
-                    Diamond(vh,p,new Vector2(size,size),c);
-                    if (near && i%5==0) { Line(vh,p-Vector2.right*size*3,p+Vector2.right*size*3,.6f,c); Line(vh,p-Vector2.up*size*4,p+Vector2.up*size*4,.6f,c); }
-                }
+                DrawStarField(vh, r, visual == ArkVisual.NearStars);
             }
             else if (visual == ArkVisual.Constellation)
             {
@@ -67,45 +43,32 @@ namespace TheLastArk.UI
                         Connection(vh, r, parent.position, node, open, route.Contains(node.id) && route.Contains(id));
                     }
                 }
-                var origin = r.min + Vector2.Scale(r.size, ArkProgressionConfig.Origin);
-                Glow(vh, origin, Vector2.one * 22, new Color(.6f,.8f,1f,.3f));
-                Diamond(vh, origin, new Vector2(3,9), new Color(.8f,.9f,1f,.9f));
-                Diamond(vh, origin, new Vector2(9,3), new Color(.8f,.9f,1f,.9f));
-            }
-            else if (visual == ArkVisual.Star)
-            {
-                float radius=Mathf.Min(r.width,r.height)*.5f;
-                if (compact)
-                {
-                    Glow(vh, r.center, Vector2.one * radius, color * new Color(1,1,1,.42f));
-                    for (int i=0;i<4;i++)
-                    {
-                        float angle=i*Mathf.PI*.5f;
-                        var direction=new Vector2(Mathf.Cos(angle),Mathf.Sin(angle));
-                        var side=new Vector2(-direction.y,direction.x)*radius*.055f;
-                        Triangle(vh,r.center+direction*radius*.25f-side,r.center+direction*radius*(major?1f:.88f),r.center+direction*radius*.25f+side,color);
-                    }
-                    if (highlighted) Ring(vh,r.center,radius*.65f,.8f,color*new Color(1,1,1,.55f));
-                    return;
-                }
-                Glow(vh,r.center,Vector2.one*radius,color*new Color(1,1,1,.25f));
-                Glow(vh,r.center,Vector2.one*radius*.5f,color*new Color(1,1,1,.25f));
-                Ring(vh,r.center,radius*.39f,1f,color*new Color(1,1,1,.7f));
-                Ring(vh,r.center,radius*.47f,.7f,color*new Color(1,1,1,.22f));
-                for(int i=0;i<4;i++)
-                {
-                    float angle=i*Mathf.PI*.5f;
-                    Vector2 direction=new Vector2(Mathf.Cos(angle),Mathf.Sin(angle));
-                    Vector2 side=new Vector2(-direction.y,direction.x)*radius*.025f;
-                    Triangle(vh,r.center+direction*radius*.45f-side,r.center+direction*radius*(major ? .94f : .75f),r.center+direction*radius*.45f+side,color*new Color(1,1,1,.85f));
-                }
-                if(major) for(int i=0;i<4;i++)
-                {
-                    float angle=(i+.5f)*Mathf.PI*.5f;var p=r.center+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*radius*.48f;
-                    Diamond(vh,p,Vector2.one*2f,color);
-                }
             }
             else DrawSymbol(vh,r.center,Mathf.Min(r.width,r.height)*.43f);
+        }
+
+        private void DrawStarField(VertexHelper vh, Rect rect, bool near)
+        {
+            // A fixed seed keeps the sky stable when the canvas changes resolution.
+            var random = new System.Random(near ? 144 : 732);
+            var uv = starSprite != null ? UnityEngine.Sprites.DataUtility.GetOuterUV(starSprite) : new Vector4(0, 0, 1, 1);
+            int count = near ? 48 : 180;
+            for (int i = 0; i < count; i++)
+            {
+                float x = Mathf.Lerp(rect.xMin, rect.xMax, (float)random.NextDouble());
+                float y = Mathf.Lerp(rect.yMin, rect.yMax, (float)random.NextDouble());
+                float size = near ? Mathf.Lerp(5f, 11f, (float)random.NextDouble())
+                                  : Mathf.Lerp(1.5f, 4f, (float)random.NextDouble());
+                if (near && i % 8 == 0) size *= 1.65f;
+                Color tint = new Color(.83f, .92f, 1f, Mathf.Lerp(near ? .38f : .22f, near ? .85f : .52f, (float)random.NextDouble()));
+                int start = vh.currentVertCount;
+                vh.AddVert(new Vector2(x-size, y-size), tint, new Vector2(uv.x,uv.y));
+                vh.AddVert(new Vector2(x-size, y+size), tint, new Vector2(uv.x,uv.w));
+                vh.AddVert(new Vector2(x+size, y+size), tint, new Vector2(uv.z,uv.w));
+                vh.AddVert(new Vector2(x+size, y-size), tint, new Vector2(uv.z,uv.y));
+                vh.AddTriangle(start, start+1, start+2);
+                vh.AddTriangle(start, start+2, start+3);
+            }
         }
 
         private static void CollectRoute(ArkProgressionConfig config, string id, HashSet<string> route)
@@ -197,18 +160,7 @@ namespace TheLastArk.UI
 
         private static void Box(VertexHelper vh,Vector2 p,Vector2 s,float w,Color c){Line(vh,p+new Vector2(-s.x,-s.y),p+new Vector2(s.x,-s.y),w,c);Line(vh,p+new Vector2(s.x,-s.y),p+s,w,c);Line(vh,p+s,p+new Vector2(-s.x,s.y),w,c);Line(vh,p+new Vector2(-s.x,s.y),p-s,w,c);}
         private static void Ring(VertexHelper vh,Vector2 p,float r,float width,Color c){for(int i=0;i<64;i++){float a=i/64f*Mathf.PI*2,b=(i+1)/64f*Mathf.PI*2;Line(vh,p+new Vector2(Mathf.Cos(a),Mathf.Sin(a))*r,p+new Vector2(Mathf.Cos(b),Mathf.Sin(b))*r,width,c);}}
-        private static void Glow(VertexHelper vh,Vector2 p,Vector2 size,Color c,int rings=5,int segments=24)
-        {
-            for(int ring=0;ring<rings;ring++)for(int i=0;i<segments;i++)
-            {
-                float a=i/(float)segments*Mathf.PI*2,b=(i+1)/(float)segments*Mathf.PI*2,t0=ring/(float)rings,t1=(ring+1)/(float)rings;
-                Color inner=c;inner.a*=Mathf.Pow(1-t0,2.4f);Color outer=c;outer.a*=Mathf.Pow(1-t1,2.4f);
-                Vector2 d0=Vector2.Scale(new Vector2(Mathf.Cos(a),Mathf.Sin(a)),size),d1=Vector2.Scale(new Vector2(Mathf.Cos(b),Mathf.Sin(b)),size);
-                Quad(vh,p+d0*t0,p+d0*t1,p+d1*t1,p+d1*t0,inner,outer,outer,inner);
-            }
-        }
         private static void Diamond(VertexHelper vh,Vector2 p,Vector2 s,Color c)=>Quad(vh,p+new Vector2(0,s.y),p+new Vector2(s.x,0),p-new Vector2(0,s.y),p-new Vector2(s.x,0),c,c,c,c);
-        private static void Triangle(VertexHelper vh,Vector2 a,Vector2 b,Vector2 c,Color tint){int start=vh.currentVertCount;vh.AddVert(a,tint,Vector2.zero);vh.AddVert(b,tint,Vector2.zero);vh.AddVert(c,tint,Vector2.zero);vh.AddTriangle(start,start+1,start+2);}
         private static void Line(VertexHelper vh,Vector2 a,Vector2 b,float width,Color c){Vector2 d=(b-a).normalized;Vector2 n=new Vector2(-d.y,d.x)*width*.5f;Quad(vh,a+n,b+n,b-n,a-n,c,c,c,c);}
         private static void Quad(VertexHelper vh,Vector2 a,Vector2 b,Vector2 c,Vector2 d,Color ca,Color cb,Color cc,Color cd){int n=vh.currentVertCount;vh.AddVert(a,ca,Vector2.zero);vh.AddVert(b,cb,Vector2.zero);vh.AddVert(c,cc,Vector2.zero);vh.AddVert(d,cd,Vector2.zero);vh.AddTriangle(n,n+1,n+2);vh.AddTriangle(n,n+2,n+3);}
     }

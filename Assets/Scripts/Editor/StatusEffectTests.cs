@@ -52,17 +52,34 @@ public class StatusEffectTests
     }
 
     [Test]
-    public void InstancesExpireSeparatelyAndMaxTypeChanges()
+    public void OnlyPhysicalHealthHitsTriggerBleedAndSpendOneFromTheTotal()
     {
-        var unit = Unit(false);
-        unit.status.ApplyStatusEffect(EffectType.Bleed, 5f, 2);
-        unit.status.ApplyStatusEffect(EffectType.Bleed, 8f, 1);
-        Assert.AreEqual(8f, unit.status.GetStatusValue(EffectType.Bleed), "Max-type uses the largest instance");
+        var unit = Unit(false, armor: 20);
+        var attacker = Unit(true);
+        for (int i = 0; i < 3; i++)
+            unit.status.ApplyStatusEffect(EffectType.Bleed, 2f, 1, StatusDurationType.Turns);
+        unit.status.TickSideTurnEnd();
+        unit.ResolveActionStatusEffects();
         StatusEffectPhaseHandler.ProcessAll(new List<BattleCharacter> { unit });
-        Assert.AreEqual(92f, unit.status.currentHp, "Bleed deals the largest value once at round end");
-        Assert.AreEqual(5f, unit.status.GetStatusValue(EffectType.Bleed), "The 1-turn instance expired; the max changes");
-        StatusEffectPhaseHandler.ProcessAll(new List<BattleCharacter> { unit });
-        Assert.AreEqual(87f, unit.status.currentHp);
+        Assert.AreEqual(100f, unit.status.currentHp);
+        unit.ReceiveDamage(20f, attacker, DamageType.Physical);
+        unit.status.ApplyStatusEffect(EffectType.Shield, 3f, 1);
+        unit.ReceiveDamage(22f, attacker, DamageType.Physical);
+        Assert.AreEqual(100f, unit.status.currentHp);
+        unit.ReceiveDamage(10f, attacker, DamageType.Magical);
+        unit.ReceiveDamage(1f, attacker, DamageType.True);
+        Assert.AreEqual(6f, unit.status.GetStatusValue(EffectType.Bleed));
+        unit.status.ApplyStatusEffect(EffectType.Shield, 1f, 1);
+        float hp = unit.status.currentHp;
+        unit.ReceiveDamage(22f, attacker, DamageType.Physical);
+        Assert.AreEqual(hp - 1f - 6f, unit.status.currentHp, "The point that penetrates the shield triggers all six bleed");
+        Assert.AreEqual(5f, unit.status.GetStatusValue(EffectType.Bleed));
+        for (int bleed = 5; bleed >= 1; bleed--)
+        {
+            hp = unit.status.currentHp;
+            unit.ReceiveDamage(21f, attacker, DamageType.Physical);
+            Assert.AreEqual(hp - 1f - bleed, unit.status.currentHp);
+        }
         Assert.IsNull(unit.status.GetStatus(EffectType.Bleed));
     }
 
@@ -138,7 +155,7 @@ public class StatusEffectTests
     }
 
     [Test]
-    public void FearScalesWithLostSanityAndDespairReducesSanityHealing()
+    public void FearScalesWithLostSanityAndAllowsFullMentalHealing()
     {
         var unit = Unit(false);
         unit.status.currentMental = 50f;
@@ -147,9 +164,8 @@ public class StatusEffectTests
         StatusEffectPhaseHandler.ProcessAll(new List<BattleCharacter> { unit });
         Assert.AreEqual(44f, unit.status.currentMental, "4 x (1 + 50/100) = 6");
 
-        unit.status.ApplyStatusEffect(EffectType.Despair, 30f, 2);
-        unit.status.ApplyStatusEffect(EffectType.Despair, 20f, 2);
-        Assert.AreEqual(5f, unit.ReceiveMentalHeal(11f), "50% summed, floored (5.5 -> 5)");
+        Assert.AreEqual(11f, unit.ReceiveMentalHeal(11f));
+        Assert.AreEqual(55f, unit.status.currentMental);
     }
 
     [Test]
@@ -158,7 +174,7 @@ public class StatusEffectTests
         var unit = Unit(false);
         unit.status.ApplyStatusEffect(EffectType.Shield, 3f, 1);
         unit.status.ApplyStatusEffect(EffectType.Shield, 4f, 1);
-        unit.status.ApplyStatusEffect(EffectType.Bleed, 5f, 2);
+        unit.status.ApplyStatusEffect(EffectType.Poison, 5f, 2);
         StatusEffectPhaseHandler.ProcessAll(new List<BattleCharacter> { unit });
         Assert.AreEqual(100f, unit.status.currentHp);
         Assert.AreEqual(2f, unit.status.GetStatusValue(EffectType.Shield));
@@ -240,14 +256,14 @@ public class StatusEffectTests
     }
 
     [Test]
-    public void BleedExtraAndPressureFireAfterAction()
+    public void PressureFiresAfterActionWhileBleedWaitsForAPhysicalHit()
     {
         var unit = Unit(false);
         unit.status.ApplyStatusEffect(EffectType.Bleed, 5f, 2);
         unit.status.ApplyStatusEffect(EffectType.Pressure, 3f, 2);
         unit.status.ApplyStatusEffect(EffectType.Pressure, 4f, 1);
         unit.ResolveActionStatusEffects();
-        Assert.AreEqual(98f, unit.status.currentHp, "Extra bleed n/2 floored");
+        Assert.AreEqual(100f, unit.status.currentHp);
         Assert.AreEqual(96f, unit.status.currentMental, "Pressure uses the largest instance");
     }
 

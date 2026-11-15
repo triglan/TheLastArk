@@ -42,14 +42,14 @@ namespace TheLastArk.Battle
         /// <summary>Max-type: the largest active instance applies. Everything else sums.</summary>
         public static bool IsMaxType(EffectType type)
         {
-            return type == EffectType.Bleed || type == EffectType.Fear
+            return type == EffectType.Fear
                 || type == EffectType.Pressure || type == EffectType.Frost;
         }
 
         /// <summary>Applied at round end, then decremented. Other turn effects tick at their side's turn end.</summary>
         public static bool TicksAtRoundEnd(EffectType type)
         {
-            return type == EffectType.Bleed || type == EffectType.Poison
+            return type == EffectType.Poison
                 || type == EffectType.Burn || type == EffectType.Fear;
         }
 

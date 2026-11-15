@@ -79,13 +79,12 @@ namespace TheLastArk.UI
 
         private void CreateUI()
         {
-            popupPanel = ManagementDialog.Create(HudCanvasUtility.FindOverlayCanvas(), "ShopPopup", "마을 상점", "TRADING POST  /  소모품 · 유물", Hide, 0.08f, out var window);
+            popupPanel = ManagementDialog.Create(HudCanvasUtility.FindOverlayCanvas(), "ShopPopup", "마을 상점", "소모품 · 유물 거래", Hide, 0.08f, out var window, facility: "Shop");
             var toolbar = ManagementDialog.Toolbar(window);
-            balanceText = ManagementTheme.Label(toolbar, "", 25, ManagementTheme.Gold);
-            ManagementTheme.Place(balanceText.rectTransform, Vector2.zero, new Vector2(0.28f, 1), new Vector2(18, 0), Vector2.zero);
+            balanceText = ManagementDialog.GoldBalance(toolbar);
             capacityText = ManagementTheme.Label(toolbar, "", 19, ManagementTheme.Muted);
             ManagementTheme.Place(capacityText.rectTransform, new Vector2(0.28f, 0), new Vector2(0.7f, 1));
-            refreshBtn = ManagementTheme.Button(toolbar, "RefreshButton", "", OnClickRefresh);
+            refreshBtn = CommonMenuSkin.CommandButton(toolbar, "RefreshButton", "", OnClickRefresh);
             ManagementTheme.Place((RectTransform)refreshBtn.transform, new Vector2(1, 0), Vector2.one, new Vector2(-300, 7), new Vector2(-8, -7));
             refreshBtnText = refreshBtn.GetComponentInChildren<TextMeshProUGUI>();
             var body = ManagementDialog.Body(window);
@@ -230,7 +229,7 @@ namespace TheLastArk.UI
                 child.gameObject.SetActive(false); Destroy(child.gameObject);
             }
             var resources = ResourceManager.Instance;
-            balanceText.text = $"보유 골드   {resources.Gold:N0} G";
+            balanceText.text = resources.Gold.ToString("N0");
             capacityText.text = $"소모품  {resources.Consumables.Count} / {ResourceManager.ConsumableCapacity}   ·   유물  {resources.Relics.Count}";
             refreshBtnText.text = remainingRefreshes > 0 ? $"상품 교체 · 무료 {remainingRefreshes}회" : "상품 교체 · 50 G";
             refreshBtn.interactable = remainingRefreshes > 0 || resources.CanAfford(50);

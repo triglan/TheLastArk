@@ -15,7 +15,7 @@ MonoBehaviour:
   relicID: Relic_SharpNail
   relicName: "\uB0A0\uCE74\uB85C\uC6B4 \uBABB"
   description: "\uC544\uAD70 \uACF5\uACA9 \uC2A4\uD0AC\uC758 \uBB3C\uB9AC \uD53C\uD574 \uB300\uC0C1\uC5D0\uAC8C \uACE0\uC815 \uD53C\uD574 1 (\uB300\uC0C1\uBCC4 \uC2A4\uD0AC\uB2F9 1\uD68C, \uBC29\uC5B4\u00B7\uCE58\uBA85 \uBBF8\uC801\uC6A9, \uBCF4\uD638\uB9C9 \uD761\uC218 \uAC00\uB2A5)."
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 99437bd895364332a5ccdeec75420732, type: 3}
   rarity: 0
   effectType: 21
   effectValue: 1

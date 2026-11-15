@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e58538d277b4684b9e7064eb9219a9c, type: 3}
+  m_Name: CrewStatIcons
+  m_EditorClassIdentifier: 
+  icons:
+  - {fileID: 21300000, guid: ad28450e3034ef347a50a11bf820fd9b, type: 3}
+  - {fileID: 21300000, guid: b474c2fdbc6e4fb458f40903f4a5aa2d, type: 3}
+  - {fileID: 21300000, guid: c1d2cb58135e2a546b0b5bdc721279cf, type: 3}
+  - {fileID: 21300000, guid: 7f7b11bcafa7c7a4ab81520950c0316b, type: 3}
+  - {fileID: 21300000, guid: 7aad8177f7dae2047b1b46d4644cff2b, type: 3}
+  - {fileID: 21300000, guid: 8c1db96e3fa283c42866bed6d9146430, type: 3}
+  - {fileID: 21300000, guid: 47903af949922f04e84251f510839724, type: 3}

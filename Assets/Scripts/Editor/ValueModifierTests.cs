@@ -33,7 +33,7 @@ public class ValueModifierTests
     [Test]
     public void StatusClassification()
     {
-        Assert.IsTrue(StatusRules.IsMaxType(EffectType.Bleed));
+        Assert.IsFalse(StatusRules.IsMaxType(EffectType.Bleed));
         Assert.IsTrue(StatusRules.IsMaxType(EffectType.Frost));
         Assert.IsFalse(StatusRules.IsMaxType(EffectType.Poison));
         Assert.IsFalse(StatusRules.IsMaxType(EffectType.Strength));

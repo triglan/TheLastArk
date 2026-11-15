@@ -74,7 +74,7 @@ public class ActiveStatusEffect
     public string GetDurationText()
     {
         if (effectType == EffectType.Evasion) return $"{(secondaryValue == 1f ? "모든 피해" : secondaryValue == 2f ? "물리 피해" : "체력 피해")} {remainingCharges}회 · 다음 자기 턴까지";
-        switch (durationType)
+        switch (CharacterStatus.ResolveDurationType(effectType, durationType))
         {
             case StatusDurationType.Permanent: return "영구";
             case StatusDurationType.Charges: return $"{remainingCharges}회";
@@ -112,7 +112,6 @@ public class ActiveStatusEffect
             case EffectType.Frost: return "냉기";
             case EffectType.Fear: return "공포";
             case EffectType.Pressure: return "압박";
-            case EffectType.Despair: return "절망";
             case EffectType.Confusion: return "혼란";
             case EffectType.Blockade: return "봉쇄";
             case EffectType.Fatigue: return "피로";

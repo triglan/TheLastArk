@@ -73,16 +73,16 @@ namespace TheLastArk.Map.Events
 
         /// <summary>
         /// 현재 스테이지 상황에 맞는 무작위 이벤트를 1개 뽑아 반환합니다.
-        /// (이미 발생한 이벤트는 제외됩니다.)
+        /// 디버그 호출은 방문 기록과 무관하게 반복할 수 있습니다.
         /// </summary>
-        public GameEventData GetRandomEvent(int currentStage = 1)
+        public GameEventData GetRandomEvent(int currentStage = 1, bool recordVisit = true)
         {
             List<GameEventData> availablePool = new List<GameEventData>();
 
             // 1. 공용 이벤트 중 아직 보지 못한 이벤트 추가
             foreach (var ev in commonEvents)
             {
-                if (ev != null && !seenEventIDs.Contains(ev.eventID))
+                if (ev != null && (!recordVisit || !seenEventIDs.Contains(ev.eventID)))
                 {
                     availablePool.Add(ev);
                 }
@@ -94,7 +94,7 @@ namespace TheLastArk.Map.Events
             {
                 foreach (var ev in stagePool)
                 {
-                    if (ev != null && !seenEventIDs.Contains(ev.eventID))
+                    if (ev != null && (!recordVisit || !seenEventIDs.Contains(ev.eventID)))
                     {
                         availablePool.Add(ev);
                     }
@@ -112,11 +112,11 @@ namespace TheLastArk.Map.Events
             int randomIndex = Random.Range(0, availablePool.Count);
             GameEventData selectedEvent = availablePool[randomIndex];
 
-            // 5. 발생 기록 추가
-            seenEventIDs.Add(selectedEvent.eventID);
-
-            // 6. 현재 이벤트로 설정 (씬 전환 후 접근 가능)
-            CurrentEvent = selectedEvent;
+            if (recordVisit)
+            {
+                seenEventIDs.Add(selectedEvent.eventID);
+                CurrentEvent = selectedEvent;
+            }
 
             return selectedEvent;
         }

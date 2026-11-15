@@ -43,6 +43,7 @@ namespace TheLastArk.Battle
         public bool IsAvailable => !IsLocked;
         /// <summary>Actual value. May exceed <see cref="Faces"/>; never below 0.</summary>
         public int Value => Mathf.Max(0, OriginalRoll + Modifier);
+        public (int low, int high) Halves => (Value / 2, Value - Value / 2);
 
         internal ActionDie(int id, int faces, int originalRoll, bool isSpecial = false)
         {

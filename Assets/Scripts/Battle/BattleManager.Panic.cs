@@ -100,7 +100,7 @@ public partial class BattleManager
         var seizing = party.FindAll(c => c?.status != null && c.status.currentHp > 0f && PanicOf(c) == PanicType.Seizure);
         foreach (var source in seizing)
             foreach (var other in party)
-                if (other != null && other != source && other.status != null && other.status.currentHp > 0f)
+                if (other != null && other != source && other.status != null && other.status.currentHp > 0f && other.status.currentMental > 0f)
                     other.TakeMentalDamage(PanicState.SeizureSanityLoss);
     }
 

@@ -14,7 +14,11 @@ namespace TheLastArk.Skills
             level.targetType = first ? TargetType.Self : source.special == SkillSpecial.PreparedShot ? TargetType.SingleEnemy : TargetType.AllEnemy;
             level.effects = new List<EffectEntry>();
             foreach (var effect in source.effects)
-                if (effect != null && (effect.type == EffectType.Damage) != first) level.effects.Add(effect);
+            {
+                if (effect == null) continue;
+                bool sharedTaunt = source.special == SkillSpecial.ElectromagneticField && effect.type == EffectType.Taunt;
+                if (sharedTaunt || (effect.type == EffectType.Damage) != first) level.effects.Add(effect);
+            }
             level.special = SkillSpecial.None;
             return level;
         }

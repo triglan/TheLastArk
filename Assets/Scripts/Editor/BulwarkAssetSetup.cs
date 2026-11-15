@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using TheLastArk.Data;
@@ -25,7 +25,7 @@ namespace TheLastArk.Editor
             data.passiveSkill = Skill("철의 축전로", "magicShield");
             data.passiveSkill.passiveTrait = PassiveTrait.IronCapacitor;
             data.activeSkills = new[] { Skill("차폐막 전개", "shield"), Skill("전자기장", "magicShield"),
-                Skill("전하 충격", "stun"), Skill("최후의 방주 프로토콜", "shield") };
+                Skill("전하 충격", "Status/stun"), Skill("최후의 방주 프로토콜", "shield") };
             CrewSkillRevision.ApplyBulwark(data);
             AssetDatabase.CreateAsset(data, AssetPath);
             AssetDatabase.SaveAssetIfDirty(data);

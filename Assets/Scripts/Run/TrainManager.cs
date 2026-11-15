@@ -299,6 +299,8 @@ namespace TheLastArk.Managers
                 {
                     if (!string.IsNullOrEmpty(id)) uniqueCrew.Add(id);
                 }
+                foreach (var status in RunManager.Instance.State.reserveStatuses)
+                    if (status?.origin != null) uniqueCrew.Add(status.origin.DataId);
             }
 
             if (ResourceManager.Instance != null)

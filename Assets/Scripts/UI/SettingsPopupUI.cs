@@ -156,15 +156,15 @@ namespace TheLastArk.UI
         private void BuildUI()
         {
             var canvas = GetComponentInParent<Canvas>() ?? HudCanvasUtility.FindOverlayCanvas();
-            popupRoot = ManagementDialog.Create(canvas, "SettingsPopup_Root", "환경 설정", "THE LAST ARK  /  항해 환경", Hide, 0.16f, out var window);
+            popupRoot = ManagementDialog.Create(canvas, "SettingsPopup_Root", "환경 설정", "THE LAST ARK  /  항해 환경", Hide, 0.16f, out var window, useCommonSkin: true);
             var tabs = ManagementTheme.Rect("TabsHeader", window);
             ManagementTheme.Top(tabs, 100, 52, 28, 28);
             ManagementTheme.RowLayout(tabs, 8);
             tabsContainer = tabs;
-            CreateTabHeaderButton("01   일반", SettingTab.General);
-            CreateTabHeaderButton("02   그래픽", SettingTab.Graphics);
-            CreateTabHeaderButton("03   소리", SettingTab.Audio);
-            CreateTabHeaderButton("04   게임플레이", SettingTab.Gameplay);
+            CreateTabHeaderButton("일반", SettingTab.General);
+            CreateTabHeaderButton("그래픽", SettingTab.Graphics);
+            CreateTabHeaderButton("소리", SettingTab.Audio);
+            CreateTabHeaderButton("게임플레이", SettingTab.Gameplay);
             var body = ManagementDialog.Body(window);
             var scroll = ManagementTheme.Scroll(body, "SettingsContentArea", out var content);
             settingsScroll = scroll.GetComponent<ScrollRect>();
@@ -181,7 +181,7 @@ namespace TheLastArk.UI
             {
                 currentTab = tab; showKeybindsModal = false;
                 RefreshTab(); settingsScroll.verticalNormalizedPosition = 1;
-            });
+            }, background: CommonMenuSkin.Command);
         }
 
         // ─────────────────────────────────────────────────────────────
@@ -199,19 +199,10 @@ namespace TheLastArk.UI
             // Update Tab Button Highlight
             foreach (Transform tabBtn in tabsContainer)
             {
-                Image img = tabBtn.GetComponent<Image>();
-                Outline outline = tabBtn.GetComponent<Outline>();
                 TextMeshProUGUI tmp = tabBtn.GetComponentInChildren<TextMeshProUGUI>();
 
                 bool isSelected = tabBtn.name == $"TabBtn_{currentTab}";
-                if (img != null)
-                {
-                    img.color = isSelected ? ManagementTheme.Raised : ManagementTheme.Surface;
-                }
-                if (outline != null)
-                {
-                    outline.effectColor = isSelected ? new Color(0.35f, 0.85f, 0.95f, 1f) : new Color(0.2f, 0.28f, 0.38f, 0.6f);
-                }
+                CommonMenuSkin.Selected(tabBtn, isSelected);
                 if (tmp != null)
                 {
                     tmp.color = isSelected ? ManagementTheme.Gold : ManagementTheme.Muted;
@@ -451,13 +442,11 @@ namespace TheLastArk.UI
         {
             CreateSectionHeader("단축키 안내");
 
-            CreateKeybindRow("스킬 1 ~ 4 사용", "1, 2, 3, 4");
-            CreateKeybindRow("턴 종료 / 진행", "Space");
-            CreateKeybindRow("가방 (인벤토리)", "I");
-            CreateKeybindRow("탐사 지도 확인", "M");
-            CreateKeybindRow("기차 관리", "T");
-            CreateKeybindRow("캐릭터 & 덱", "C");
-            CreateKeybindRow("환경설정 / 닫기", "ESC");
+            CreateKeybindRow("전투 · 적 대상 선택", "1, 2, 3, 4");
+            CreateKeybindRow("전투 · 아군 대상 선택", "Q, W, E, R");
+            CreateKeybindRow("전투 · 턴 종료", "Space");
+            CreateKeybindRow("관리 창 열기 / 닫기", "M 또는 C");
+            CreateKeybindRow("환경 설정 닫기 / 목록으로", "Esc");
             CreateKeybindRow("[디버그] +1000 Gold", "F1");
             CreateKeybindRow("[디버그] 롱소드 10개", "F2");
 
@@ -474,7 +463,7 @@ namespace TheLastArk.UI
 
         private (GameObject rowObj, Transform controlArea) CreateRowContainer(string label)
         {
-            var row = ManagementTheme.Panel("Row_" + label, contentContainer, ManagementTheme.Surface, true);
+            var row = ManagementTheme.Panel("Row_" + label, contentContainer, ManagementTheme.Surface);
             ManagementTheme.Height(row, 92);
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.padding = new RectOffset(22, 22, 16, 16); layout.spacing = 28;
@@ -500,12 +489,13 @@ namespace TheLastArk.UI
             switch (label)
             {
                 case "언어": return "표시 언어 · 번역 준비 중";
-                case "화면 흔들림": return "전투 중 화면 흔들림 강도";
-                case "텍스트 효과": return "전투 텍스트의 연출 효과";
-                case "배속 모드": return "전투 진행 속도 설정";
+                case "화면 흔들림": return "패닉 연출의 흔들림 강도";
+                case "텍스트 효과": return "전투 텍스트 연동 준비 중";
+                case "배속 모드": return "전투 속도 연동 준비 중";
                 case "전체화면": return "전체화면과 창 모드 전환";
                 case "해상도": return "게임 화면의 크기 선택";
-                case "화면 비율": return "화면 가로·세로 비율 선택";
+                case "디스플레이 선택": return "모니터 전환 준비 중";
+                case "화면 비율": return "화면 비율 전환 준비 중";
                 case "수직 동기화 (V-Sync)": return "화면 갱신 주기에 맞춰 출력";
                 case "전체 음량": return "게임의 전체 소리 크기";
                 case "배경음 (BGM)": return "음악의 소리 크기";
@@ -521,7 +511,7 @@ namespace TheLastArk.UI
         private void CreateToggleRow(string label, bool currentValue, Action<bool> onToggle)
         {
             var (_, controls) = CreateRowContainer(label);
-            var button = ManagementTheme.Button(controls, "CheckboxFrame", currentValue ? "켜짐" : "꺼짐", () => onToggle(!currentValue), currentValue);
+            var button = ManagementTheme.Button(controls, "CheckboxFrame", currentValue ? "켜짐" : "꺼짐", () => onToggle(!currentValue), currentValue, CommonMenuSkin.Command);
             ManagementTheme.Place((RectTransform)button.transform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-152, -22), new Vector2(0, 22));
             var indicator = ManagementTheme.Panel("State", button.transform, currentValue ? ManagementTheme.Cyan : ManagementTheme.Line);
             ManagementTheme.Place(indicator, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(16, -4), new Vector2(24, 4));
@@ -531,9 +521,9 @@ namespace TheLastArk.UI
         private void CreateStepperRow(string label, string[] options, int currentIndex, Action<int> onIndexChanged)
         {
             var (_, controls) = CreateRowContainer(label);
-            var left = ManagementTheme.Button(controls, "LeftArrow", "<", () => onIndexChanged((currentIndex + options.Length - 1) % options.Length));
+            var left = ManagementTheme.Button(controls, "LeftArrow", "<", () => onIndexChanged((currentIndex + options.Length - 1) % options.Length), background: CommonMenuSkin.Slot);
             ManagementTheme.Place((RectTransform)left.transform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, -22), new Vector2(44, 22));
-            var right = ManagementTheme.Button(controls, "RightArrow", ">", () => onIndexChanged((currentIndex + 1) % options.Length));
+            var right = ManagementTheme.Button(controls, "RightArrow", ">", () => onIndexChanged((currentIndex + 1) % options.Length), background: CommonMenuSkin.Slot);
             ManagementTheme.Place((RectTransform)right.transform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-44, -22), new Vector2(0, 22));
             var value = ManagementTheme.Label(controls, options[Mathf.Clamp(currentIndex, 0, options.Length - 1)], 22, ManagementTheme.Gold, TextAlignmentOptions.Center);
             ManagementTheme.Place(value.rectTransform, Vector2.zero, Vector2.one, new Vector2(52, 0), new Vector2(-52, 0));
@@ -564,16 +554,16 @@ namespace TheLastArk.UI
                 percent.text = $"{Mathf.RoundToInt(value * 100)}%";
                 onVolumeChanged(value);
             });
-            var down = ManagementTheme.Button(controls, "VolDown", "−", () => slider.value = Mathf.Max(0, slider.value - 0.1f));
+            var down = ManagementTheme.Button(controls, "VolDown", "−", () => slider.value = Mathf.Max(0, slider.value - 0.1f), background: CommonMenuSkin.Slot);
             ManagementTheme.Place((RectTransform)down.transform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, -20), new Vector2(36, 20));
-            var up = ManagementTheme.Button(controls, "VolUp", "+", () => slider.value = Mathf.Min(1, slider.value + 0.1f));
+            var up = ManagementTheme.Button(controls, "VolUp", "+", () => slider.value = Mathf.Min(1, slider.value + 0.1f), background: CommonMenuSkin.Slot);
             ManagementTheme.Place((RectTransform)up.transform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-104, -20), new Vector2(-68, 20));
         }
 
         private void CreateActionRow(string label, string buttonText, Color btnColor, Action onClick)
         {
             var (_, controls) = CreateRowContainer(label);
-            var button = ManagementTheme.Button(controls, "ActionBtn", buttonText, () => onClick?.Invoke());
+            var button = ManagementTheme.Button(controls, "ActionBtn", buttonText, () => onClick?.Invoke(), background: CommonMenuSkin.Command);
             ManagementTheme.Place((RectTransform)button.transform, new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(0, -22), new Vector2(0, 22));
             if (label == "게임 종료" || label == "타이틀로 이동") button.GetComponentInChildren<TextMeshProUGUI>().color = ManagementTheme.Danger;
         }

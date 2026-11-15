@@ -100,7 +100,7 @@ public partial class BattleManager
         {
             foreach (var enemy in enemies) enemy.status.ApplyStatusEffect(EffectType.Bleed, RobotBleed, 3);
         }
-        else wearer.ReceiveDamage(1f, null, DamageType.Physical, false);
+        else wearer.ReceiveEquipmentSelfDamage(1f);
     }
 
     /// <summary>Extra physical damage % from gear for this fire (피가 흐르는 단검).</summary>
@@ -187,6 +187,6 @@ public partial class BattleManager
 
         // 가시공: self damage after the active's effect (does not trigger linked gear or relics).
         if (Wears(actor, "BloodDagger") && actor.status.currentHp > 0f)
-            actor.ReceiveDamage(ValueModifier.Floor(actor.status.currentHp * ThornSelfDamage), null, DamageType.Physical, false);
+            actor.ReceiveEquipmentSelfDamage(ValueModifier.Floor(actor.status.currentHp * ThornSelfDamage));
     }
 }

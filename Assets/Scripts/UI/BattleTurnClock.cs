@@ -91,6 +91,21 @@ namespace TheLastArk.UI
 
         private RectTransform MakeGear(string name, float size, Color tint, bool face)
         {
+            if (!face)
+            {
+                var sprite = Resources.Load<Sprite>("Icons/Cycle/cycle_gear");
+                if (sprite != null)
+                {
+                    var image = new GameObject(name, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                    image.transform.SetParent(transform, false);
+                    image.rectTransform.sizeDelta = Vector2.one * size;
+                    image.sprite = sprite;
+                    image.preserveAspect = true;
+                    image.raycastTarget = false;
+                    return image.rectTransform;
+                }
+            }
+
             var graphic = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer)).AddComponent<BattleTurnGearGraphic>();
             graphic.transform.SetParent(transform, false);
             graphic.rectTransform.sizeDelta = Vector2.one * size;

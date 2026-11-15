@@ -59,6 +59,7 @@ public class MapNodeUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
     private Sprite originalIconSprite;
     private static Sprite circleGlowSprite;
     private static Material iconTintMaterial;
+    private static Material futureNodeInk;
 
     private static readonly Color COLOR_CURRENT_NODE = new Color(0.20f, 0.70f, 1.0f, 1f); // 은은하고 세련된 스카이 블루 (현재 위치)
 
@@ -131,9 +132,9 @@ public class MapNodeUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
         if (nodeData == null) return;
 
         // 현재 위치 & 접근 가능 여부 갱신 (오직 바로 다음 층으로 전진만 가능)
+        MapNode cur = mapManager != null ? mapManager.GetCurrentNode() : null;
         if (mapManager != null)
         {
-            MapNode cur = mapManager.GetCurrentNode();
             isCurrentNode = (cur != null && cur.id == nodeData.id);
             isAccessible = (cur != null && nodeData.floor == cur.floor + 1 && nodeData.IsConnectedTo(cur));
         }
@@ -178,8 +179,11 @@ public class MapNodeUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
                 }
                 else
                 {
-                    // 3. 다른데(지나온 노드 또는 아직 갈 수 없는 먼 노드): 연하게(30% 반투명) 작게(0.95배) 표시
-                    nodeIcon.material = null;
+                    // Keep the pale fill on future stops and lift just the dark linework.
+                    bool ahead = cur != null && nodeData.floor > cur.floor;
+                    if (ahead && futureNodeInk == null)
+                        futureNodeInk = Resources.Load<Material>("Map/FutureNodeInk");
+                    nodeIcon.material = ahead ? futureNodeInk : null;
                     nodeIcon.color = new Color(1f, 1f, 1f, 0.30f);
                     if (!isHovered && !isPressed) transform.localScale = Vector3.one * 0.95f;
 

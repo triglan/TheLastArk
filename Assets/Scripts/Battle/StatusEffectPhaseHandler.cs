@@ -30,19 +30,12 @@ public static class StatusEffectPhaseHandler
     }
 
     /// <summary>
-    /// Round end: 출혈 (largest), 독 (sum, then each instance −10%), 화상 (sum % of max HP), 공포 (largest)
-    /// take effect once, then those instances decrement. Other turn effects tick at their side's turn end.
+    /// Round end: 독 (sum, then each instance −10%), 화상 (sum % of max HP), 공포 (largest).
+    /// Only timed instances decrement. Other turn effects tick at their side's turn end.
     /// </summary>
     private static void ProcessCharacter(BattleCharacter character)
     {
         var status = character.status;
-
-        float bleed = status.GetStatusValue(EffectType.Bleed);
-        if (bleed > 0f)
-        {
-            character.ReceiveDamage(ValueModifier.Floor(bleed), null, DamageType.True, false);
-            Debug.Log($"[StatusEffect] {character.characterName} 출혈 {ValueModifier.Floor(bleed)} 피해");
-        }
 
         float poison = status.GetStatusValue(EffectType.Poison);
         if (poison > 0f)

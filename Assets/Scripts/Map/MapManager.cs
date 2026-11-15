@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TheLastArk.Map.Events;
+using TheLastArk.UI;
 
 /// <summary>
 /// 맵 씬의 메인 매니저.
@@ -148,37 +149,37 @@ public class MapManager : MonoBehaviour
         }
     }
 
-    void OnGUI()
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    private RectTransform extraDebugButtons;
+
+    private void Update()
     {
-        if (!Application.isPlaying || isReadOnly) return;
-
-        // 디버깅용 이벤트 강제 트리거 버튼 (화면 좌측 하단)
-        if (GUI.Button(new Rect(10, Screen.height - 45, 110, 30), "Debug: Event"))
-        {
-            var eventMgr = EventManager.Instance;
-            var eventData = eventMgr?.GetRandomEvent(eventStage);
-            if (eventData != null)
-            {
-                Debug.Log($"[MapManager Debug] 이벤트 강제 실행: {eventData.eventTitle}");
-                EventPopupUI.Show(eventData, () =>
-                {
-                    UpdateAllVisuals();
-                    UpdateInfoPanel();
-                });
-            }
-            else
-            {
-                Debug.LogWarning("[MapManager] 발생 가능한 이벤트가 없습니다.");
-            }
-        }
-
-        // 디버깅용 마을 씬 강제 이동 버튼 (화면 좌측 하단)
-        if (GUI.Button(new Rect(130, Screen.height - 45, 110, 30), "Debug: Village"))
-        {
-            Debug.Log("[MapManager Debug] 마을 씬 강제 이동");
-            UnityEngine.SceneManagement.SceneManager.LoadScene("VillageScene");
-        }
+        if (Application.isPlaying && extraDebugButtons != null && Input.GetKeyDown(KeyCode.F8))
+            extraDebugButtons.gameObject.SetActive(!extraDebugButtons.gameObject.activeSelf);
     }
+
+    private void CreateDebugShortcuts(Transform parent)
+    {
+        var row = ManagementTheme.Rect("MapDebugShortcuts", parent);
+        ManagementTheme.Place(row, Vector2.zero, Vector2.zero, new Vector2(18, 14), new Vector2(332, 62));
+        AddDebugButton(row, "DebugRandomEvent", "랜덤 이벤트", 0, () => ShowRandomEvent(recordVisit: false));
+        AddDebugButton(row, "DebugVisitVillage", "마을 즉시 이동", 160,
+            () => UnityEngine.SceneManagement.SceneManager.LoadScene("VillageScene"));
+
+        extraDebugButtons = ManagementTheme.Rect("ExtraDebugButtons", row);
+        ManagementTheme.Place(extraDebugButtons, Vector2.zero, Vector2.zero, new Vector2(0, 52), new Vector2(314, 100));
+        AddDebugButton(extraDebugButtons, "DebugItem", "소모품 지급", 0, GrantDebugConsumable);
+        AddDebugButton(extraDebugButtons, "DebugRelic", "유물 지급", 160, GrantDebugRelic);
+        extraDebugButtons.gameObject.SetActive(false);
+    }
+
+    private static void AddDebugButton(Transform parent, string name, string label, float left, UnityEngine.Events.UnityAction action)
+    {
+        var button = CommonMenuSkin.CommandButton(parent, name, label, action);
+        ManagementTheme.Place((RectTransform)button.transform, Vector2.zero, Vector2.up,
+            new Vector2(left, 0), new Vector2(left + 154, 0));
+    }
+#endif
 
     // ─────────────────────────────────────────────
     // 씬 객체 자동 연결 (Auto-bind)
@@ -401,15 +402,6 @@ public class MapManager : MonoBehaviour
         {
             CreateTrainManagementButton(parentTransform);
         }
-        if (parentTransform.Find("DebugConsumableButton") == null)
-        {
-            CreateDebugConsumableButton(parentTransform);
-        }
-        if (parentTransform.Find("DebugRelicButton") == null)
-        {
-            CreateDebugRelicButton(parentTransform);
-        }
-
         // 9. LineRenderer 컴포넌트
         lineRenderer = GetComponent<MapLineRenderer>();
         if (lineRenderer == null)
@@ -544,8 +536,25 @@ public class MapManager : MonoBehaviour
             ClearPreviewNodes();
         }
 
+        if (!isReadOnly && floorInfoText != null)
+        {
+            floorInfoText.raycastTarget = true;
+            var shortcut = floorInfoText.GetComponent<Button>() ?? floorInfoText.gameObject.AddComponent<Button>();
+            shortcut.targetGraphic = floorInfoText;
+            shortcut.onClick.RemoveListener(ScrollToCurrentNode);
+            shortcut.onClick.AddListener(ScrollToCurrentNode);
+            var hint = floorInfoText.GetComponent<TheLastArk.UI.BattleHoverTooltip>() ??
+                floorInfoText.gameObject.AddComponent<TheLastArk.UI.BattleHoverTooltip>();
+            hint.SetContent("현재 열차 위치로");
+        }
+
         // RunManager 연동 (전역 데이터 로드)
         RunManager rm = RunManager.Instance;
+
+        var savedMap = rm.CurrentMap;
+        // 층별 인덱스와 연결 참조는 직렬화되지 않으므로 복귀 후 조회 전에 복원한다.
+        if (savedMap != null && (savedMap.floors == null || savedMap.floors.Count != savedMap.totalFloors))
+            savedMap.RebuildReferences();
 
         // 에디터에서 MapScene 직접 테스트 실행 중 이전 세션의 구버전 맵(최대 3개 노드 맵)이 잔존하는 경우 새 맵으로 갱신
         if (rm.CurrentMap != null && Application.isEditor)
@@ -643,110 +652,30 @@ public class MapManager : MonoBehaviour
                 {
                     CreateTrainManagementButton(parentTransform);
                 }
-
-                if (parentTransform.Find("DebugConsumableButton") == null)
-                {
-                    CreateDebugConsumableButton(parentTransform);
-                }
-                if (parentTransform.Find("DebugRelicButton") == null)
-                {
-                    CreateDebugRelicButton(parentTransform);
-                }
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                CreateDebugShortcuts(customCanvasTransform != null ? customCanvasTransform : mapContainer.GetComponentInParent<Canvas>().transform);
+#endif
             }
         }
     }
 
-    private void CreateDebugConsumableButton(Transform canvasTransform)
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    private static void GrantDebugConsumable()
     {
-        GameObject btnObj = new GameObject("DebugConsumableButton");
-        btnObj.transform.SetParent(canvasTransform, false);
-        btnObj.transform.SetAsLastSibling();
-
-        RectTransform rect = btnObj.AddComponent<RectTransform>();
-        rect.anchorMin = new Vector2(1, 0);
-        rect.anchorMax = new Vector2(1, 0);
-        rect.pivot = new Vector2(1, 0);
-        rect.anchoredPosition = new Vector2(-180, 80); // 기차 관리 버튼 왼쪽 옆
-        rect.sizeDelta = new Vector2(150, 50);
-
-        UnityEngine.UI.Image img = btnObj.AddComponent<UnityEngine.UI.Image>();
-        img.color = new Color(0.8f, 0.4f, 0.2f, 1f);
-
-        UnityEngine.UI.Button btn = btnObj.AddComponent<UnityEngine.UI.Button>();
-        btn.onClick.AddListener(() => {
-            Debug.Log("[MapManager] 디버그 소모품 획득 버튼 클릭");
-            var consumables = Resources.LoadAll<TheLastArk.Data.ConsumableData>("Consumables");
-            var resManager = TheLastArk.Managers.ResourceManager.Instance;
-            if (resManager != null && consumables != null && consumables.Length > 0)
-            {
-                var c = consumables[UnityEngine.Random.Range(0, consumables.Length)];
-                resManager.AddConsumable(c);
-                Debug.Log($"[Debug] 무작위 소모품 획득: {c.consumableName}");
-            }
-        });
-
-        CreateButtonText(btnObj.transform, "디버그: 소모품");
+        var items = Resources.LoadAll<TheLastArk.Data.ConsumableData>("Consumables");
+        if (items.Length > 0)
+            TheLastArk.Managers.ResourceManager.Instance?.AddConsumable(items[UnityEngine.Random.Range(0, items.Length)]);
     }
 
-    private void CreateDebugRelicButton(Transform canvasTransform)
+    private static void GrantDebugRelic()
     {
-        GameObject btnObj = new GameObject("DebugRelicButton");
-        btnObj.transform.SetParent(canvasTransform, false);
-        btnObj.transform.SetAsLastSibling();
-
-        RectTransform rect = btnObj.AddComponent<RectTransform>();
-        rect.anchorMin = new Vector2(1, 0);
-        rect.anchorMax = new Vector2(1, 0);
-        rect.pivot = new Vector2(1, 0);
-        rect.anchoredPosition = new Vector2(-340, 80); // 소모품 버튼 왼쪽 옆
-        rect.sizeDelta = new Vector2(150, 50);
-
-        UnityEngine.UI.Image img = btnObj.AddComponent<UnityEngine.UI.Image>();
-        img.color = new Color(0.8f, 0.2f, 0.8f, 1f);
-
-        UnityEngine.UI.Button btn = btnObj.AddComponent<UnityEngine.UI.Button>();
-        btn.onClick.AddListener(() => {
-            Debug.Log("[MapManager] 디버그 유물 획득 버튼 클릭");
-            var relics = Resources.LoadAll<TheLastArk.Data.RelicData>("Relics");
-            var resManager = TheLastArk.Managers.ResourceManager.Instance;
-            if (resManager != null && relics != null && relics.Length > 0)
-            {
-                var available = new System.Collections.Generic.List<TheLastArk.Data.RelicData>();
-                foreach (var r in relics) {
-                    if (resManager.CanAcquireRelic(r)) available.Add(r);
-                }
-                if (available.Count > 0)
-                {
-                    var r = available[UnityEngine.Random.Range(0, available.Count)];
-                    resManager.AddRelic(r);
-                    Debug.Log($"[Debug] 무작위 유물 획득: {r.relicName}");
-                }
-                else
-                {
-                    Debug.Log($"[Debug] 모든 유물을 이미 보유 중입니다!");
-                }
-            }
-        });
-
-        CreateButtonText(btnObj.transform, "디버그: 유물");
+        var resources = TheLastArk.Managers.ResourceManager.Instance;
+        if (resources == null) return;
+        var available = System.Array.FindAll(Resources.LoadAll<TheLastArk.Data.RelicData>("Relics"), resources.CanAcquireRelic);
+        if (available.Length > 0)
+            resources.AddRelic(available[UnityEngine.Random.Range(0, available.Length)]);
     }
-
-    private void CreateButtonText(Transform parent, string text)
-    {
-        GameObject txtObj = new GameObject("Text");
-        txtObj.transform.SetParent(parent, false);
-        RectTransform txtRect = txtObj.AddComponent<RectTransform>();
-        txtRect.anchorMin = Vector2.zero;
-        txtRect.anchorMax = Vector2.one;
-        txtRect.sizeDelta = Vector2.zero;
-
-        TMPro.TextMeshProUGUI tmp = txtObj.AddComponent<TMPro.TextMeshProUGUI>();
-        tmp.text = text;
-        tmp.fontSize = 20;
-        tmp.alignment = TMPro.TextAlignmentOptions.Center;
-        tmp.color = Color.white;
-        if (mainFont != null) tmp.font = mainFont;
-    }
+#endif
 
     private void CreateTrainManagementButton(Transform canvasTransform)
     {
@@ -1102,6 +1031,16 @@ tmp.color = Color.white;
             return;
         }
 
+        // Allow an empty formation in the roster, but choose a leader before entering combat.
+        bool entersBattle = targetNode.nodeType == NodeType.Combat || targetNode.nodeType == NodeType.Elite || targetNode.nodeType == NodeType.Boss;
+        var run = RunManager.Instance.State;
+        if (entersBattle && run.partyDataIDs.Count == 0 && run.reserveStatuses.Count > 0)
+        {
+            ManagementUIManager.Instance.Show(ManagementUIManager.TabType.Character);
+            NotificationManager.Instance?.ShowMessage("전투에 들어갈 승무원을 편성하세요.", ManagementTheme.Gold);
+            return;
+        }
+
         // 이동 실행
         Debug.Log($"[MapManager] 이동: {mapData.currentNode.floor}층 → {targetNode.floor}층 ({targetNode.nodeType})");
 
@@ -1136,31 +1075,21 @@ tmp.color = Color.white;
     private void HandleNodeArrival(MapNode node)
     {
         if (node.nodeType == NodeType.Event)
-        {
-            // 이벤트: 맵 위에 팝업 표시
-            var eventMgr = EventManager.Instance;
-            var eventData = eventMgr.GetRandomEvent(eventStage);
-            if (eventData != null)
-            {
-                Debug.Log($"[MapManager] 이벤트 팝업 표시: {eventData.eventTitle}");
-                EventPopupUI.Show(eventData, () =>
-                {
-                    // 팝업 닫힌 후 맵 UI 갱신
-                    Debug.Log("[MapManager] 이벤트 완료, 맵 UI 갱신");
-                    UpdateAllVisuals();
-                    UpdateInfoPanel();
-                });
-            }
-            else
-            {
-                Debug.LogWarning("[MapManager] 발생 가능한 이벤트가 없습니다.");
-            }
-        }
+            ShowRandomEvent(recordVisit: true);
         else
-        {
-            // 그 외: 씬 전환
             RunManager.Instance.GoToNodeScene(node, currentTurn);
-        }
+    }
+
+    private void ShowRandomEvent(bool recordVisit)
+    {
+        var eventData = EventManager.Instance.GetRandomEvent(eventStage, recordVisit);
+        if (eventData == null) return;
+
+        EventPopupUI.Show(eventData, () =>
+        {
+            UpdateAllVisuals();
+            UpdateInfoPanel();
+        });
     }
 
     // ─────────────────────────────────────────────
@@ -1191,7 +1120,7 @@ tmp.color = Color.white;
 
         if (floorInfoText != null && mapData != null && mapData.currentNode != null)
         {
-            floorInfoText.text = $"Floor: {mapData.currentNode.floor}  |  {mapData.currentNode.nodeType}";
+            floorInfoText.text = $"{mapData.currentNode.floor} / {mapData.totalFloors}층";
         }
 
         if (collapseWarningText != null)
@@ -1214,6 +1143,7 @@ tmp.color = Color.white;
         ScrollRect scrollRect = mapContainer.GetComponentInParent<ScrollRect>();
         if (scrollRect != null && mapContainer.sizeDelta.x > 0)
         {
+            scrollRect.StopMovement();
             float viewportWidth = scrollRect.viewport != null ? scrollRect.viewport.rect.width : 1920f;
             float scrollableWidth = mapContainer.sizeDelta.x - viewportWidth;
             if (scrollableWidth > 0)

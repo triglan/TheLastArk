@@ -54,12 +54,10 @@ MonoBehaviour:
     baseCost: 0
     passiveTrait: 7
     levels:
-    - description: "\uC790\uAE30 \uC9C4\uC601 \uD134 \uC2DC\uC791 \uC2DC \uCD95\uC804
-        2 \uD68D\uB4DD. \uCD5C\uB300 10.\n\uC790\uC2E0\uC774 \uD55C \uBC88\uC758
-        \uD53C\uACA9\uC5D0\uC11C \uBCF4\uD638\uB9C9\uC73C\uB85C 5 \uC774\uC0C1 \uD761\uC218\uD558\uBA74
-        \uCD95\uC804 1 \uD68D\uB4DD.\n\uC804\uD22C\uB9C8\uB2E4 0\uC5D0\uC11C \uC2DC\uC791.\n\uAC1C\uD654:
-        \uB2E4\uB978 \uC544\uAD70\uC758 \uBCF4\uD638\uB9C9\uC73C\uB85C\uB3C4 \uD68D\uB4DD,
-        \uCD5C\uB300\uCE58 +2."
+    - description: "\uD134 \uC2DC\uC791 \uC2DC \uCD95\uC804 2\uB97C \uC5BB\uC2B5\uB2C8\uB2E4.\n\n\uD398\uB8F8\uC774
+        \uBCF4\uD638\uB9C9\uC73C\uB85C \uD55C \uBC88\uC5D0 \uD53C\uD574 5 \uC774\uC0C1\uC744
+        \uD761\uC218\uD558\uBA74, \uCD95\uC804 1\uC744 \uC5BB\uC2B5\uB2C8\uB2E4.\n\n\uCD95\uC804\uC740
+        \uCD5C\uB300 10\uAE4C\uC9C0 \uBCF4\uC720\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.\n"
       overrideCost: -1
       diceInput:
         diceCount: 1
@@ -77,6 +75,7 @@ MonoBehaviour:
         lifetime: 2
         offset: {x: 0, y: 0}
         rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
       usesPerTurn: 1
       excludeSelf: 0
       consumeSelfShield: 0
@@ -124,6 +123,7 @@ MonoBehaviour:
           lifetime: 2
           offset: {x: 0, y: 0}
           rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
         multiplierPerDie: 0
         fixedPerDie: 0
         valuePerDieDivisor: 0
@@ -143,6 +143,8 @@ MonoBehaviour:
         armorIgnorePercent: 0
         splashUsesActualDamage: 0
         splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
         primalManaScaling: 0
         spentPrimalManaScaling: 0
         spentPrimalManaBonusThreshold: 0
@@ -158,11 +160,11 @@ MonoBehaviour:
         belowQuarterHealthDamageBonusPercent: 0
         noAdjacentFinalDamageBonusPercent: 0
         spentManaBonusIsFinalDamage: 0
-    - description: "\uC790\uAE30 \uC9C4\uC601 \uD134 \uC2DC\uC791 \uC2DC \uCD95\uC804
-        2 \uD68D\uB4DD. \uCD5C\uB300 12.\n\uC790\uC2E0\uC744 \uD3EC\uD568\uD55C \uC544\uAD70\uC774
-        \uD55C \uBC88\uC758 \uD53C\uACA9\uC5D0\uC11C \uBCF4\uD638\uB9C9\uC73C\uB85C
-        5 \uC774\uC0C1 \uD761\uC218\uD558\uBA74 \uCD95\uC804 1 \uD68D\uB4DD.\n\uC804\uD22C\uB9C8\uB2E4
-        0\uC5D0\uC11C \uC2DC\uC791."
+    - description: "\uD134 \uC2DC\uC791 \uC2DC \uCD95\uC804 2\uB97C \uC5BB\uC2B5\uB2C8\uB2E4.\n\n\uC544\uAD70
+        \uB610\uB294 \uD398\uB8F8\uC774 \uBCF4\uD638\uB9C9\uC73C\uB85C \uD55C \uBC88\uC5D0
+        \uD53C\uD574 5 \uC774\uC0C1\uC744 \uD761\uC218\uD558\uBA74, \uCD95\uC804
+        1\uC744 \uC5BB\uC2B5\uB2C8\uB2E4.\n\n\uCD95\uC804\uC740 \uCD5C\uB300 12\uAE4C\uC9C0
+        \uBCF4\uC720\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.\n"
       overrideCost: -1
       diceInput:
         diceCount: 1
@@ -180,6 +182,7 @@ MonoBehaviour:
         lifetime: 2
         offset: {x: 0, y: 0}
         rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
       usesPerTurn: 1
       excludeSelf: 0
       consumeSelfShield: 0
@@ -227,6 +230,7 @@ MonoBehaviour:
           lifetime: 2
           offset: {x: 0, y: 0}
           rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
         multiplierPerDie: 0
         fixedPerDie: 0
         valuePerDieDivisor: 0
@@ -246,6 +250,8 @@ MonoBehaviour:
         armorIgnorePercent: 0
         splashUsesActualDamage: 0
         splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
         primalManaScaling: 0
         spentPrimalManaScaling: 0
         spentPrimalManaBonusThreshold: 0
@@ -261,11 +267,11 @@ MonoBehaviour:
         belowQuarterHealthDamageBonusPercent: 0
         noAdjacentFinalDamageBonusPercent: 0
         spentManaBonusIsFinalDamage: 0
-    - description: "\uC790\uAE30 \uC9C4\uC601 \uD134 \uC2DC\uC791 \uC2DC \uCD95\uC804
-        2 \uD68D\uB4DD. \uCD5C\uB300 12.\n\uC790\uC2E0\uC744 \uD3EC\uD568\uD55C \uC544\uAD70\uC774
-        \uD55C \uBC88\uC758 \uD53C\uACA9\uC5D0\uC11C \uBCF4\uD638\uB9C9\uC73C\uB85C
-        5 \uC774\uC0C1 \uD761\uC218\uD558\uBA74 \uCD95\uC804 1 \uD68D\uB4DD.\n\uC804\uD22C\uB9C8\uB2E4
-        0\uC5D0\uC11C \uC2DC\uC791."
+    - description: "\uD134 \uC2DC\uC791 \uC2DC \uCD95\uC804 2\uB97C \uC5BB\uC2B5\uB2C8\uB2E4.\n\n\uC544\uAD70
+        \uB610\uB294 \uD398\uB8F8\uC774 \uBCF4\uD638\uB9C9\uC73C\uB85C \uD55C \uBC88\uC5D0
+        \uD53C\uD574 5 \uC774\uC0C1\uC744 \uD761\uC218\uD558\uBA74, \uCD95\uC804
+        1\uC744 \uC5BB\uC2B5\uB2C8\uB2E4.\n\n\uCD95\uC804\uC740 \uCD5C\uB300 12\uAE4C\uC9C0
+        \uBCF4\uC720\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.\n"
       overrideCost: -1
       diceInput:
         diceCount: 1
@@ -283,6 +289,7 @@ MonoBehaviour:
         lifetime: 2
         offset: {x: 0, y: 0}
         rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
       usesPerTurn: 1
       excludeSelf: 0
       consumeSelfShield: 0
@@ -330,6 +337,7 @@ MonoBehaviour:
           lifetime: 2
           offset: {x: 0, y: 0}
           rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
         multiplierPerDie: 0
         fixedPerDie: 0
         valuePerDieDivisor: 0
@@ -349,6 +357,8 @@ MonoBehaviour:
         armorIgnorePercent: 0
         splashUsesActualDamage: 0
         splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
         primalManaScaling: 0
         spentPrimalManaScaling: 0
         spentPrimalManaBonusThreshold: 0
@@ -370,11 +380,10 @@ MonoBehaviour:
     baseCost: 0
     passiveTrait: 0
     levels:
-    - description: "\uB2E4\uB978 \uC544\uAD70 1\uBA85\uC5D0\uAC8C \uBCF4\uD638 1\uD68C,
-        \uACF5\uACA9\uB825 60% + \uC8FC\uBB38\uB825 50% + \uB208\uAE08\uB9CC\uD07C
-        1\uD134 \uBCF4\uD638\uB9C9.\n\uCD95\uC804 6 \uC774\uC0C1\uC774\uBA74 \uC790\uC2E0\uB3C4
-        \uB3D9\uC77C\uD55C \uBCF4\uD638\uB9C9 \uD68D\uB4DD. \uCD95\uC804\uC740 \uC18C\uBAA8\uD558\uC9C0
-        \uC54A\uC74C."
+    - description: "\uC544\uAD70 1\uBA85\uC5D0\uAC8C 1\uD134\uAC04 {amount0}\uC758
+        \uBCF4\uD638\uB9C9\uC744 \uBD80\uC5EC\uD569\uB2C8\uB2E4.\n\n\uCD95\uC804\uC774
+        6 \uC774\uC0C1\uC774\uBA74, \uC790\uC2E0\uB3C4 \uB3D9\uC77C\uD55C \uBCF4\uD638\uB9C9\uC744
+        \uD68D\uB4DD\uD569\uB2C8\uB2E4."
       overrideCost: -1
       diceInput:
         diceCount: 1
@@ -392,6 +401,7 @@ MonoBehaviour:
         lifetime: 2
         offset: {x: 0, y: 0}
         rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
       usesPerTurn: 1
       excludeSelf: 1
       consumeSelfShield: 0
@@ -418,61 +428,6 @@ MonoBehaviour:
       consumeAllCapacitor: 0
       capacitorRefundPercent: 0
       effects:
-      - type: 23
-        damageType: 0
-        multiplier: 1
-        fixedValue: 0
-        useActualResult: 0
-        value: 0
-        secondaryValue: 0
-        hitCount: 1
-        duration: 3
-        charges: 1
-        durationType: 0
-        skillSlot: -1
-        statusIcon: {fileID: 0}
-        customVfxName: 
-        visualEffect:
-          prefab: {fileID: 0}
-          placement: 0
-          scale: 1
-          lifetime: 2
-          offset: {x: 0, y: 0}
-          rotation: {x: 0, y: 0, z: 0}
-        multiplierPerDie: 0
-        fixedPerDie: 0
-        valuePerDieDivisor: 0
-        chance: 100
-        chancePerDie: 0
-        minDie: 0
-        statSource: 0
-        targetScope: 0
-        splashAdjacentPercent: 0
-        bonusPercentPerTargetBleed: 0
-        matchedHitCount: 0
-        matchedArmorIgnorePercent: 0
-        focusOnlyThisSkill: 0
-        targetMissingHealthPercent: 0
-        fullHealthDamageBonusPercent: 0
-        belowHalfHealthDamageBonusPercent: 0
-        armorIgnorePercent: 0
-        splashUsesActualDamage: 0
-        splashAllPercent: 0
-        primalManaScaling: 0
-        spentPrimalManaScaling: 0
-        spentPrimalManaBonusThreshold: 0
-        spentPrimalManaDamageBonusPercent: 0
-        splashOtherEnemiesPercent: 0
-        loneTargetDamageBonusPercent: 0
-        additionalSpellPowerMultiplier: 0
-        capacitorScaling: 0
-        spentCapacitorScaling: 0
-        damageBonusPercentPerSpentCapacitor: 0
-        minSpentCapacitor: 0
-        minCurrentCapacitor: 0
-        belowQuarterHealthDamageBonusPercent: 0
-        noAdjacentFinalDamageBonusPercent: 0
-        spentManaBonusIsFinalDamage: 0
       - type: 7
         damageType: 0
         multiplier: 0.6
@@ -483,7 +438,7 @@ MonoBehaviour:
         hitCount: 1
         duration: 1
         charges: 3
-        durationType: 0
+        durationType: 4
         skillSlot: -1
         statusIcon: {fileID: 0}
         customVfxName: 
@@ -494,6 +449,7 @@ MonoBehaviour:
           lifetime: 2
           offset: {x: 0, y: 0}
           rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
         multiplierPerDie: 0
         fixedPerDie: 1
         valuePerDieDivisor: 0
@@ -513,13 +469,15 @@ MonoBehaviour:
         armorIgnorePercent: 0
         splashUsesActualDamage: 0
         splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
         primalManaScaling: 0
         spentPrimalManaScaling: 0
         spentPrimalManaBonusThreshold: 0
         spentPrimalManaDamageBonusPercent: 0
         splashOtherEnemiesPercent: 0
         loneTargetDamageBonusPercent: 0
-        additionalSpellPowerMultiplier: 0.5
+        additionalSpellPowerMultiplier: 0.7
         capacitorScaling: 0
         spentCapacitorScaling: 0
         damageBonusPercentPerSpentCapacitor: 0
@@ -538,7 +496,7 @@ MonoBehaviour:
         hitCount: 1
         duration: 1
         charges: 3
-        durationType: 0
+        durationType: 4
         skillSlot: -1
         statusIcon: {fileID: 0}
         customVfxName: 
@@ -549,6 +507,7 @@ MonoBehaviour:
           lifetime: 2
           offset: {x: 0, y: 0}
           rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
         multiplierPerDie: 0
         fixedPerDie: 1
         valuePerDieDivisor: 0
@@ -568,13 +527,15 @@ MonoBehaviour:
         armorIgnorePercent: 0
         splashUsesActualDamage: 0
         splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
         primalManaScaling: 0
         spentPrimalManaScaling: 0
         spentPrimalManaBonusThreshold: 0
         spentPrimalManaDamageBonusPercent: 0
         splashOtherEnemiesPercent: 0
         loneTargetDamageBonusPercent: 0
-        additionalSpellPowerMultiplier: 0.5
+        additionalSpellPowerMultiplier: 0.7
         capacitorScaling: 0
         spentCapacitorScaling: 0
         damageBonusPercentPerSpentCapacitor: 0
@@ -583,11 +544,10 @@ MonoBehaviour:
         belowQuarterHealthDamageBonusPercent: 0
         noAdjacentFinalDamageBonusPercent: 0
         spentManaBonusIsFinalDamage: 0
-    - description: "\uB2E4\uB978 \uC544\uAD70 1\uBA85\uC5D0\uAC8C \uBCF4\uD638 2\uD68C,
-        \uACF5\uACA9\uB825 60% + \uC8FC\uBB38\uB825 50% + \uB208\uAE08\uB9CC\uD07C
-        1\uD134 \uBCF4\uD638\uB9C9.\n\uCD95\uC804 6 \uC774\uC0C1\uC774\uBA74 \uC790\uC2E0\uB3C4
-        \uB3D9\uC77C\uD55C \uBCF4\uD638\uB9C9 \uD68D\uB4DD. \uCD95\uC804\uC740 \uC18C\uBAA8\uD558\uC9C0
-        \uC54A\uC74C."
+    - description: "\uC544\uAD70 1\uBA85\uC5D0\uAC8C 1\uD134\uAC04 {amount0}\uC758
+        \uBCF4\uD638\uB9C9\uC744 \uBD80\uC5EC\uD569\uB2C8\uB2E4.\n\n\uCD95\uC804\uC774
+        6 \uC774\uC0C1\uC774\uBA74, \uC790\uC2E0\uB3C4 \uB3D9\uC77C\uD55C \uBCF4\uD638\uB9C9\uC744
+        \uD68D\uB4DD\uD569\uB2C8\uB2E4."
       overrideCost: -1
       diceInput:
         diceCount: 1
@@ -605,6 +565,7 @@ MonoBehaviour:
         lifetime: 2
         offset: {x: 0, y: 0}
         rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
       usesPerTurn: 1
       excludeSelf: 1
       consumeSelfShield: 0
@@ -631,64 +592,9 @@ MonoBehaviour:
       consumeAllCapacitor: 0
       capacitorRefundPercent: 0
       effects:
-      - type: 23
-        damageType: 0
-        multiplier: 1
-        fixedValue: 0
-        useActualResult: 0
-        value: 0
-        secondaryValue: 0
-        hitCount: 1
-        duration: 3
-        charges: 2
-        durationType: 0
-        skillSlot: -1
-        statusIcon: {fileID: 0}
-        customVfxName: 
-        visualEffect:
-          prefab: {fileID: 0}
-          placement: 0
-          scale: 1
-          lifetime: 2
-          offset: {x: 0, y: 0}
-          rotation: {x: 0, y: 0, z: 0}
-        multiplierPerDie: 0
-        fixedPerDie: 0
-        valuePerDieDivisor: 0
-        chance: 100
-        chancePerDie: 0
-        minDie: 0
-        statSource: 0
-        targetScope: 0
-        splashAdjacentPercent: 0
-        bonusPercentPerTargetBleed: 0
-        matchedHitCount: 0
-        matchedArmorIgnorePercent: 0
-        focusOnlyThisSkill: 0
-        targetMissingHealthPercent: 0
-        fullHealthDamageBonusPercent: 0
-        belowHalfHealthDamageBonusPercent: 0
-        armorIgnorePercent: 0
-        splashUsesActualDamage: 0
-        splashAllPercent: 0
-        primalManaScaling: 0
-        spentPrimalManaScaling: 0
-        spentPrimalManaBonusThreshold: 0
-        spentPrimalManaDamageBonusPercent: 0
-        splashOtherEnemiesPercent: 0
-        loneTargetDamageBonusPercent: 0
-        additionalSpellPowerMultiplier: 0
-        capacitorScaling: 0
-        spentCapacitorScaling: 0
-        damageBonusPercentPerSpentCapacitor: 0
-        minSpentCapacitor: 0
-        minCurrentCapacitor: 0
-        belowQuarterHealthDamageBonusPercent: 0
-        noAdjacentFinalDamageBonusPercent: 0
-        spentManaBonusIsFinalDamage: 0
       - type: 7
         damageType: 0
-        multiplier: 0.6
+        multiplier: 0.8
         fixedValue: 0
         useActualResult: 0
         value: 0
@@ -696,7 +602,7 @@ MonoBehaviour:
         hitCount: 1
         duration: 1
         charges: 3
-        durationType: 0
+        durationType: 4
         skillSlot: -1
         statusIcon: {fileID: 0}
         customVfxName: 
@@ -707,6 +613,7 @@ MonoBehaviour:
           lifetime: 2
           offset: {x: 0, y: 0}
           rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
         multiplierPerDie: 0
         fixedPerDie: 1
         valuePerDieDivisor: 0
@@ -726,13 +633,15 @@ MonoBehaviour:
         armorIgnorePercent: 0
         splashUsesActualDamage: 0
         splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
         primalManaScaling: 0
         spentPrimalManaScaling: 0
         spentPrimalManaBonusThreshold: 0
         spentPrimalManaDamageBonusPercent: 0
         splashOtherEnemiesPercent: 0
         loneTargetDamageBonusPercent: 0
-        additionalSpellPowerMultiplier: 0.5
+        additionalSpellPowerMultiplier: 0.8
         capacitorScaling: 0
         spentCapacitorScaling: 0
         damageBonusPercentPerSpentCapacitor: 0
@@ -743,7 +652,7 @@ MonoBehaviour:
         spentManaBonusIsFinalDamage: 0
       - type: 7
         damageType: 0
-        multiplier: 0.6
+        multiplier: 0.8
         fixedValue: 0
         useActualResult: 0
         value: 0
@@ -751,7 +660,7 @@ MonoBehaviour:
         hitCount: 1
         duration: 1
         charges: 3
-        durationType: 0
+        durationType: 4
         skillSlot: -1
         statusIcon: {fileID: 0}
         customVfxName: 
@@ -762,6 +671,7 @@ MonoBehaviour:
           lifetime: 2
           offset: {x: 0, y: 0}
           rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
         multiplierPerDie: 0
         fixedPerDie: 1
         valuePerDieDivisor: 0
@@ -781,13 +691,15 @@ MonoBehaviour:
         armorIgnorePercent: 0
         splashUsesActualDamage: 0
         splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
         primalManaScaling: 0
         spentPrimalManaScaling: 0
         spentPrimalManaBonusThreshold: 0
         spentPrimalManaDamageBonusPercent: 0
         splashOtherEnemiesPercent: 0
         loneTargetDamageBonusPercent: 0
-        additionalSpellPowerMultiplier: 0.5
+        additionalSpellPowerMultiplier: 0.8
         capacitorScaling: 0
         spentCapacitorScaling: 0
         damageBonusPercentPerSpentCapacitor: 0
@@ -796,11 +708,10 @@ MonoBehaviour:
         belowQuarterHealthDamageBonusPercent: 0
         noAdjacentFinalDamageBonusPercent: 0
         spentManaBonusIsFinalDamage: 0
-    - description: "\uB2E4\uB978 \uC544\uAD70 1\uBA85\uC5D0\uAC8C \uBCF4\uD638 2\uD68C,
-        \uACF5\uACA9\uB825 60% + \uC8FC\uBB38\uB825 50% + \uB208\uAE08\uB9CC\uD07C
-        1\uD134 \uBCF4\uD638\uB9C9.\n\uCD95\uC804 4 \uC774\uC0C1\uC774\uBA74 \uC790\uC2E0\uB3C4
-        \uB3D9\uC77C\uD55C \uBCF4\uD638\uB9C9 \uD68D\uB4DD. \uCD95\uC804\uC740 \uC18C\uBAA8\uD558\uC9C0
-        \uC54A\uC74C."
+    - description: "\uC544\uAD70 1\uBA85\uC5D0\uAC8C 1\uD134\uAC04 {amount0}\uC758
+        \uBCF4\uD638\uB9C9\uC744 \uBD80\uC5EC\uD569\uB2C8\uB2E4.\n\n\uCD95\uC804\uC774
+        4 \uC774\uC0C1\uC774\uBA74, \uC790\uC2E0\uB3C4 \uB3D9\uC77C\uD55C \uBCF4\uD638\uB9C9\uC744
+        \uD68D\uB4DD\uD569\uB2C8\uB2E4."
       overrideCost: -1
       diceInput:
         diceCount: 1
@@ -818,6 +729,7 @@ MonoBehaviour:
         lifetime: 2
         offset: {x: 0, y: 0}
         rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
       usesPerTurn: 1
       excludeSelf: 1
       consumeSelfShield: 0
@@ -844,64 +756,9 @@ MonoBehaviour:
       consumeAllCapacitor: 0
       capacitorRefundPercent: 0
       effects:
-      - type: 23
-        damageType: 0
-        multiplier: 1
-        fixedValue: 0
-        useActualResult: 0
-        value: 0
-        secondaryValue: 0
-        hitCount: 1
-        duration: 3
-        charges: 2
-        durationType: 0
-        skillSlot: -1
-        statusIcon: {fileID: 0}
-        customVfxName: 
-        visualEffect:
-          prefab: {fileID: 0}
-          placement: 0
-          scale: 1
-          lifetime: 2
-          offset: {x: 0, y: 0}
-          rotation: {x: 0, y: 0, z: 0}
-        multiplierPerDie: 0
-        fixedPerDie: 0
-        valuePerDieDivisor: 0
-        chance: 100
-        chancePerDie: 0
-        minDie: 0
-        statSource: 0
-        targetScope: 0
-        splashAdjacentPercent: 0
-        bonusPercentPerTargetBleed: 0
-        matchedHitCount: 0
-        matchedArmorIgnorePercent: 0
-        focusOnlyThisSkill: 0
-        targetMissingHealthPercent: 0
-        fullHealthDamageBonusPercent: 0
-        belowHalfHealthDamageBonusPercent: 0
-        armorIgnorePercent: 0
-        splashUsesActualDamage: 0
-        splashAllPercent: 0
-        primalManaScaling: 0
-        spentPrimalManaScaling: 0
-        spentPrimalManaBonusThreshold: 0
-        spentPrimalManaDamageBonusPercent: 0
-        splashOtherEnemiesPercent: 0
-        loneTargetDamageBonusPercent: 0
-        additionalSpellPowerMultiplier: 0
-        capacitorScaling: 0
-        spentCapacitorScaling: 0
-        damageBonusPercentPerSpentCapacitor: 0
-        minSpentCapacitor: 0
-        minCurrentCapacitor: 0
-        belowQuarterHealthDamageBonusPercent: 0
-        noAdjacentFinalDamageBonusPercent: 0
-        spentManaBonusIsFinalDamage: 0
       - type: 7
         damageType: 0
-        multiplier: 0.6
+        multiplier: 0.8
         fixedValue: 0
         useActualResult: 0
         value: 0
@@ -909,7 +766,7 @@ MonoBehaviour:
         hitCount: 1
         duration: 1
         charges: 3
-        durationType: 0
+        durationType: 4
         skillSlot: -1
         statusIcon: {fileID: 0}
         customVfxName: 
@@ -920,6 +777,7 @@ MonoBehaviour:
           lifetime: 2
           offset: {x: 0, y: 0}
           rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
         multiplierPerDie: 0
         fixedPerDie: 1
         valuePerDieDivisor: 0
@@ -939,13 +797,15 @@ MonoBehaviour:
         armorIgnorePercent: 0
         splashUsesActualDamage: 0
         splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
         primalManaScaling: 0
         spentPrimalManaScaling: 0
         spentPrimalManaBonusThreshold: 0
         spentPrimalManaDamageBonusPercent: 0
         splashOtherEnemiesPercent: 0
         loneTargetDamageBonusPercent: 0
-        additionalSpellPowerMultiplier: 0.5
+        additionalSpellPowerMultiplier: 0.8
         capacitorScaling: 0
         spentCapacitorScaling: 0
         damageBonusPercentPerSpentCapacitor: 0
@@ -956,7 +816,7 @@ MonoBehaviour:
         spentManaBonusIsFinalDamage: 0
       - type: 7
         damageType: 0
-        multiplier: 0.6
+        multiplier: 0.8
         fixedValue: 0
         useActualResult: 0
         value: 0
@@ -964,7 +824,7 @@ MonoBehaviour:
         hitCount: 1
         duration: 1
         charges: 3
-        durationType: 0
+        durationType: 4
         skillSlot: -1
         statusIcon: {fileID: 0}
         customVfxName: 
@@ -975,6 +835,7 @@ MonoBehaviour:
           lifetime: 2
           offset: {x: 0, y: 0}
           rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
         multiplierPerDie: 0
         fixedPerDie: 1
         valuePerDieDivisor: 0
@@ -994,13 +855,15 @@ MonoBehaviour:
         armorIgnorePercent: 0
         splashUsesActualDamage: 0
         splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
         primalManaScaling: 0
         spentPrimalManaScaling: 0
         spentPrimalManaBonusThreshold: 0
         spentPrimalManaDamageBonusPercent: 0
         splashOtherEnemiesPercent: 0
         loneTargetDamageBonusPercent: 0
-        additionalSpellPowerMultiplier: 0.5
+        additionalSpellPowerMultiplier: 0.8
         capacitorScaling: 0
         spentCapacitorScaling: 0
         damageBonusPercentPerSpentCapacitor: 0
@@ -1014,12 +877,10 @@ MonoBehaviour:
     baseCost: 0
     passiveTrait: 0
     levels:
-    - description: "\uCDA9\uC804 15 \u2212 \uD604\uC7AC \uCD95\uC804 \xB7 \uD134\uB2F9
-        2\uD68C, \uC2DC\uC804\uB9C8\uB2E4 \uCDA9\uC804 \uD544\uC694.\n\uAC01 \uC2DC\uC804\uC5D0\uC11C
-        \uCD95\uC804 2 \uD68D\uB4DD.\n\uCCAB \uC2DC\uC804: \uC8FC\uBB38\uB825 140%
-        + \uD604\uC7AC \uCD95\uC804\uB9CC\uD07C 1\uD134 \uBCF4\uD638\uB9C9.\n\uB450
-        \uBC88\uC9F8 \uC2DC\uC804: \uD604\uC7AC \uC790\uC2E0\uC758 \uBCF4\uD638\uB9C9
-        + \uCD95\uC804\uB9CC\uD07C \uBAA8\uB4E0 \uC801\uC5D0\uAC8C \uB9C8\uBC95 \uD53C\uD574."
+    - description: "\uCD95\uC804 2, \uB3C4\uBC1C 1\uC744 \uD68D\uB4DD\uD569\uB2C8\uB2E4.\n\n\uCCAB
+        \uC2DC\uC804: \uC790\uC2E0\uC5D0\uAC8C {amount0}\uB9CC\uD07C\uC758 \uBCF4\uD638\uB9C9\uC744
+        \uBD80\uC5EC\uD569\uB2C8\uB2E4.\n\n\uC7AC\uC2DC\uC804: \uBAA8\uB4E0 \uC801\uC5D0\uAC8C
+        {amount1}\uB9CC\uD07C\uC758 \uB9C8\uBC95 \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4."
       overrideCost: -1
       diceInput:
         diceCount: 1
@@ -1037,6 +898,7 @@ MonoBehaviour:
         lifetime: 2
         offset: {x: 0, y: 0}
         rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
       usesPerTurn: 2
       excludeSelf: 0
       consumeSelfShield: 0
@@ -1073,7 +935,7 @@ MonoBehaviour:
         hitCount: 1
         duration: 1
         charges: 3
-        durationType: 0
+        durationType: 4
         skillSlot: -1
         statusIcon: {fileID: 0}
         customVfxName: 
@@ -1084,6 +946,7 @@ MonoBehaviour:
           lifetime: 2
           offset: {x: 0, y: 0}
           rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
         multiplierPerDie: 0
         fixedPerDie: 0
         valuePerDieDivisor: 0
@@ -1103,6 +966,8 @@ MonoBehaviour:
         armorIgnorePercent: 0
         splashUsesActualDamage: 0
         splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
         primalManaScaling: 0
         spentPrimalManaScaling: 0
         spentPrimalManaBonusThreshold: 0
@@ -1139,6 +1004,7 @@ MonoBehaviour:
           lifetime: 2
           offset: {x: 0, y: 0}
           rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
         multiplierPerDie: 0
         fixedPerDie: 0
         valuePerDieDivisor: 0
@@ -1158,6 +1024,8 @@ MonoBehaviour:
         armorIgnorePercent: 0
         splashUsesActualDamage: 0
         splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
         primalManaScaling: 0
         spentPrimalManaScaling: 0
         spentPrimalManaBonusThreshold: 0
@@ -1173,12 +1041,68 @@ MonoBehaviour:
         belowQuarterHealthDamageBonusPercent: 0
         noAdjacentFinalDamageBonusPercent: 0
         spentManaBonusIsFinalDamage: 0
-    - description: "\uCDA9\uC804 15 \u2212 \uD604\uC7AC \uCD95\uC804 \xB7 \uD134\uB2F9
-        2\uD68C, \uC2DC\uC804\uB9C8\uB2E4 \uCDA9\uC804 \uD544\uC694.\n\uAC01 \uC2DC\uC804\uC5D0\uC11C
-        \uCD95\uC804 2 \uD68D\uB4DD.\n\uCCAB \uC2DC\uC804: \uC8FC\uBB38\uB825 170%
-        + \uD604\uC7AC \uCD95\uC804\uB9CC\uD07C 1\uD134 \uBCF4\uD638\uB9C9.\n\uB450
-        \uBC88\uC9F8 \uC2DC\uC804: \uD604\uC7AC \uC790\uC2E0\uC758 \uBCF4\uD638\uB9C9
-        + \uCD95\uC804\uB9CC\uD07C \uBAA8\uB4E0 \uC801\uC5D0\uAC8C \uB9C8\uBC95 \uD53C\uD574."
+      - type: 5
+        damageType: 0
+        multiplier: 1
+        fixedValue: 0
+        useActualResult: 0
+        value: 0
+        secondaryValue: 0
+        hitCount: 1
+        duration: 3
+        charges: 1
+        durationType: 0
+        skillSlot: -1
+        statusIcon: {fileID: 0}
+        customVfxName: 
+        visualEffect:
+          prefab: {fileID: 0}
+          placement: 0
+          scale: 1
+          lifetime: 2
+          offset: {x: 0, y: 0}
+          rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
+        multiplierPerDie: 0
+        fixedPerDie: 0
+        valuePerDieDivisor: 0
+        chance: 100
+        chancePerDie: 0
+        minDie: 0
+        statSource: 0
+        targetScope: 1
+        splashAdjacentPercent: 0
+        bonusPercentPerTargetBleed: 0
+        matchedHitCount: 0
+        matchedArmorIgnorePercent: 0
+        focusOnlyThisSkill: 0
+        targetMissingHealthPercent: 0
+        fullHealthDamageBonusPercent: 0
+        belowHalfHealthDamageBonusPercent: 0
+        armorIgnorePercent: 0
+        splashUsesActualDamage: 0
+        splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
+        primalManaScaling: 0
+        spentPrimalManaScaling: 0
+        spentPrimalManaBonusThreshold: 0
+        spentPrimalManaDamageBonusPercent: 0
+        splashOtherEnemiesPercent: 0
+        loneTargetDamageBonusPercent: 0
+        additionalSpellPowerMultiplier: 0
+        capacitorScaling: 0
+        spentCapacitorScaling: 0
+        damageBonusPercentPerSpentCapacitor: 0
+        minSpentCapacitor: 0
+        minCurrentCapacitor: 0
+        belowQuarterHealthDamageBonusPercent: 0
+        noAdjacentFinalDamageBonusPercent: 0
+        spentManaBonusIsFinalDamage: 0
+    - description: "\uCD95\uC804 2, \uB3C4\uBC1C 1\uC744 \uD68D\uB4DD\uD569\uB2C8\uB2E4.\n\n\uCCAB
+        \uC2DC\uC804: \uC790\uC2E0\uC5D0\uAC8C {amount0}\uB9CC\uD07C\uC758 \uBCF4\uD638\uB9C9\uC744
+        \uBD80\uC5EC\uD569\uB2C8\uB2E4.\n\n\uC7AC\uC2DC\uC804: \uBAA8\uB4E0 \uC801\uC5D0\uAC8C
+        {amount1}\uB9CC\uD07C\uC758 \uB9C8\uBC95 \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4."
       overrideCost: -1
       diceInput:
         diceCount: 1
@@ -1196,6 +1120,7 @@ MonoBehaviour:
         lifetime: 2
         offset: {x: 0, y: 0}
         rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
       usesPerTurn: 2
       excludeSelf: 0
       consumeSelfShield: 0
@@ -1232,7 +1157,7 @@ MonoBehaviour:
         hitCount: 1
         duration: 1
         charges: 3
-        durationType: 0
+        durationType: 4
         skillSlot: -1
         statusIcon: {fileID: 0}
         customVfxName: 
@@ -1243,6 +1168,7 @@ MonoBehaviour:
           lifetime: 2
           offset: {x: 0, y: 0}
           rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
         multiplierPerDie: 0
         fixedPerDie: 0
         valuePerDieDivisor: 0
@@ -1262,6 +1188,8 @@ MonoBehaviour:
         armorIgnorePercent: 0
         splashUsesActualDamage: 0
         splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
         primalManaScaling: 0
         spentPrimalManaScaling: 0
         spentPrimalManaBonusThreshold: 0
@@ -1298,6 +1226,7 @@ MonoBehaviour:
           lifetime: 2
           offset: {x: 0, y: 0}
           rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
         multiplierPerDie: 0
         fixedPerDie: 0
         valuePerDieDivisor: 0
@@ -1317,6 +1246,8 @@ MonoBehaviour:
         armorIgnorePercent: 0
         splashUsesActualDamage: 0
         splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
         primalManaScaling: 0
         spentPrimalManaScaling: 0
         spentPrimalManaBonusThreshold: 0
@@ -1332,12 +1263,68 @@ MonoBehaviour:
         belowQuarterHealthDamageBonusPercent: 0
         noAdjacentFinalDamageBonusPercent: 0
         spentManaBonusIsFinalDamage: 0
-    - description: "\uCDA9\uC804 15 \u2212 \uD604\uC7AC \uCD95\uC804 \xB7 \uD134\uB2F9
-        2\uD68C, \uC2DC\uC804\uB9C8\uB2E4 \uCDA9\uC804 \uD544\uC694.\n\uAC01 \uC2DC\uC804\uC5D0\uC11C
-        \uCD95\uC804 4 \uD68D\uB4DD.\n\uCCAB \uC2DC\uC804: \uC8FC\uBB38\uB825 170%
-        + \uD604\uC7AC \uCD95\uC804\uB9CC\uD07C 1\uD134 \uBCF4\uD638\uB9C9.\n\uB450
-        \uBC88\uC9F8 \uC2DC\uC804: \uD604\uC7AC \uC790\uC2E0\uC758 \uBCF4\uD638\uB9C9
-        + \uCD95\uC804\uB9CC\uD07C \uBAA8\uB4E0 \uC801\uC5D0\uAC8C \uB9C8\uBC95 \uD53C\uD574."
+      - type: 5
+        damageType: 0
+        multiplier: 1
+        fixedValue: 0
+        useActualResult: 0
+        value: 0
+        secondaryValue: 0
+        hitCount: 1
+        duration: 3
+        charges: 1
+        durationType: 0
+        skillSlot: -1
+        statusIcon: {fileID: 0}
+        customVfxName: 
+        visualEffect:
+          prefab: {fileID: 0}
+          placement: 0
+          scale: 1
+          lifetime: 2
+          offset: {x: 0, y: 0}
+          rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
+        multiplierPerDie: 0
+        fixedPerDie: 0
+        valuePerDieDivisor: 0
+        chance: 100
+        chancePerDie: 0
+        minDie: 0
+        statSource: 0
+        targetScope: 1
+        splashAdjacentPercent: 0
+        bonusPercentPerTargetBleed: 0
+        matchedHitCount: 0
+        matchedArmorIgnorePercent: 0
+        focusOnlyThisSkill: 0
+        targetMissingHealthPercent: 0
+        fullHealthDamageBonusPercent: 0
+        belowHalfHealthDamageBonusPercent: 0
+        armorIgnorePercent: 0
+        splashUsesActualDamage: 0
+        splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
+        primalManaScaling: 0
+        spentPrimalManaScaling: 0
+        spentPrimalManaBonusThreshold: 0
+        spentPrimalManaDamageBonusPercent: 0
+        splashOtherEnemiesPercent: 0
+        loneTargetDamageBonusPercent: 0
+        additionalSpellPowerMultiplier: 0
+        capacitorScaling: 0
+        spentCapacitorScaling: 0
+        damageBonusPercentPerSpentCapacitor: 0
+        minSpentCapacitor: 0
+        minCurrentCapacitor: 0
+        belowQuarterHealthDamageBonusPercent: 0
+        noAdjacentFinalDamageBonusPercent: 0
+        spentManaBonusIsFinalDamage: 0
+    - description: "\uCD95\uC804 4, \uB3C4\uBC1C 1\uC744 \uD68D\uB4DD\uD569\uB2C8\uB2E4.\n\n\uCCAB
+        \uC2DC\uC804: \uC790\uC2E0\uC5D0\uAC8C {amount0}\uB9CC\uD07C\uC758 \uBCF4\uD638\uB9C9\uC744
+        \uBD80\uC5EC\uD569\uB2C8\uB2E4.\n\n\uC7AC\uC2DC\uC804: \uBAA8\uB4E0 \uC801\uC5D0\uAC8C
+        {amount1}\uB9CC\uD07C\uC758 \uB9C8\uBC95 \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4."
       overrideCost: -1
       diceInput:
         diceCount: 1
@@ -1355,6 +1342,7 @@ MonoBehaviour:
         lifetime: 2
         offset: {x: 0, y: 0}
         rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
       usesPerTurn: 2
       excludeSelf: 0
       consumeSelfShield: 0
@@ -1391,7 +1379,7 @@ MonoBehaviour:
         hitCount: 1
         duration: 1
         charges: 3
-        durationType: 0
+        durationType: 4
         skillSlot: -1
         statusIcon: {fileID: 0}
         customVfxName: 
@@ -1402,6 +1390,7 @@ MonoBehaviour:
           lifetime: 2
           offset: {x: 0, y: 0}
           rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
         multiplierPerDie: 0
         fixedPerDie: 0
         valuePerDieDivisor: 0
@@ -1421,6 +1410,8 @@ MonoBehaviour:
         armorIgnorePercent: 0
         splashUsesActualDamage: 0
         splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
         primalManaScaling: 0
         spentPrimalManaScaling: 0
         spentPrimalManaBonusThreshold: 0
@@ -1457,6 +1448,7 @@ MonoBehaviour:
           lifetime: 2
           offset: {x: 0, y: 0}
           rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
         multiplierPerDie: 0
         fixedPerDie: 0
         valuePerDieDivisor: 0
@@ -1476,6 +1468,8 @@ MonoBehaviour:
         armorIgnorePercent: 0
         splashUsesActualDamage: 0
         splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
         primalManaScaling: 0
         spentPrimalManaScaling: 0
         spentPrimalManaBonusThreshold: 0
@@ -1491,14 +1485,73 @@ MonoBehaviour:
         belowQuarterHealthDamageBonusPercent: 0
         noAdjacentFinalDamageBonusPercent: 0
         spentManaBonusIsFinalDamage: 0
+      - type: 5
+        damageType: 0
+        multiplier: 1
+        fixedValue: 0
+        useActualResult: 0
+        value: 0
+        secondaryValue: 0
+        hitCount: 1
+        duration: 3
+        charges: 1
+        durationType: 0
+        skillSlot: -1
+        statusIcon: {fileID: 0}
+        customVfxName: 
+        visualEffect:
+          prefab: {fileID: 0}
+          placement: 0
+          scale: 1
+          lifetime: 2
+          offset: {x: 0, y: 0}
+          rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
+        multiplierPerDie: 0
+        fixedPerDie: 0
+        valuePerDieDivisor: 0
+        chance: 100
+        chancePerDie: 0
+        minDie: 0
+        statSource: 0
+        targetScope: 1
+        splashAdjacentPercent: 0
+        bonusPercentPerTargetBleed: 0
+        matchedHitCount: 0
+        matchedArmorIgnorePercent: 0
+        focusOnlyThisSkill: 0
+        targetMissingHealthPercent: 0
+        fullHealthDamageBonusPercent: 0
+        belowHalfHealthDamageBonusPercent: 0
+        armorIgnorePercent: 0
+        splashUsesActualDamage: 0
+        splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
+        primalManaScaling: 0
+        spentPrimalManaScaling: 0
+        spentPrimalManaBonusThreshold: 0
+        spentPrimalManaDamageBonusPercent: 0
+        splashOtherEnemiesPercent: 0
+        loneTargetDamageBonusPercent: 0
+        additionalSpellPowerMultiplier: 0
+        capacitorScaling: 0
+        spentCapacitorScaling: 0
+        damageBonusPercentPerSpentCapacitor: 0
+        minSpentCapacitor: 0
+        minCurrentCapacitor: 0
+        belowQuarterHealthDamageBonusPercent: 0
+        noAdjacentFinalDamageBonusPercent: 0
+        spentManaBonusIsFinalDamage: 0
   - skillName: "\uC804\uD558 \uCDA9\uACA9"
     skillIcon: {fileID: 21300000, guid: 9a5a574d404a6bb48995846b691c6e62, type: 3}
     baseCost: 0
     passiveTrait: 0
     levels:
-    - description: "\uC801 1\uBA85\uC5D0\uAC8C \uACF5\uACA9\uB825 70% + \uB208\uAE08
-        \uBB3C\uB9AC \uD53C\uD574.\n\uCD95\uC804 \uCD5C\uB300 4 \uC18C\uBAA8, \uC18C\uBAA8\uD55C
-        \uCD95\uC804\uB9C8\uB2E4 \uD53C\uD574 +20%."
+    - description: "\uC801 1\uBA85\uC5D0\uAC8C {amount0}\uC758 \uBB3C\uB9AC \uD53C\uD574\uB97C
+        \uC90D\uB2C8\uB2E4.\n\n\uCD95\uC804\uC744 \uCD5C\uB300 4 \uC18C\uBAA8\uD574,
+        \uC18C\uBAA8\uD55C \uCD95\uC804 1\uB2F9 20%\uC758 \uCD94\uAC00 \uD53C\uD574\uB97C
+        \uC90D\uB2C8\uB2E4."
       overrideCost: -1
       diceInput:
         diceCount: 1
@@ -1516,6 +1569,7 @@ MonoBehaviour:
         lifetime: 2
         offset: {x: 0, y: 0}
         rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
       usesPerTurn: 1
       excludeSelf: 0
       consumeSelfShield: 0
@@ -1563,6 +1617,7 @@ MonoBehaviour:
           lifetime: 2
           offset: {x: 0, y: 0}
           rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
         multiplierPerDie: 0
         fixedPerDie: 1
         valuePerDieDivisor: 0
@@ -1582,6 +1637,8 @@ MonoBehaviour:
         armorIgnorePercent: 0
         splashUsesActualDamage: 0
         splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
         primalManaScaling: 0
         spentPrimalManaScaling: 0
         spentPrimalManaBonusThreshold: 0
@@ -1597,10 +1654,11 @@ MonoBehaviour:
         belowQuarterHealthDamageBonusPercent: 0
         noAdjacentFinalDamageBonusPercent: 0
         spentManaBonusIsFinalDamage: 0
-    - description: "\uC801 1\uBA85\uC5D0\uAC8C \uACF5\uACA9\uB825 70% + \uB208\uAE08
-        \uBB3C\uB9AC \uD53C\uD574.\n\uCD95\uC804 \uCD5C\uB300 4 \uC18C\uBAA8, \uC18C\uBAA8\uD55C
-        \uCD95\uC804\uB9C8\uB2E4 \uD53C\uD574 +20%.\n\uCD95\uC804 4 \uC774\uC0C1
-        \uC18C\uBAA8: \uD30C\uC1C4 1 \xB7 \uCE68\uC2DD 1 \uBD80\uC5EC (3\uD134)."
+    - description: "\uC801 1\uBA85\uC5D0\uAC8C {amount0}\uC758 \uBB3C\uB9AC \uD53C\uD574\uB97C
+        \uC90D\uB2C8\uB2E4.\n\n\uCD95\uC804\uC744 \uCD5C\uB300 4 \uC18C\uBAA8\uD574,
+        \uC18C\uBAA8\uD55C \uCD95\uC804 1\uB2F9 20%\uC758 \uCD94\uAC00 \uD53C\uD574\uB97C
+        \uC90D\uB2C8\uB2E4.\n\n\uCD95\uC804\uC744 4 \uC774\uC0C1 \uC18C\uBAA8\uD558\uBA74,
+        \uB300\uC0C1\uC5D0\uAC8C \uD30C\uC1C4, \uCE68\uC2DD\uC744 1 \uBD80\uC5EC\uD569\uB2C8\uB2E4."
       overrideCost: -1
       diceInput:
         diceCount: 1
@@ -1618,6 +1676,7 @@ MonoBehaviour:
         lifetime: 2
         offset: {x: 0, y: 0}
         rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
       usesPerTurn: 1
       excludeSelf: 0
       consumeSelfShield: 0
@@ -1665,6 +1724,7 @@ MonoBehaviour:
           lifetime: 2
           offset: {x: 0, y: 0}
           rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
         multiplierPerDie: 0
         fixedPerDie: 1
         valuePerDieDivisor: 0
@@ -1684,6 +1744,8 @@ MonoBehaviour:
         armorIgnorePercent: 0
         splashUsesActualDamage: 0
         splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
         primalManaScaling: 0
         spentPrimalManaScaling: 0
         spentPrimalManaBonusThreshold: 0
@@ -1709,7 +1771,7 @@ MonoBehaviour:
         hitCount: 1
         duration: 3
         charges: 3
-        durationType: 0
+        durationType: 1
         skillSlot: -1
         statusIcon: {fileID: 0}
         customVfxName: 
@@ -1720,6 +1782,7 @@ MonoBehaviour:
           lifetime: 2
           offset: {x: 0, y: 0}
           rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
         multiplierPerDie: 0
         fixedPerDie: 0
         valuePerDieDivisor: 0
@@ -1739,6 +1802,8 @@ MonoBehaviour:
         armorIgnorePercent: 0
         splashUsesActualDamage: 0
         splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
         primalManaScaling: 0
         spentPrimalManaScaling: 0
         spentPrimalManaBonusThreshold: 0
@@ -1764,7 +1829,7 @@ MonoBehaviour:
         hitCount: 1
         duration: 3
         charges: 3
-        durationType: 0
+        durationType: 1
         skillSlot: -1
         statusIcon: {fileID: 0}
         customVfxName: 
@@ -1775,6 +1840,7 @@ MonoBehaviour:
           lifetime: 2
           offset: {x: 0, y: 0}
           rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
         multiplierPerDie: 0
         fixedPerDie: 0
         valuePerDieDivisor: 0
@@ -1794,6 +1860,8 @@ MonoBehaviour:
         armorIgnorePercent: 0
         splashUsesActualDamage: 0
         splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
         primalManaScaling: 0
         spentPrimalManaScaling: 0
         spentPrimalManaBonusThreshold: 0
@@ -1809,10 +1877,11 @@ MonoBehaviour:
         belowQuarterHealthDamageBonusPercent: 0
         noAdjacentFinalDamageBonusPercent: 0
         spentManaBonusIsFinalDamage: 0
-    - description: "\uC801 1\uBA85\uC5D0\uAC8C \uACF5\uACA9\uB825 70% + \uB208\uAE08
-        \uBB3C\uB9AC \uD53C\uD574.\n\uCD95\uC804 \uCD5C\uB300 6 \uC18C\uBAA8, \uC18C\uBAA8\uD55C
-        \uCD95\uC804\uB9C8\uB2E4 \uD53C\uD574 +20%.\n\uCD95\uC804 4 \uC774\uC0C1
-        \uC18C\uBAA8: \uD30C\uC1C4 1 \xB7 \uCE68\uC2DD 1 \uBD80\uC5EC (3\uD134)."
+    - description: "\uC801 1\uBA85\uC5D0\uAC8C {amount0}\uC758 \uBB3C\uB9AC \uD53C\uD574\uB97C
+        \uC90D\uB2C8\uB2E4.\n\n\uCD95\uC804\uC744 \uCD5C\uB300 6 \uC18C\uBAA8\uD574,
+        \uC18C\uBAA8\uD55C \uCD95\uC804 1\uB2F9 20%\uC758 \uCD94\uAC00 \uD53C\uD574\uB97C
+        \uC90D\uB2C8\uB2E4.\n\n\uCD95\uC804\uC744 4 \uC774\uC0C1 \uC18C\uBAA8\uD558\uBA74,
+        \uB300\uC0C1\uC5D0\uAC8C \uD30C\uC1C4, \uCE68\uC2DD\uC744 1 \uBD80\uC5EC\uD569\uB2C8\uB2E4."
       overrideCost: -1
       diceInput:
         diceCount: 1
@@ -1830,6 +1899,7 @@ MonoBehaviour:
         lifetime: 2
         offset: {x: 0, y: 0}
         rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
       usesPerTurn: 1
       excludeSelf: 0
       consumeSelfShield: 0
@@ -1877,6 +1947,7 @@ MonoBehaviour:
           lifetime: 2
           offset: {x: 0, y: 0}
           rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
         multiplierPerDie: 0
         fixedPerDie: 1
         valuePerDieDivisor: 0
@@ -1896,6 +1967,8 @@ MonoBehaviour:
         armorIgnorePercent: 0
         splashUsesActualDamage: 0
         splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
         primalManaScaling: 0
         spentPrimalManaScaling: 0
         spentPrimalManaBonusThreshold: 0
@@ -1921,7 +1994,7 @@ MonoBehaviour:
         hitCount: 1
         duration: 3
         charges: 3
-        durationType: 0
+        durationType: 1
         skillSlot: -1
         statusIcon: {fileID: 0}
         customVfxName: 
@@ -1932,6 +2005,7 @@ MonoBehaviour:
           lifetime: 2
           offset: {x: 0, y: 0}
           rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
         multiplierPerDie: 0
         fixedPerDie: 0
         valuePerDieDivisor: 0
@@ -1951,6 +2025,8 @@ MonoBehaviour:
         armorIgnorePercent: 0
         splashUsesActualDamage: 0
         splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
         primalManaScaling: 0
         spentPrimalManaScaling: 0
         spentPrimalManaBonusThreshold: 0
@@ -1976,7 +2052,7 @@ MonoBehaviour:
         hitCount: 1
         duration: 3
         charges: 3
-        durationType: 0
+        durationType: 1
         skillSlot: -1
         statusIcon: {fileID: 0}
         customVfxName: 
@@ -1987,6 +2063,7 @@ MonoBehaviour:
           lifetime: 2
           offset: {x: 0, y: 0}
           rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
         multiplierPerDie: 0
         fixedPerDie: 0
         valuePerDieDivisor: 0
@@ -2006,6 +2083,8 @@ MonoBehaviour:
         armorIgnorePercent: 0
         splashUsesActualDamage: 0
         splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
         primalManaScaling: 0
         spentPrimalManaScaling: 0
         spentPrimalManaBonusThreshold: 0
@@ -2026,10 +2105,9 @@ MonoBehaviour:
     baseCost: 0
     passiveTrait: 0
     levels:
-    - description: "\uCDA9\uC804 30 \u2212 \uD604\uC7AC \uCD95\uC804.\n\uCD95\uC804\uC744
-        \uC804\uBD80 \uC18C\uBAA8\uD558\uC5EC \uBAA8\uB4E0 \uC544\uAD70\uC5D0\uAC8C
-        \uACF5\uACA9\uB825 30% + \uC8FC\uBB38\uB825 30% + \uC18C\uBAA8\uD55C \uCD95\uC804\uB9CC\uD07C
-        1\uD134 \uBCF4\uD638\uB9C9."
+    - description: "\uCD95\uC804\uC744 \uBAA8\uB450 \uC18C\uBAA8\uD569\uB2C8\uB2E4.\n\n\uBAA8\uB4E0
+        \uC544\uAD70\uC5D0\uAC8C 1\uD134\uAC04 \uBCF4\uD638\uB9C9\uC744 {amount0}
+        \uBD80\uC5EC\uD569\uB2C8\uB2E4."
       overrideCost: -1
       diceInput:
         diceCount: 1
@@ -2047,6 +2125,7 @@ MonoBehaviour:
         lifetime: 2
         offset: {x: 0, y: 0}
         rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
       usesPerTurn: 1
       excludeSelf: 0
       consumeSelfShield: 0
@@ -2083,7 +2162,7 @@ MonoBehaviour:
         hitCount: 1
         duration: 1
         charges: 3
-        durationType: 0
+        durationType: 4
         skillSlot: -1
         statusIcon: {fileID: 0}
         customVfxName: 
@@ -2094,6 +2173,7 @@ MonoBehaviour:
           lifetime: 2
           offset: {x: 0, y: 0}
           rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
         multiplierPerDie: 0
         fixedPerDie: 0
         valuePerDieDivisor: 0
@@ -2113,6 +2193,8 @@ MonoBehaviour:
         armorIgnorePercent: 0
         splashUsesActualDamage: 0
         splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
         primalManaScaling: 0
         spentPrimalManaScaling: 0
         spentPrimalManaBonusThreshold: 0
@@ -2128,10 +2210,9 @@ MonoBehaviour:
         belowQuarterHealthDamageBonusPercent: 0
         noAdjacentFinalDamageBonusPercent: 0
         spentManaBonusIsFinalDamage: 0
-    - description: "\uCDA9\uC804 30 \u2212 \uD604\uC7AC \uCD95\uC804.\n\uCD95\uC804\uC744
-        \uC804\uBD80 \uC18C\uBAA8\uD558\uC5EC \uBAA8\uB4E0 \uC544\uAD70\uC5D0\uAC8C
-        \uACF5\uACA9\uB825 45% + \uC8FC\uBB38\uB825 45% + \uC18C\uBAA8\uD55C \uCD95\uC804\uB9CC\uD07C
-        1\uD134 \uBCF4\uD638\uB9C9."
+    - description: "\uCD95\uC804\uC744 \uBAA8\uB450 \uC18C\uBAA8\uD569\uB2C8\uB2E4.\n\n\uBAA8\uB4E0
+        \uC544\uAD70\uC5D0\uAC8C 1\uD134\uAC04 \uBCF4\uD638\uB9C9\uC744 {amount0}
+        \uBD80\uC5EC\uD569\uB2C8\uB2E4."
       overrideCost: -1
       diceInput:
         diceCount: 1
@@ -2149,6 +2230,7 @@ MonoBehaviour:
         lifetime: 2
         offset: {x: 0, y: 0}
         rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
       usesPerTurn: 1
       excludeSelf: 0
       consumeSelfShield: 0
@@ -2185,7 +2267,7 @@ MonoBehaviour:
         hitCount: 1
         duration: 1
         charges: 3
-        durationType: 0
+        durationType: 4
         skillSlot: -1
         statusIcon: {fileID: 0}
         customVfxName: 
@@ -2196,6 +2278,7 @@ MonoBehaviour:
           lifetime: 2
           offset: {x: 0, y: 0}
           rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
         multiplierPerDie: 0
         fixedPerDie: 0
         valuePerDieDivisor: 0
@@ -2215,6 +2298,8 @@ MonoBehaviour:
         armorIgnorePercent: 0
         splashUsesActualDamage: 0
         splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
         primalManaScaling: 0
         spentPrimalManaScaling: 0
         spentPrimalManaBonusThreshold: 0
@@ -2230,11 +2315,10 @@ MonoBehaviour:
         belowQuarterHealthDamageBonusPercent: 0
         noAdjacentFinalDamageBonusPercent: 0
         spentManaBonusIsFinalDamage: 0
-    - description: "\uCDA9\uC804 30 \u2212 \uD604\uC7AC \uCD95\uC804.\n\uCD95\uC804\uC744
-        \uC804\uBD80 \uC18C\uBAA8\uD558\uC5EC \uBAA8\uB4E0 \uC544\uAD70\uC5D0\uAC8C
-        \uACF5\uACA9\uB825 45% + \uC8FC\uBB38\uB825 45% + \uC18C\uBAA8\uD55C \uCD95\uC804\uB9CC\uD07C
-        1\uD134 \uBCF4\uD638\uB9C9.\n\uC18C\uBAA8\uD55C \uCD95\uC804\uC758 \uC808\uBC18\uC744
-        \uB3CC\uB824\uBC1B\uC74C (\uBC84\uB9BC)."
+    - description: "\uCD95\uC804\uC744 \uBAA8\uB450 \uC18C\uBAA8\uD569\uB2C8\uB2E4.\n\n\uBAA8\uB4E0
+        \uC544\uAD70\uC5D0\uAC8C 1\uD134\uAC04 \uBCF4\uD638\uB9C9\uC744 {amount0}
+        \uBD80\uC5EC\uD569\uB2C8\uB2E4.\n\n\uC18C\uBAA8\uD55C \uCD95\uC804\uC758
+        \uC808\uBC18\uC744 \uB3CC\uB824\uBC1B\uC2B5\uB2C8\uB2E4."
       overrideCost: -1
       diceInput:
         diceCount: 1
@@ -2252,6 +2336,7 @@ MonoBehaviour:
         lifetime: 2
         offset: {x: 0, y: 0}
         rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
       usesPerTurn: 1
       excludeSelf: 0
       consumeSelfShield: 0
@@ -2288,7 +2373,7 @@ MonoBehaviour:
         hitCount: 1
         duration: 1
         charges: 3
-        durationType: 0
+        durationType: 4
         skillSlot: -1
         statusIcon: {fileID: 0}
         customVfxName: 
@@ -2299,6 +2384,7 @@ MonoBehaviour:
           lifetime: 2
           offset: {x: 0, y: 0}
           rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
         multiplierPerDie: 0
         fixedPerDie: 0
         valuePerDieDivisor: 0
@@ -2318,6 +2404,8 @@ MonoBehaviour:
         armorIgnorePercent: 0
         splashUsesActualDamage: 0
         splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
         primalManaScaling: 0
         spentPrimalManaScaling: 0
         spentPrimalManaBonusThreshold: 0

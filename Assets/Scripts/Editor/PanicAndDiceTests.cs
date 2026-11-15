@@ -271,20 +271,24 @@ public class PanicAndDiceTests
         Assert.AreEqual(2, pool.Dice.Count);
     }
 
-    [Test] public void CompletingChargeFiresAtSelectedTargetAndWaitingChargeFiresOnRetry()
+    [TestCase(false)]
+    [TestCase(true)]
+    public void CompletingChargeFiresAtSelectedTargetAndWaitingChargeFiresOnRetry(bool dragDie)
     {
         var actor = Actor(); var skill = ChargeSkill(actor, 5);
         _train.nexusCar.installedModuleId = NexusModuleDatabase.OriginId;
         var pool = Pool(6, 6, 6);
         pool.BeginTurn(3);
-        var enemy = _battle.enemyParty[0];
+        var enemy = Actor(true);
         _battle.targetHandler = Own(new GameObject("PanicTestArrow")).AddComponent<TargetArrow>();
         _battle.targetHandler.target = enemy.gameObject;
 
-        Select(0);
-        _battle.SelectSkill(skill, actor);
+        if (dragDie) _battle.DropDieOnSkill(0, skill, actor);
+        else { Select(0); _battle.SelectSkill(skill, actor); }
         Assert.IsFalse(_battle.IsChargeReady(actor, skill), "The completing insert fires at once");
         Assert.Less(enemy.status.currentHp, 100f);
+        Assert.AreEqual(100f, _battle.enemyParty[0].status.currentHp);
+        Assert.AreEqual(1, _battle.GetSkillUsesThisTurn(actor, skill));
         Assert.AreEqual(2, pool.Dice.Count, "Only the inserted die is spent");
 
         var other = ChargeSkill(actor, 5);
@@ -294,9 +298,13 @@ public class PanicAndDiceTests
         Assert.IsTrue(_battle.IsChargeReady(actor, other), "No target: stays ready");
         float hp = enemy.status.currentHp;
         Assert.IsFalse(_battle.TryFireReadyCharge(actor, other));
+        _battle.targetHandler.target = actor.gameObject;
+        Assert.IsFalse(_battle.TryFireReadyCharge(actor, other));
+        Assert.IsTrue(_battle.IsChargeReady(actor, other));
         _battle.targetHandler.target = enemy.gameObject;
         Assert.IsTrue(_battle.TryFireReadyCharge(actor, other));
         Assert.Less(enemy.status.currentHp, hp);
+        Assert.AreEqual(1, pool.Dice.Count, "Retry spends no additional die");
     }
 
     [Test] public void SkillKeepsEnemyTargetButClearsAllyTarget()
@@ -412,7 +420,7 @@ public class PanicAndDiceTests
         Assert.AreEqual(1, _battle.GetDiceCharge(actor, skill));
     }
 
-    [Test] public void ChargeInsertSkipsBleedAndPressureButFireTriggersThemOnce()
+    [Test] public void ChargeInsertAndFireLeaveBleedAloneAndOnlyFireTriggersPressure()
     {
         var actor = Actor();
         _train.nexusCar.installedModuleId = NexusModuleDatabase.OriginId;
@@ -428,7 +436,8 @@ public class PanicAndDiceTests
         Assert.AreEqual(100f, actor.status.currentMental, "Insert does not trigger 압박");
 
         Fire(actor, skill, _battle.enemyParty[0]);
-        Assert.AreEqual(98f, actor.status.currentHp, "Fire: extra bleed 4/2");
+        Assert.AreEqual(100f, actor.status.currentHp);
+        Assert.AreEqual(4f, actor.status.GetStatusValue(EffectType.Bleed));
         Assert.AreEqual(97f, actor.status.currentMental, "Fire: pressure 3");
         Assert.AreSame(skill, actor.status.lastUsedSkill, "Only an actual fire changes the last fired skill");
     }

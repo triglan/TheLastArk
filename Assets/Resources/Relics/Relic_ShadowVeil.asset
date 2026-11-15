@@ -15,7 +15,7 @@ MonoBehaviour:
   relicID: Relic_ShadowVeil
   relicName: "\uADF8\uB9BC\uC790 \uBCA0\uC77C"
   description: "\uC554\uC0B4\uC790 \uC18C\uC18D\uC774 \uACF5\uACA9 \uC2A4\uD0AC 1\uD68C\uB85C \uC801\uC744 \uCC98\uCE58\uD558\uBA74 \uC77C\uBC18 D6 1\uAC1C."
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: e8dbc5beb8474b1792cf4761aa94adc1, type: 3}
   rarity: 1
   effectType: 52
   effectValue: 3

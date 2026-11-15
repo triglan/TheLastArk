@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Collections.Generic;
 using TheLastArk.Battle;
 
@@ -33,6 +33,10 @@ public readonly struct DamageResult
 
 public class BattleCharacter : MonoBehaviour, IDamageable
 {
+    private const float MagicalHealthRatio = 0.75f;
+    private const float MagicalMentalRatio = 0.3f;
+    private const float DepletedEnemyConversion = 0.5f;
+
     public CharacterStatus status;
     public CharacterView view;
     public bool isLeader;
@@ -206,19 +210,20 @@ public class BattleCharacter : MonoBehaviour, IDamageable
     }
 
     public DamageResult ReceiveDamageDetailed(float amount, BattleCharacter attacker, DamageType damageType, bool triggerResponses = true)
-    {
-        return ReceiveDamageInternal(amount, attacker, damageType, triggerResponses, triggerResponses);
-    }
+        => ReceiveDamageInternal(amount, attacker, damageType, triggerResponses, true);
 
-    private DamageResult ReceiveDamageInternal(float amount, BattleCharacter attacker, DamageType damageType, bool allowRedirect, bool allowReactions)
+    internal void ReceiveEquipmentSelfDamage(float amount)
+        => ReceiveDamageInternal(amount, null, DamageType.Physical, false, false);
+
+    private DamageResult ReceiveDamageInternal(float amount, BattleCharacter attacker, DamageType damageType, bool triggerResponses, bool triggerBleed)
     {
         if (status == null || amount <= 0f)
             return new DamageResult(amount, 0f, 0f, 0f, 0f, this, false);
 
         // Direct hits outside a skill still resolve responses, as a one-hit attack of their own.
-        AttackContext context = allowReactions ? AttackContext.Current : null;
+        AttackContext context = triggerResponses ? AttackContext.Current : null;
         bool ownContext = false;
-        if (allowReactions && context == null && attacker != null && attacker != this)
+        if (triggerResponses && context == null && attacker != null && attacker != this)
         {
             context = AttackContext.Begin(attacker, this, TargetType.SingleEnemy);
             ownContext = true;
@@ -227,7 +232,8 @@ public class BattleCharacter : MonoBehaviour, IDamageable
         {
             BattleCharacter receiver = this;
             bool redirected = false;
-            if (allowRedirect && context != null)
+            float reduction = 0f;
+            if (context != null)
             {
                 // Order: 도발 target fixed → 보호.
                 if (context.TauntAffected && this == context.PrimaryTarget)
@@ -248,11 +254,15 @@ public class BattleCharacter : MonoBehaviour, IDamageable
                 BattleCharacter protector = receiver.FindProtector(context);
                 if (protector != null)
                 {
-                    float reduction = Mathf.Clamp01(context.GuardReduction(receiver));
-                    return protector.ApplyHit(amount, attacker, damageType, reduction, allowReactions ? context : null, true);
+                    reduction = Mathf.Clamp01(context.GuardReduction(receiver));
+                    receiver = protector;
+                    redirected = true;
                 }
             }
-            return receiver.ApplyHit(amount, attacker, damageType, 0f, allowReactions ? context : null, redirected);
+            var hit = receiver.ApplyHit(amount, attacker, damageType, reduction, context, redirected);
+            if (triggerBleed && damageType == DamageType.Physical && hit.HealthDamage > 0f)
+                receiver.TriggerBleed();
+            return hit;
         }
         finally
         {
@@ -297,7 +307,8 @@ public class BattleCharacter : MonoBehaviour, IDamageable
         if (attacker?.status != null)
             defense *= Mathf.Clamp01(1f - attacker.status.GetStatusPercent(EffectType.Pierce));
         defense *= Mathf.Clamp01(1f - (AttackContext.Current?.ArmorIgnore ?? 0f));
-        float damageAfterDefense = damageType == DamageType.True ? amount : Mathf.Max(0f, amount - defense);
+        float healthPortion = damageType == DamageType.Magical ? amount * MagicalHealthRatio : amount;
+        float damageAfterDefense = Mathf.Max(0f, healthPortion - defense);
         // 사냥 표식: allies' direct HP damage on a marked enemy is increased.
         float markBonus = context != null && attacker?.status?.origin != null && !attacker.status.origin.isEnemy
             ? status.GetStatusValue(EffectType.HuntMark) * 0.01f : 0f;
@@ -354,8 +365,19 @@ public class BattleCharacter : MonoBehaviour, IDamageable
         }
 
         float hpBefore = status.currentHp;
-        status.currentHp = Mathf.Max(0f, status.currentHp - healthDamage);
+        float mentalDamage = damageType == DamageType.Magical
+            ? ValueModifier.Floor(Mathf.Min(hpBefore, healthDamage) * MagicalMentalRatio) : 0f;
+        if (mentalDamage > 0f && ConvertsMentalDamageToHealth)
+        {
+            float converted = ValueModifier.Floor(mentalDamage * DepletedEnemyConversion);
+            healthDamage += converted;
+            resolvedDamage += converted;
+            mentalDamage = 0f;
+        }
+        status.currentHp = Mathf.Max(0f, hpBefore - healthDamage);
         float appliedHealthDamage = hpBefore - status.currentHp;
+        if (mentalDamage > 0f && status.currentMental > 0f)
+            ApplyMentalLoss(mentalDamage, RelicRules.IsAlly(attacker));
 
         // [복수의 인장] 유물: 직접 공격으로 실제 체력 피해를 받은 아군 힘 1 (1턴, 진영 턴당 3회)
         if (appliedHealthDamage > 0f && context != null && attacker != null)
@@ -386,6 +408,7 @@ public class BattleCharacter : MonoBehaviour, IDamageable
             status.currentHp <= 0f);
         TheLastArk.Skills.CapacitorRules.OnShieldAbsorbed(this, shieldDamage);
         DamageResolved?.Invoke(result);
+        if (appliedHealthDamage > 0f || shieldDamage > 0f) TheLastArk.Battle.BattleSound.Play("hit");
         return result;
     }
 
@@ -413,7 +436,7 @@ public class BattleCharacter : MonoBehaviour, IDamageable
             float ratio = Mathf.Max(0f, status.GetStatusValue(EffectType.Reflect)) * 0.01f;
             status.ConsumeStatusCharge(EffectType.Reflect);
             float reflected = ValueModifier.Floor(attacker.status.FinalAttack * ratio);
-            if (reflected > 0f) attacker.ReceiveDamage(reflected, this, receivedType, false);
+            if (reflected > 0f) attacker.ReceiveDamageInternal(reflected, this, receivedType, false, false);
         }
         view?.UpdateVisual(status);
     }
@@ -437,22 +460,40 @@ public class BattleCharacter : MonoBehaviour, IDamageable
         return TargetResolver.FindTauntTarget(party);
     }
 
+    public void TriggerBleed()
+    {
+        float bleed = status.ConsumeBleedForHit();
+        if (bleed <= 0f) return;
+        if (status.currentHp > 0f) ReceiveDamage(bleed, null, DamageType.True, false);
+    }
+
     public void ResolveActionStatusEffects()
     {
         if (status == null) return;
-        float bleed = status.GetStatusValue(EffectType.Bleed);
-        if (bleed > 0f) ReceiveDamage(ValueModifier.Floor(bleed * 0.5f), null, DamageType.True, false);
-
         float pressure = status.GetStatusValue(EffectType.Pressure);
         if (pressure > 0f) TakeMentalDamage(ValueModifier.Floor(pressure));
     }
 
     /// <param name="fromAlly">Sanity damage dealt by the player's side (파쇄 주문서 checks only these).</param>
-    public float TakeMentalDamage(float amount, bool fromAlly = false)
-    {
-        if (status == null || amount <= 0f) return 0f;
-        if (TryEvade(true)) return 0f;
+    private bool ConvertsMentalDamageToHealth => RelicRules.IsEnemy(this) && status.currentMental <= 0f;
 
+    public float TakeMentalDamage(float amount, bool fromAlly = false)
+        => TakeMentalDamage(amount, fromAlly, out _);
+
+    public float TakeMentalDamage(float amount, bool fromAlly, out DamageResult? convertedHit)
+    {
+        convertedHit = null;
+        if (status == null || status.currentHp <= 0f || amount <= 0f) return 0f;
+        if (ConvertsMentalDamageToHealth)
+        {
+            convertedHit = ReceiveDamageDetailed(amount * DepletedEnemyConversion, null, DamageType.True, false);
+            return convertedHit.Value.HealthDamage;
+        }
+        return TryEvade(true) ? 0f : ApplyMentalLoss(amount, fromAlly);
+    }
+
+    private float ApplyMentalLoss(float amount, bool fromAlly)
+    {
         float mentalBefore = status.currentMental;
         float resolvedDamage = ValueModifier.Floor(amount);
         status.currentMental = Mathf.Max(0f, status.currentMental - resolvedDamage);
@@ -468,6 +509,7 @@ public class BattleCharacter : MonoBehaviour, IDamageable
         }
 
         float appliedDamage = mentalBefore - status.currentMental;
+        if (appliedDamage > 0f && status.currentMental > 0f) TheLastArk.Battle.BattleSound.Play("mental_damage");
         SynchronizePanic();
         if (view != null) view.UpdateVisual(status);
         if (mentalBefore > 0f && status.currentMental <= 0f)
@@ -495,8 +537,7 @@ public class BattleCharacter : MonoBehaviour, IDamageable
     public float ReceiveMentalHeal(float amount)
     {
         if (status == null || amount <= 0f) return 0f;
-        amount = new ValueModifier().AddIncrease(status.HasEquipment("SaintNecklace") ? SaintNecklaceBonus : 0f)
-            .AddDecrease(status.GetStatusValue(EffectType.Despair) * 0.01f).Apply(amount);
+        amount = new ValueModifier().AddIncrease(status.HasEquipment("SaintNecklace") ? SaintNecklaceBonus : 0f).Apply(amount);
         if (amount <= 0f) return 0f;
         float before = status.currentMental;
         status.currentMental = Mathf.Min(status.FinalMaxMental, status.currentMental + amount);
@@ -625,6 +666,7 @@ public class BattleCharacter : MonoBehaviour, IDamageable
         float granted = new ValueModifier().AddIncrease(TheLastArk.Character.SynergyEffects.SupportReceiveBonus(status)).Apply(amount);
         if (granted <= 0f) return 0f;
         status.ApplyStatusEffect(EffectType.Shield, granted, Mathf.Max(1, turns), 0f, 0, -1, source, duration);
+        TheLastArk.Battle.BattleSound.Play("shield");
         view?.UpdateVisual(status);
         return granted;
     }
@@ -654,6 +696,7 @@ public class BattleCharacter : MonoBehaviour, IDamageable
             status.currentHp = status.FinalMaxHp;
 
         float actualHeal = status.currentHp - beforeHp;
+        if (actualHeal > 0f) TheLastArk.Battle.BattleSound.Play("heal");
         if (view != null) view.UpdateVisual(status);
 
         string healerName = healer != null ? healer.characterName : "System";

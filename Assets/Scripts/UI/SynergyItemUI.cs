@@ -13,11 +13,17 @@ namespace TheLastArk.UI
         public TextMeshProUGUI badgeText;
         public Image bgImage;
 
+        private Image art;
+        private CrewSynergyGlyph glyph;
+        private bool initialized;
         private SynergyType currentType;
         private int currentCount;
 
         public void SetupItem(SynergyType type, int count)
         {
+            if (initialized && type == currentType && count == currentCount) return;
+            if (!initialized || currentType != type) SetArtwork(type);
+            initialized = true;
             currentType = type;
             currentCount = count;
 
@@ -25,37 +31,55 @@ namespace TheLastArk.UI
             int nextThresh = info.GetNextThreshold(count);
             bool isActive = info.GetCurrentActiveTier(count) != null;
 
-            if (iconText != null)
-            {
-                iconText.text = info.iconEmoji;
-                iconText.font = TMPFontManager.MainKoreanFont;
-                iconText.enableAutoSizing = true;
-                iconText.fontSizeMin = 9;
-                iconText.fontSizeMax = 14;
-                iconText.alignment = TextAlignmentOptions.Center;
-            }
-
             if (badgeText != null)
             {
                 string countColor = isActive ? "#79FF5B" : "#CCCCCC";
                 badgeText.text = $"<color={countColor}>{count}</color>" + (nextThresh > 0 ? $"/{nextThresh}" : "");
                 badgeText.font = TMPFontManager.MainKoreanFont;
-                badgeText.fontSize = 11;
-                badgeText.alignment = TextAlignmentOptions.BottomRight;
+                badgeText.fontSize = 13;
+                badgeText.alignment = TextAlignmentOptions.Center;
             }
+        }
 
-            if (bgImage != null)
+        private void SetArtwork(SynergyType type)
+        {
+            if (art == null)
             {
-                bgImage.color = isActive ? new Color(0.12f, 0.32f, 0.52f, 0.95f) : new Color(0.12f, 0.14f, 0.18f, 0.75f);
-                bgImage.raycastTarget = true;
+                if (iconText != null) iconText.enabled = false;
+                if (bgImage != null)
+                {
+                    bgImage.color = Color.clear;
+                    bgImage.raycastTarget = true;
+                }
+                var area = ManagementTheme.Rect("Emblem", transform);
+                art = ManagementTheme.Rect("Sprite", area).gameObject.AddComponent<Image>();
+                art.preserveAspect = true;
+                art.raycastTarget = false;
+                glyph = ManagementTheme.Rect("Glyph", area).gameObject.AddComponent<CrewSynergyGlyph>();
+                glyph.color = ManagementTheme.Cyan;
+                glyph.raycastTarget = false;
+                if (badgeText != null)
+                {
+                    const float countHeight = 16;
+                    area.offsetMin = new Vector2(0, countHeight);
+                    ManagementTheme.Place(badgeText.rectTransform, Vector2.zero, Vector2.right,
+                        Vector2.zero, new Vector2(0, countHeight));
+                    badgeText.margin = Vector4.zero;
+                    badgeText.raycastTarget = false;
+                    badgeText.transform.SetAsLastSibling();
+                }
             }
+            art.sprite = SynergyDatabase.GetIcon(type);
+            art.enabled = art.sprite != null;
+            glyph.enabled = !art.enabled;
+            if (glyph.enabled) glyph.SetSynergy(type);
         }
 
         public void OnPointerEnter(PointerEventData eventData)
         {
             if (SynergyTooltipUI.Instance != null)
             {
-                SynergyTooltipUI.Instance.ShowTooltip(currentType, currentCount);
+                SynergyTooltipUI.Instance.ShowTooltip(currentType, currentCount, this);
             }
         }
 
@@ -63,7 +87,7 @@ namespace TheLastArk.UI
         {
             if (SynergyTooltipUI.HasInstance)
             {
-                SynergyTooltipUI.Instance.HideTooltip();
+                SynergyTooltipUI.Instance.HideTooltip(this);
             }
         }
 
@@ -71,7 +95,7 @@ namespace TheLastArk.UI
         {
             if (SynergyTooltipUI.HasInstance)
             {
-                SynergyTooltipUI.Instance.HideTooltip();
+                SynergyTooltipUI.Instance.HideTooltip(this);
             }
         }
     }

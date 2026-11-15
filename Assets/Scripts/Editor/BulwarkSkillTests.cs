@@ -81,9 +81,28 @@ public class BulwarkSkillTests
     {var h=Hero(bloom:bloom);var receiver=other?Unit(false):h;receiver.status.origin.armor=0;receiver.status.ApplyStatusEffect(EffectType.Shield,100,1);receiver.ReceiveDamage(damage,Unit(),DamageType.Physical);Assert.AreEqual(gain,h.status.CapacitorCharge);}
     [Test] public void ShieldThresholdUsesActualAbsorptionNotIncomingDamage()
     {var h=Hero();h.status.ApplyStatusEffect(EffectType.Shield,4,1);h.ReceiveDamage(50,Unit(),DamageType.Physical);Assert.AreEqual(0,h.status.CapacitorCharge);}
-    [TestCase(0,5,0,1)] [TestCase(0,6,12,1)] [TestCase(1,6,12,2)] [TestCase(2,3,0,2)] [TestCase(2,4,12,2)]
-    public void ScreenAddsGuardAndFreeSelfShieldAtThreshold(int rank,int charge,int self,int guards)
-    {var h=Hero(rank,charge);var ally=Unit(false);Cast(h,0,ally);Assert.AreEqual(12,ally.status.GetStatusValue(EffectType.Shield));Assert.AreEqual(self,h.status.GetStatusValue(EffectType.Shield));Assert.AreEqual(charge,h.status.CapacitorCharge);Assert.AreEqual(guards,ally.status.GetStatus(EffectType.Guard).remainingCharges);Assert.AreSame(h,ally.status.GetStatus(EffectType.Guard).source);}
+    [TestCase(0, 5, 1, 21, 0)]
+    [TestCase(0, 6, 6, 26, 26)]
+    [TestCase(1, 5, 1, 25, 0)]
+    [TestCase(1, 6, 6, 30, 30)]
+    [TestCase(2, 3, 2, 26, 0)]
+    [TestCase(2, 4, 2, 26, 26)]
+    public void ScreenShieldsAllyAndGrantsSelfShieldAtThreshold(int rank, int charge, int die, int shield, int selfShield)
+    {
+        var hero = Hero(rank, charge);
+        hero.status.origin.baseAttack = 10;
+        hero.status.origin.spellPower = 20;
+        var ally = Unit(false);
+        Cast(hero, 0, ally, die);
+        Assert.AreEqual(shield, ally.status.GetStatusValue(EffectType.Shield));
+        Assert.IsNull(ally.status.GetStatus(EffectType.Guard));
+        Assert.AreEqual(selfShield, hero.status.GetStatusValue(EffectType.Shield));
+        Assert.AreEqual(charge, hero.status.CapacitorCharge);
+        ally.status.RemoveEffectsExpiringAtOwnerPhaseStart();
+        hero.status.RemoveEffectsExpiringAtOwnerPhaseStart();
+        Assert.IsNull(ally.status.GetStatus(EffectType.Shield));
+        Assert.IsNull(hero.status.GetStatus(EffectType.Shield));
+    }
     [Test] public void ScreenCannotTargetSelf()
     {var h=Hero(charge:8);Cast(h,0,h);Assert.AreEqual(0,h.status.GetStatusValue(EffectType.Shield));Assert.IsNull(h.status.GetStatus(EffectType.Guard));Assert.AreEqual(8,h.status.CapacitorCharge);}
     [TestCase(0,0,7,0,0)] [TestCase(0,6,13,2,0)] [TestCase(1,4,13,0,1)] [TestCase(2,10,16,4,1)]
@@ -103,15 +122,40 @@ public class BulwarkSkillTests
         var selection=(BattleSelectionState)typeof(BattleManager).GetField("_selection",Private).GetValue(battle);selection.Set(Skill(h,slot),h);
         typeof(BattleManager).GetMethod("PerformSkillOnTarget",Private).Invoke(battle,new object[]{target});
     }
-    [TestCase(0,10,4,14)] [TestCase(1,12,4,16)] [TestCase(2,14,8,22)]
+    [TestCase(0,10,4,10)] [TestCase(1,12,4,12)] [TestCase(2,14,8,16)]
     public void FieldChargesBothStagesUsesCapacitorAndStopsAfterTwo(int rank,int shield,int charge,int damage)
     {
-        var h=Hero(rank);var e=Unit();var skill=Skill(h,1);Insert(h,1,6);Insert(h,1,4);Insert(h,1,5);
+        var h=Hero(rank);var e=Unit();var other=Unit();var skill=Skill(h,1);Insert(h,1,6);Insert(h,1,4);Insert(h,1,5);
         Assert.IsTrue(battle.IsChargeReady(h,skill));Fire(h,1,h);Assert.AreEqual(shield,h.status.GetStatusValue(EffectType.Shield));Assert.AreEqual(1000,e.status.currentHp);
         Assert.AreEqual(1,battle.GetSkillUsesThisTurn(h,skill));Assert.IsFalse(battle.IsChargeReady(h,skill));
+        Assert.AreEqual(1, h.status.GetStatus(EffectType.Taunt)?.remainingCharges);
+        h.status.ConsumeStatusCharge(EffectType.Taunt);
+        other.status.ApplyStatusEffect(EffectType.Taunt, 0, 0, 0, 2, -1, other, StatusDurationType.Charges);
         Insert(h,1,6);Insert(h,1,6);if(!battle.IsChargeReady(h,skill))Insert(h,1,1);
         Fire(h,1,e);Assert.AreEqual(charge,h.status.CapacitorCharge);Assert.AreEqual(1000-damage,e.status.currentHp);Assert.AreEqual(shield,h.status.GetStatusValue(EffectType.Shield));
+        Assert.AreEqual(e.status.currentHp, other.status.currentHp);
+        Assert.AreEqual(1, h.status.GetStatus(EffectType.Taunt)?.remainingCharges);
+        Assert.IsNull(e.status.GetStatus(EffectType.Taunt));
+        Assert.AreEqual(2, other.status.GetStatus(EffectType.Taunt)?.remainingCharges);
         Assert.AreEqual(2,battle.GetSkillUsesThisTurn(h,skill));Assert.AreEqual(BattleManager.DiceReasonUsed,battle.GetDiceSkillUnavailableReason(h,skill));
+    }
+    [Test] public void FieldAlternatesAndResetsItsLimitInActionPointCombat()
+    {
+        TrainManager.Instance.nexusCar.installedModuleId = NexusModuleDatabase.GambleId;
+        battle.currentAP = 20;
+        var hero = Hero();
+        var enemy = Unit();
+        Fire(hero, 1, hero);
+        Assert.AreEqual(10, hero.status.GetStatusValue(EffectType.Shield));
+        Assert.AreEqual(1000, enemy.status.currentHp);
+        Fire(hero, 1, enemy);
+        Assert.AreEqual(990, enemy.status.currentHp);
+        Fire(hero, 1, enemy);
+        Assert.AreEqual(990, enemy.status.currentHp);
+        Assert.AreEqual(4, hero.status.CapacitorCharge);
+        typeof(BattleManager).GetMethod("ApplyPlayerTurnStartAP", Private).Invoke(battle, null);
+        Assert.AreEqual(TargetType.Self, battle.GetSkillLevel(Skill(hero, 1), hero).targetType);
+        Assert.AreEqual(0, battle.GetSkillUsesThisTurn(hero, Skill(hero, 1)));
     }
     [Test] public void ChargeRequirementFollowsResourceWithoutLosingStoredCharge()
     {

@@ -119,7 +119,7 @@ namespace TheLastArk.Battle
         {
             var target = debugSkillTarget < targetChoices.Count ? targetChoices[debugSkillTarget] : null;
             bool played = manager.DebugPlaySkill(SelectedAlly, debugSkillIndex, debugSkillRank, debugRepeatStage, target, debugDie, effects);
-            Tell(played ? effects ? "스킬 효과 발동 · 연습 모드 ON · 적 관리에서 재소환 가능" : "이펙트 재생 · 피해/자원 변화 없음" : "대상과 발동 조건을 확인하세요.");
+            Tell(played ? effects ? (manager.DebugHoldsBattleOpen ? "스킬 효과 발동 · 연습 중 · 적 관리에서 재소환 가능" : "스킬 효과 발동 · 일반 승패 판정 적용") : "이펙트 재생 · 피해/자원 변화 없음" : "대상과 발동 조건을 확인하세요.");
             RefreshView();
         }
     }

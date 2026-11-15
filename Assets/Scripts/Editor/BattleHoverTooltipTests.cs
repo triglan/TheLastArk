@@ -21,6 +21,23 @@ public class BattleHoverTooltipTests
         if (overlay != null) Object.DestroyImmediate(overlay);
     }
 
+    [Test]
+    public void OpeningManagementAfterHoverUsesTheInteractiveExplorationHud()
+    {
+        hud = new GameObject("MapCanvas", typeof(Canvas), typeof(GraphicRaycaster));
+        var mapCanvas = hud.GetComponent<Canvas>();
+        mapCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        var header = new GameObject("ExplorationHUD", typeof(RectTransform));
+        header.transform.SetParent(hud.transform, false);
+        var pen = header.AddComponent<BattleHoverTooltip>();
+        pen.SetContent("연필");
+        pen.OnPointerEnter(null);
+        pen.OnPointerExit(null);
+
+        Assert.IsNotNull(GameObject.Find("Battle Tooltip Canvas"));
+        Assert.AreSame(mapCanvas, HudCanvasUtility.FindOverlayCanvas());
+    }
+
     [TestCase(RenderMode.ScreenSpaceCamera)]
     [TestCase(RenderMode.ScreenSpaceOverlay)]
     public void TooltipStaysAboveOverlayTrayAndReusesPanelAfterHide(RenderMode mode)
@@ -69,6 +86,35 @@ public class BattleHoverTooltipTests
             icon.SetActive(false);
             Assert.IsFalse(panel.gameObject.activeSelf);
         }
+    }
+
+    [Test]
+    public void LongBookFitsAtEveryScreenCornerAndShortStatShrinks()
+    {
+        var data = Resources.Load<CharacterData>("Characters/Player/Data/Doomsayer_Data");
+        source = new GameObject("Hover source", typeof(RectTransform));
+        var hover = source.AddComponent<BattleHoverTooltip>();
+        hover.SetContent("예언서\n" + data.passiveSkill.levels[1].description);
+        hover.OnPointerEnter(null);
+        var panel = (RectTransform)typeof(BattleHoverTooltip).GetField("panel", Private).GetValue(hover);
+        var driver = panel.parent.GetComponent("HoverTooltipPanel");
+        var text = panel.GetComponentInChildren<TMPro.TextMeshProUGUI>();
+        text.ForceMeshUpdate();
+        Assert.IsFalse(text.isTextTruncated);
+        Assert.IsNotNull(panel.Find("CommonFrame").GetComponent<Image>().sprite);
+        var bounds = ((RectTransform)panel.parent).rect;
+        foreach (var point in new[] { Vector2.zero, new Vector2(Screen.width,0), new Vector2(0,Screen.height), new Vector2(Screen.width,Screen.height) })
+        {
+            driver.GetType().GetMethod("Follow", Private).Invoke(driver, new object[] { point });
+            Assert.GreaterOrEqual(panel.anchoredPosition.x, bounds.xMin);
+            Assert.LessOrEqual(panel.anchoredPosition.x + panel.rect.width, bounds.xMax);
+            Assert.GreaterOrEqual(panel.anchoredPosition.y - panel.rect.height, bounds.yMin);
+            Assert.LessOrEqual(panel.anchoredPosition.y, bounds.yMax);
+        }
+        var book = panel.rect.size;
+        hover.SetContent("공격력 7");
+        Assert.Less(panel.rect.width, book.x);
+        Assert.Less(panel.rect.height, book.y);
     }
 
     [UnityTest]

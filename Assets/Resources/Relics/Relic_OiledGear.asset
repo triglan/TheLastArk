@@ -15,7 +15,7 @@ MonoBehaviour:
   relicID: Relic_OiledGear
   relicName: "\uAE30\uB984\uCE60\uB41C \uD1B1\uB2C8\uBC14\uD034"
   description: "\uC804\uD22C \uCCAB \uC77C\uBC18 \uC561\uD2F0\uBE0C \uBC1C\uB3D9 \uC2DC \uC18C\uBE44\uD55C \uCCAB \uC8FC\uC0AC\uC704 1\uAC1C\uB97C \uD6A8\uACFC \uCC98\uB9AC \uD6C4 \uADF8\uB300\uB85C \uBC18\uD658\uD569\uB2C8\uB2E4 (\uCDA9\uC804 \uD22C\uC785\u00B7\uBC1C\uB3D9 \uC81C\uC678)."
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: cc2fdc6ef96640a891e40fc3b868969f, type: 3}
   rarity: 0
   effectType: 36
   effectValue: 1

@@ -130,15 +130,60 @@ public class InventoryTransactionTests
     [Test]
     public void BenchingAndRejoiningPreserveAssignmentsAndReservations()
     {
+        Crew("Leader");
         var status = Crew("A"); var sword = EquipmentDatabase.GetEquipment("Longsword"); resources.Equipments.Add(sword);
         Assert.IsTrue(resources.TryEquip(status, 0, sword, out _));
         Assert.IsTrue(run.RemovePartyMember("A"));
         Assert.AreEqual(0, resources.EquipmentLoadouts.AvailableCount(resources.Equipments, sword));
         run.AddPartyMember(status.origin);
-        Assert.AreSame(sword, run.State.partyStatuses.Single().GetEquippedItem(0));
+        Assert.AreSame(sword, run.State.FindCrewStatus("A").GetEquippedItem(0));
         var newBattleStatus = new CharacterStatus(status.origin);
         resources.EquipmentLoadouts.ApplyTo(newBattleStatus);
         Assert.AreSame(sword, newBattleStatus.GetEquippedItem(0));
+    }
+
+    [Test]
+    public void LeaderCannotBeBenchedAloneOrWithOtherCrew()
+    {
+        var leader = Crew("A");
+        run.SynchronizeLeaderWithPartyOrder();
+        Assert.IsFalse(run.RemovePartyMember("A", out var reason));
+        Assert.AreEqual("리더는 해제할 수 없습니다", reason);
+        CollectionAssert.AreEqual(new[] { "A" }, run.State.partyDataIDs);
+        Crew("B");
+        Assert.IsFalse(run.RemovePartyMember("A", out reason));
+        Assert.AreEqual("리더는 해제할 수 없습니다", reason);
+        CollectionAssert.AreEqual(new[] { "A", "B" }, run.State.partyDataIDs);
+        Assert.AreSame(leader, run.State.partyStatuses[0]);
+        Assert.AreEqual("A", run.State.leaderCharacterID);
+        Assert.IsEmpty(run.State.reserveStatuses);
+    }
+
+    [Test]
+    public void DroppingReserveOnLeaderPreservesBothCrewAndTheirOrder()
+    {
+        var leader = Crew("A");
+        leader.currentHp = 3;
+        leader.currentMental = 7;
+        Crew("B"); Crew("C"); Crew("D");
+        var reserve = Own(ScriptableObject.CreateInstance<CharacterData>());
+        reserve.characterId = "E";
+        resources.AddCharacterCard("E", 1);
+        run.SynchronizeLeaderWithPartyOrder();
+
+        Assert.IsTrue(run.PlacePartyMember(reserve, 0));
+        CollectionAssert.AreEqual(new[] { "E", "B", "C", "D" }, run.State.partyDataIDs);
+        Assert.AreEqual("E", run.State.leaderCharacterID);
+        Assert.AreSame(leader, run.State.reserveStatuses.Single());
+        Assert.IsTrue(run.RemovePartyMember("B"));
+        Assert.IsTrue(run.PlacePartyMember(leader.origin, 3));
+        Assert.IsTrue(run.PlacePartyMember(leader.origin, 0));
+        CollectionAssert.AreEqual(new[] { "A", "E", "C", "D" }, run.State.partyDataIDs);
+        Assert.AreEqual("A", run.State.leaderCharacterID);
+        Assert.AreSame(leader, run.State.FindCrewStatus("A"));
+        Assert.AreEqual(3, leader.currentHp);
+        Assert.AreEqual(7, leader.currentMental);
+        Assert.AreEqual("B", run.State.reserveStatuses.Single().origin.DataId);
     }
 
     [Test]

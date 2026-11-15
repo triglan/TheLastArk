@@ -202,21 +202,27 @@ public enum PassiveTrait
     /// <summary>태초의 마력: value = primordial mana gained after each actual skill use.</summary>
     PrimordialMana,
     /// <summary>철의 축전로: value = own-turn gain, charges = capacity, secondaryValue = shield absorption threshold.</summary>
-    IronCapacitor
+    IronCapacitor,
+    ProphecyBook
 }
 
 /// <summary>Skill mechanics that can't be expressed as plain effects.</summary>
 public enum SkillSpecial
 {
     None,
-    /// <summary>Split one die into specialCount dice whose values the player chooses (same total).</summary>
+    /// <summary>Split one die into two halves, preserving its total.</summary>
     SplitDie,
     /// <summary>A second use this turn whose input value matches the first use counts as "matched".</summary>
     MatchSecondUse,
     /// <summary>마술의 땅: below 20 mana, shield; at 20 or more, spend 5 and attack all enemies.</summary>
     MagicLand,
     PreparedShot,
-    ElectromagneticField
+    ElectromagneticField,
+    RepeatProphecyPage,
+    SkipProphecyPages,
+    ResetProphecyPage,
+    AdvanceAndReadProphecyPages,
+    BleedOnHit
 }
 
 /// <summary>Stat a scaled effect multiplies.</summary>
@@ -228,6 +234,7 @@ public enum EffectTargetScope { SkillTargets, Self, AllAllies }
 [System.Serializable]
 public class SkillLevelData
 {
+    [Tooltip("효과 목록의 0번째 피해·회복·보호막은 {amount0}, 상태 수치는 {value0}, 확률은 {chance0}. 눈금에 따른 상태 부여는 '각각 {grant0}합니다.'로 작성합니다.")]
     [TextArea(2, 5)] public string description;
     // 스킬의 한 단계가 어떤 대상을 공격하고 어떤 효과를 주는지 정합니다.
     public int overrideCost = -1;
@@ -242,7 +249,7 @@ public class SkillLevelData
     [Tooltip("발동 시 시전자 보호막을 전부 소비 (소비 전 값이 S)")]
     public bool consumeSelfShield;
     public SkillSpecial special;
-    [Tooltip("분할 개수 등 특수 규칙의 수치")]
+    [Tooltip("예언서 재발동 눈금 등 특수 규칙의 수치")]
     public int specialCount;
     [Tooltip("분할 후 보관함 개수 제한 (0 = 제한 없음)")] public int splitPoolLimit;
     [Tooltip("사용한 슬롯 복구에 필요한 마력 (0 = 복구 없음)")] public int primalManaRestoreCost;
@@ -335,6 +342,10 @@ public class EffectEntry
     [Tooltip("첫 대상의 실제 체력 피해 중 모든 적에게 추가로 줄 비율(%)")]
     public float splashAllPercent;
     [Header("원초 마력 계수")]
+    [Tooltip("정신 피해 또는 공포에 더하는 현재 예언서 장 수의 배율")]
+    public float prophecyPageScaling;
+    [Tooltip("정신력이 이미 0인 대상에게 주는 추가 정신 피해 (%)")]
+    public float depletedMentalBonusPercent;
     public float primalManaScaling;
     public float spentPrimalManaScaling;
     [Min(0)] public int spentPrimalManaBonusThreshold;
@@ -446,7 +457,8 @@ public enum EffectType
     Damage = 0, Heal = 1,
     Stun = 3, Bleed = 4, Taunt = 5, Counter = 6, Shield = 7, Resurrection = 8,
     Poison = 9, Burn = 10, Strength = 11, Blockade = 12, Fatigue = 13,
-    Confusion = 14, Frost = 15, Fear = 16, Pressure = 17, Despair = 18,
+    Confusion = 14, Frost = 15, Fear = 16, Pressure = 17,
+    // 18은 이전 데이터와의 호환을 위해 비워 둔다.
     Weakness = 19, Protection = 20, Vulnerable = 21, Pierce = 22, Guard = 23,
     Focus = 24, MentalDamage = 25, MentalHeal = 26,
     Amplification = 27, Frailty = 28, MagicGuard = 29, Corrosion = 30,

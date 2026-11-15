@@ -479,14 +479,15 @@ namespace TheLastArk.UI
 
         private void UpdateSummaryText()
         {
-            if (statusSummaryText == null || TrainManager.Instance == null) return;
+            if (TrainManager.Instance == null) return;
 
-            int baseAP = TrainManager.Instance.GetNexusBaseAP();
             int currentCrew = TrainManager.Instance.GetCurrentCrewCount();
             int maxCrew = TrainManager.Instance.GetMaxCrewCapacity();
             int curGold = ResourceManager.Instance != null ? ResourceManager.Instance.Gold : 0;
 
-            statusSummaryText.text = $"보유 골드  {curGold:N0} G     ·     승무원  {currentCrew} / {maxCrew}명";
+            if (goldValue != null) goldValue.text = $"{curGold:N0}";
+            if (crewValue != null) crewValue.text = $"{currentCrew} / {maxCrew}";
+            if (statusSummaryText != null) statusSummaryText.text = $"보유 골드  {curGold:N0} G     ·     승무원  {currentCrew} / {maxCrew}명";
         }
 
         private void UpdateCarsUI()
@@ -497,8 +498,22 @@ namespace TheLastArk.UI
             if (TrainManager.Instance == null) return;
 
             var allCars = TrainManager.Instance.GetAllCars();
-            var grid = carsContainer.GetComponent<ManagementGridLayout>();
-            if (grid != null) grid.Configure(carMinimumWidth, 292 + allCars.Where(c => c != null).Max(c => c.MaxPartSlots) * 42, carColumns);
+            if (carButtons != null)
+            {
+                for (int i = 0; i < carButtons.Length; i++)
+                {
+                    var car = allCars[i];
+                    carButtons[i].interactable = car != null;
+                    carImages[i].sprite = car != null && carArtwork != null ? carArtwork.For(car.carType) : null;
+                    carImages[i].enabled = carImages[i].sprite != null;
+                    carNames[i].text = car == null || car.carType == TrainCarType.Optional ? $"빈 칸 {i + 1}" : car.carName;
+                    carNames[i].color = i == selectedCar ? ManagementTheme.Gold : ManagementTheme.Muted;
+                    CommonMenuSkin.Selected(carButtons[i].transform, i == selectedCar);
+                }
+                if (selectedCar >= 0 && selectedCar < allCars.Count)
+                    BuildCarCard(allCars[selectedCar], selectedCar + 1);
+                return;
+            }
             for (int i = 0; i < allCars.Count; i++)
             {
                 CreateCarCard(allCars[i], i + 1);

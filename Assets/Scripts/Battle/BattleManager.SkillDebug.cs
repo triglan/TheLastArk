@@ -68,7 +68,6 @@ public partial class BattleManager
             cast.EffectValues.Add(Mathf.Max(0, dieValue));
             cast.InputValues.Add(Mathf.Max(0, dieValue));
         }
-        DebugHoldsBattleOpen = true;
         CancelPendingSelection();
         var execution = DebugRunSkill(actor, skill, level, target, targets, cast);
         if (Application.isPlaying) StartCoroutine(execution);
@@ -97,14 +96,14 @@ public partial class BattleManager
             UpdateTurnEndButtonState();
             RefreshSkillSlots();
             if (UsesDice) RefreshDiceUI();
-            DebugRefreshCombatants();
         }
+        if (!TryEndBattleIfPartyWiped()) DebugRefreshCombatants();
     }
 
     public bool DebugFillSkillResources(BattleCharacter actor, bool empty = false)
     {
         if (!IsPlayerTurn || !DebugLiving(actor) || !playerParty.Contains(actor)) return false;
-        if (empty) { actor.status.SpendPrimalMana(actor.status.PrimalMana); actor.status.ResetCapacitor(); }
+        if (empty) { actor.status.ResetPrimalMana(); actor.status.ResetCapacitor(); }
         else { actor.status.GainPrimalMana(actor.status.PrimalManaCapacity); actor.status.GainCapacitor(actor.status.MaxCapacitor); }
         actor.view?.UpdateVisual(actor.status);
         RefreshSkillSlots();

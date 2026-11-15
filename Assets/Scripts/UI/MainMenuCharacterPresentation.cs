@@ -144,6 +144,8 @@ namespace TheLastArk.UI
             StyleCrewStats(info);
             StyleCrewSkills(detail);
             StyleCrewActions(root);
+            CommonMenuSkin.Frame(roster);
+            CommonMenuSkin.Frame(detail);
             StyleCrewBackground(root);
             if (!Application.isPlaying) ApplyTrainCustomizationState(false);
             RefreshArkFeatureVisibility();
@@ -296,16 +298,10 @@ namespace TheLastArk.UI
             var layout = card.GetComponent<UnityEngine.UI.VerticalLayoutGroup>();
             if (layout != null) layout.enabled = false;
             var image = card.GetComponent<UnityEngine.UI.Image>();
-            image.sprite = null;
-            image.color = selected ? new Color(.17f,.20f,.20f,.96f) : new Color(.065f,.10f,.13f,.96f);
+            CommonMenuSkin.Sliced(image, CommonMenuSkin.Slot);
             image.raycastTarget = true;
             var edge = card.GetComponent<UnityEngine.UI.Outline>();
-            if (edge != null)
-            {
-                edge.enabled = true;
-                edge.effectDistance = Vector2.one;
-                edge.effectColor = selected ? CrewGold : new Color(.33f,.46f,.53f,.32f);
-            }
+            if (edge != null) edge.enabled = false;
             var button = card.GetComponent<UnityEngine.UI.Button>();
             if (button != null)
             {
@@ -321,24 +317,28 @@ namespace TheLastArk.UI
             var portrait = card.Find("Portrait");
             CrewRect(portrait,0,.16f,1,1);
             var portraitImage = portrait.GetComponent<UnityEngine.UI.Image>();
+            portraitImage.rectTransform.offsetMin = new Vector2(5, 0);
+            portraitImage.rectTransform.offsetMax = new Vector2(-5, -5);
             portraitImage.sprite = data.PortraitSprite;
             portraitImage.color = portraitImage.sprite != null ? Color.white : Color.clear;
             portraitImage.preserveAspect = true;
             var missing = CrewLabel(card,"PortraitPlaceholder","준비 중",18,CrewMuted,.08f,.25f,.92f,.9f,TextAlignmentOptions.Center);
             missing.enableWordWrapping = true;
             missing.gameObject.SetActive(portraitImage.sprite == null);
-            CrewPanel(card,"NameShade",new Color(.015f,.025f,.04f,.94f),0,0,1,.16f).transform.SetAsLastSibling();
+            var shade = CrewPanel(card,"NameShade",new Color(.015f,.025f,.04f,.94f),0,0,1,.16f).rectTransform;
+            shade.offsetMin = new Vector2(4, 3);
+            shade.offsetMax = new Vector2(-4, 1);
+            shade.SetAsLastSibling();
             var name=CrewLabel(card,"NameText",data.DisplayName,16,selected?CrewGold:CrewWhite,.035f,.005f,.965f,.155f,TextAlignmentOptions.Center);
             name.transform.SetAsLastSibling();
             name.enableWordWrapping = false;
             name.fontSizeMin=11;
-            CrewPanel(card,"SelectionBar",selected?CrewGold:new Color(.34f,.49f,.55f,.3f),0,0,1,.023f).transform.SetAsLastSibling();
-            var number=card.Find("CrewNumber"); if(number!=null)number.gameObject.SetActive(false);
-            var marker=CrewLabel(card,"SelectedMarker","선택",13,CrewGold,.63f,.79f,.96f,.98f,TextAlignmentOptions.MidlineRight);
-            marker.gameObject.SetActive(selected);
-            var markerBg=CrewPanel(card,"SelectedMarkerBg",new Color(.025f,.04f,.06f,.95f),.61f,.79f,1,1);
-            markerBg.gameObject.SetActive(selected);
-            marker.transform.SetAsLastSibling();
+            foreach (var oldName in new[] { "SelectionBar", "SelectedMarker", "SelectedMarkerBg", "CrewNumber" })
+            {
+                var old = card.Find(oldName);
+                if (old != null) old.gameObject.SetActive(false);
+            }
+            CommonMenuSkin.Selected(card, selected);
         }
 
         private void StyleCrewIdentity(Transform detail, Transform info)
@@ -349,14 +349,14 @@ namespace TheLastArk.UI
             { var old = syn.Find(oldName); if (old != null) old.gameObject.SetActive(false); }
             int count = selectedCharacterData != null && selectedCharacterData.synergies != null ? selectedCharacterData.synergies.Count : 0;
             float infoWidth = Mathf.Max(1, ((RectTransform)info).rect.width);
-            const float side = 40, gap = 7;
+            const float side = 48, gap = 7;
             float badgeWidth = count * side + Mathf.Max(0,count-1)*gap;
             float badgeFraction = Mathf.Min(.4f, badgeWidth/infoWidth);
             CrewRect(syn,.945f-.89f*badgeFraction,.79f,.945f,.98f);
             CrewRect(detailSynergiesContainer,0,0,1,1);
             var layout = detailSynergiesContainer.GetComponent<UnityEngine.UI.HorizontalLayoutGroup>();
             if (layout != null) { layout.spacing=gap; layout.childAlignment=TextAnchor.MiddleRight; }
-            var customIcons = Resources.LoadAll<TheLastArk.Data.SynergyData>("Synergies");
+
             foreach (Transform badge in detailSynergiesContainer)
             {
                 if (!badge.gameObject.activeSelf) continue;
@@ -364,24 +364,30 @@ namespace TheLastArk.UI
                 var element=badge.GetComponent<UnityEngine.UI.LayoutElement>();
                 if(element!=null){element.minWidth=element.preferredWidth=side;element.minHeight=element.preferredHeight=side;}
                 var bg=badge.GetComponent<UnityEngine.UI.Image>();
-                if(bg!=null) bg.color=new Color(.10f,.19f,.23f,.9f);
+                if(bg!=null) bg.color=Color.clear;
                 var edge=badge.GetComponent<UnityEngine.UI.Outline>();
-                if(edge!=null){edge.effectColor=new Color(.49f,.77f,.81f,.45f);edge.effectDistance=new Vector2(1,-1);}
+                if(edge!=null) edge.enabled=false;
                 var oldText=badge.Find("Text");if(oldText!=null)oldText.gameObject.SetActive(false);
                 TheLastArk.Data.SynergyType type;
                 if(!System.Enum.TryParse(badge.name.Substring("Synergy_".Length),out type))continue;
-                var iconObject=CrewChild(badge,"SynergyIcon");CrewRect(iconObject.transform,.12f,.12f,.88f,.88f);
+                var iconObject=CrewChild(badge,"SynergyIcon");CrewRect(iconObject.transform,0,0,1,1);
                 if(iconObject.GetComponent<CanvasRenderer>()==null)iconObject.AddComponent<CanvasRenderer>();
-                var iconData=System.Array.Find(customIcons,entry=>entry.synergyType==type&&entry.icon!=null);
-                if(iconData!=null)
+                var sprite=TheLastArk.Character.SynergyDatabase.GetIcon(type);
+                var glyph=iconObject.GetComponent<CrewSynergyGlyph>();
+                var oldImage=iconObject.GetComponent<UnityEngine.UI.Image>();if(oldImage!=null)oldImage.enabled=false;
+                var artwork=CrewChild(iconObject.transform,"Artwork");CrewRect(artwork.transform,0,0,1,1);
+                var image=artwork.GetComponent<UnityEngine.UI.Image>();
+                if(sprite!=null)
                 {
-                    var image=iconObject.GetComponent<UnityEngine.UI.Image>();if(image==null)image=iconObject.AddComponent<UnityEngine.UI.Image>();
-                    image.sprite=iconData.icon;image.preserveAspect=true;image.raycastTarget=false;
+                    if(glyph!=null)glyph.enabled=false;
+                    if(image==null)image=artwork.AddComponent<UnityEngine.UI.Image>();
+                    image.sprite=sprite;image.preserveAspect=true;image.raycastTarget=false;image.enabled=true;
                 }
                 else
                 {
-                    var glyph=iconObject.GetComponent<CrewSynergyGlyph>();if(glyph==null)glyph=iconObject.AddComponent<CrewSynergyGlyph>();
-                    glyph.color=CrewCyan;glyph.raycastTarget=false;glyph.SetSynergy(type);
+                    if(image!=null)image.enabled=false;
+                    if(glyph==null)glyph=iconObject.AddComponent<CrewSynergyGlyph>();
+                    glyph.enabled=true;glyph.color=CrewCyan;glyph.raycastTarget=false;glyph.SetSynergy(type);
                 }
             }
             float available=infoWidth-badgeWidth-16;
@@ -411,7 +417,6 @@ namespace TheLastArk.UI
         {
             if (selectedCharacterData == null) return;
             var d = selectedCharacterData;
-            string[] names = { "체력", "정신력", "공격력", "주문력", "방어력", "마법 저항" };
             float[] values = { d.maxHp,d.maxMental,d.baseAttack,d.spellPower,d.armor,d.magicResist };
             for (int i=0;i<6;i++)
             {
@@ -426,7 +431,8 @@ namespace TheLastArk.UI
                 CrewLabel(tile.transform,"Value",values[i].ToString("0.##"),24,CrewWhite,.52f,.05f,.9f,.95f,TextAlignmentOptions.MidlineRight);
                 tile.raycastTarget=true;
                 var hover=tile.GetComponent<UIHoverTrigger>(); if(hover==null)hover=tile.gameObject.AddComponent<UIHoverTrigger>();
-                hover.title=names[i]; hover.category="기본 능력치"; hover.description=names[i]+"  "+values[i].ToString("0.##");
+                hover.title = CrewStatIcons.NameOf((CrewStat)i) + "  " + values[i].ToString("0.##");
+                hover.description = CrewStatIcons.Description((CrewStat)i);
                 hover.onHoverEnter=ShowHoverTooltip;hover.onHoverExit=HideHoverTooltip;
             }
         }
@@ -493,9 +499,9 @@ namespace TheLastArk.UI
             var back = root.Find("BackButton");
             if (back != null) footer.transform.SetSiblingIndex(back.GetSiblingIndex()
                 - (footer.transform.GetSiblingIndex() < back.GetSiblingIndex() ? 1 : 0));
-            StyleCrewAction(root.Find("BackButton"),"‹  메인 화면",Color.clear,CrewWhite,.04f,.022f,.19f,.084f);
-            StyleCrewAction(root.Find("RelicGachaButton"),"방주 유물 소환",new Color(.10f,.16f,.20f,.98f),CrewWhite,.40f,.022f,.585f,.084f);
-            StyleCrewAction(root.Find("ConfirmStartButton"),"여정 시작  ›",CrewGold,new Color(.07f,.09f,.105f,1),.62f,.022f,.96f,.084f);
+            StyleCrewAction(root.Find("BackButton"),"‹  메인 화면",CrewWhite,.04f,.022f,.19f,.084f);
+            StyleCrewAction(root.Find("RelicGachaButton"),"방주 유물 소환",CrewWhite,.40f,.022f,.585f,.084f);
+            StyleCrewAction(root.Find("ConfirmStartButton"),"여정 시작  ›",new Color(1f,.88f,.61f),.62f,.022f,.96f,.084f);
             var relic=root.Find("DrawnRelicSlot");
             CrewRect(relic,.343f,.022f,.385f,.084f);
             CrewSurface(relic,new Color(.055f,.10f,.14f,.96f));
@@ -515,18 +521,14 @@ namespace TheLastArk.UI
             var departureHint=root.Find("DepartureHint");if(departureHint!=null)departureHint.gameObject.SetActive(false);
         }
 
-        private void StyleCrewAction(Transform target,string title,Color background,Color foreground,float x0,float y0,float x1,float y1)
+        private void StyleCrewAction(Transform target,string title,Color foreground,float x0,float y0,float x1,float y1)
         {
             if(target==null) return;
             CrewRect(target,x0,y0,x1,y1);
-            CrewSurface(target,background);
             var image=target.GetComponent<UnityEngine.UI.Image>();
             image.raycastTarget=true;
             var button=target.GetComponent<UnityEngine.UI.Button>();
-            button.targetGraphic=image;
-            var colors=button.colors;
-            colors.normalColor=Color.white;colors.highlightedColor=new Color(1.15f,1.15f,1.15f,1);
-            colors.pressedColor=new Color(.8f,.8f,.8f,1);colors.selectedColor=Color.white;button.colors=colors;
+            CommonMenuSkin.StyleCommand(button);
             CrewLabel(target,"Text",title,23,foreground,.06f,.08f,.94f,.92f,TextAlignmentOptions.Center).fontStyle=FontStyles.Bold;
         }
     }

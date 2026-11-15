@@ -52,7 +52,7 @@ public class SkillDebugTests
         Assert.AreSame(actor.status.origin.activeSkills[0], actor.status.dynamicActiveSkill[0]);
         Assert.AreEqual(rank, actor.status.SkillLevelIndex);
         Assert.IsTrue(manager.IsPlayerTurn);
-        Assert.IsTrue(manager.DebugHoldsBattleOpen);
+        Assert.IsFalse(manager.DebugHoldsBattleOpen, "Using the skill debugger must not silently disable victory detection.");
         Assert.IsFalse(manager.DebugActionRunning);
     }
     [Test] public void VisualOnlyDoesNotDamageSpendResourcesOrHoldBattleOpen()

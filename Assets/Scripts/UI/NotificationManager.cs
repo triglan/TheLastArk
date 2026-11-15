@@ -54,6 +54,7 @@ namespace TheLastArk.UI
             {
                 notificationText.text = message;
                 notificationText.color = color;
+                notificationCanvasObj.transform.SetAsLastSibling();
                 notificationCanvasObj.SetActive(true);
 
                 if (hideCoroutine != null) StopCoroutine(hideCoroutine);
@@ -79,7 +80,7 @@ namespace TheLastArk.UI
         {
             if (notificationCanvasObj != null && notificationText != null) return;
 
-            Canvas canvas = FindObjectOfType<Canvas>();
+            Canvas canvas = HudCanvasUtility.FindOverlayCanvas();
             if (canvas == null)
             {
                 GameObject cObj = new GameObject("NotificationCanvas");

@@ -87,6 +87,61 @@ public class EnemyPatternCombatTests
         }
     }
 
+    [TestCase(true, 100, 0, 0, 75, 78)]
+    [TestCase(true, 1, 0, 0, 75, 0)]
+    [TestCase(true, 0, 0, 0, 86, 0)]
+    [TestCase(false, 0, 0, 0, 75, 0)]
+    [TestCase(true, 100, 5, 30, 40, 88)]
+    [TestCase(true, 0, 5, 30, 46, 0)]
+    [TestCase(true, 100, 5, 90, 0, 100)]
+    public void MagicSplitsFromActualHealthDamageOnce(bool enemy, int mental, int resist, int shield, int hpLoss, int mentalAfter)
+    {
+        var data = ScriptableObject.CreateInstance<CharacterData>();
+        var go = new GameObject("Magic split");
+        try
+        {
+            data.isEnemy = enemy;
+            data.maxHp = 200;
+            data.maxMental = 100;
+            data.magicResist = resist;
+            var target = go.AddComponent<BattleCharacter>();
+            target.status = new CharacterStatus(data) { currentMental = mental };
+            if (shield > 0) target.status.ApplyStatusEffect(EffectType.Shield, shield, 1);
+            int hits = 0;
+            target.DamageResolved += _ => hits++;
+
+            var result = target.ReceiveDamageDetailed(100, null, DamageType.Magical);
+
+            Assert.AreEqual(hpLoss, result.HealthDamage);
+            Assert.AreEqual(200 - hpLoss, target.status.currentHp);
+            Assert.AreEqual(mentalAfter, target.status.currentMental);
+            Assert.AreEqual(1, hits);
+        }
+        finally { Object.DestroyImmediate(go); Object.DestroyImmediate(data); }
+    }
+
+    [TestCase(true, 50, 0)]
+    [TestCase(false, 100, 0)]
+    public void MentalHitOnlyConvertsOnSubsequentHitToDepletedEnemy(bool enemy, int hpAfter, int mentalAfter)
+    {
+        var data = ScriptableObject.CreateInstance<CharacterData>();
+        var go = new GameObject("Mental conversion");
+        try
+        {
+            data.isEnemy = enemy;
+            data.maxHp = data.maxMental = 100;
+            var target = go.AddComponent<BattleCharacter>();
+            target.status = new CharacterStatus(data) { currentMental = 3 };
+            Assert.AreEqual(3, target.TakeMentalDamage(100));
+            Assert.AreEqual(100, target.status.currentHp);
+            target.status.panic.Clear();
+            target.TakeMentalDamage(100);
+            Assert.AreEqual(hpAfter, target.status.currentHp);
+            Assert.AreEqual(mentalAfter, target.status.currentMental);
+        }
+        finally { Object.DestroyImmediate(go); Object.DestroyImmediate(data); }
+    }
+
     [Test]
     public void MentalDamageIgnoresDefenseFloorsAndRaisesDepletedOnce()
     {

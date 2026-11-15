@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using TheLastArk.Data;
 
@@ -66,6 +66,23 @@ namespace TheLastArk.Character
     public static class SynergyDatabase
     {
         private static Dictionary<SynergyType, SynergyInfo> infoDict;
+        private static readonly Dictionary<SynergyType, Sprite> icons = new Dictionary<SynergyType, Sprite>();
+
+        public static Sprite GetIcon(SynergyType type)
+        {
+            if (icons.TryGetValue(type, out var icon)) return icon;
+            foreach (var data in Resources.LoadAll<SynergyData>("Synergies"))
+            {
+                if (data.synergyType == type && data.icon != null)
+                {
+                    icons[type] = data.icon;
+                    return data.icon;
+                }
+            }
+            icon = Resources.Load<Sprite>("Icons/Synergy/" + type);
+            icons[type] = icon;
+            return icon;
+        }
 
         public static SynergyInfo GetInfo(SynergyType type)
         {

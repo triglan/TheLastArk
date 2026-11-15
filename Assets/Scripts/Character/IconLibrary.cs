@@ -97,7 +97,6 @@ public sealed class IconLibrary : ScriptableObject
             case EffectType.Frost: return "냉기";
             case EffectType.Fear: return "공포";
             case EffectType.Pressure: return "압박";
-            case EffectType.Despair: return "절망";
             case EffectType.Weakness: return "약화";
             case EffectType.Protection: return "보호";
             case EffectType.Vulnerable: return "취약";

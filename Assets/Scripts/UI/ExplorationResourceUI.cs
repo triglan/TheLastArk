@@ -381,25 +381,35 @@ namespace TheLastArk.UI
 
             for (int i = 0; i < 3; i++)
             {
+                var hover = consumableIcons[i].transform.parent.GetComponent<BattleHoverTooltip>();
                 if (i < list.Count && list[i] != null)
                 {
-                    if (list[i].icon != null)
+                    var item = list[i];
+                    if (item.icon != null)
                     {
-                        consumableIcons[i].sprite = list[i].icon;
+                        consumableIcons[i].sprite = item.icon;
                         consumableIcons[i].color = Color.white;
                     }
                     else
                     {
                         consumableIcons[i].sprite = null;
-                        consumableIcons[i].color = new Color(0, 0.5f, 0.5f, 0.8f); // 아이콘 없을 시 대체 배경색
+                        consumableIcons[i].color = hover != null ? Color.clear : new Color(0, 0.5f, 0.5f, 0.8f);
                     }
-                    consumableTexts[i].text = list[i].consumableName; // 이름 표시
+                    string name = item.consumableName ?? "";
+                    if (hover != null)
+                    {
+                        hover.SetContent(string.IsNullOrEmpty(item.description) ? name : name + "\n" + item.description);
+                        int space = name.IndexOf(' ');
+                        name = item.icon != null ? "" : space > 0 ? name.Substring(0, space) : name;
+                    }
+                    consumableTexts[i].text = name;
                 }
                 else
                 {
                     consumableIcons[i].sprite = null;
                     consumableIcons[i].color = new Color(1, 1, 1, 0);
                     consumableTexts[i].text = "";
+                    if (hover != null) hover.SetContent("");
                 }
             }
         }

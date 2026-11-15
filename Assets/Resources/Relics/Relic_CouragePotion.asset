@@ -15,7 +15,7 @@ MonoBehaviour:
   relicID: Relic_CouragePotion
   relicName: "\uC6A9\uAE30\uC758 \uBB3C\uC57D"
   description: "\uC8FC\uC810 \uC6A9\uBCD1 \uC120\uD0DD\uC9C0 +1."
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: b8189057c75e4d2cb74c25a1d7fa8e9e, type: 3}
   rarity: 0
   effectType: 9
   effectValue: 1

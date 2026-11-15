@@ -225,7 +225,9 @@ public static class EnemyActionExecutor
     {
         ActiveStatusEffect status = target?.status?.GetStatus(type);
         if (status == null) return;
-        if (type == EffectType.Bleed || type == EffectType.Poison || type == EffectType.Burn)
+        if (type == EffectType.Bleed)
+            target.TriggerBleed();
+        else if (type == EffectType.Poison || type == EffectType.Burn)
             target.ReceiveDamage(status.damagePerTurn, null, DamageType.True, false);
     }
 

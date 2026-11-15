@@ -34,7 +34,6 @@ namespace TheLastArk.Battle
         private PanicType selectedPanic = PanicType.Hallucination;
         private int page;
         private float nextRefresh;
-        private bool openedBefore;
         private RectTransform canvasRoot;
         private RectTransform panel;
         private RectTransform enemyContent, panicContent;
@@ -100,11 +99,6 @@ namespace TheLastArk.Battle
         {
             if (panel == null) return;
             bool open = !panel.gameObject.activeSelf;
-            if (open && !openedBefore && manager.IsPlayerTurn)
-            {
-                manager.DebugSetPracticeMode(true);
-                openedBefore = true;
-            }
             panel.gameObject.SetActive(open);
             if (open) RefreshView();
         }
@@ -413,7 +407,7 @@ namespace TheLastArk.Battle
             BuildPanicView();
             BuildSkillView();
             messageText = Label(panel, "1회 실행은 턴/상태이상 시간을 진행하지 않습니다.", 18, 781, 574, 28, 16);
-            Label(panel, "패널을 닫아도 연습 모드 유지 · 패턴 피해/보상은 실제 적용", 18, 813, 574, 25, 16);
+            Label(panel, "전멸 후에도 테스트하려면 연습 모드 ON · 피해/보상 실제 적용", 18, 813, 574, 25, 16);
         }
 
         private void BuildPanicView()
@@ -442,7 +436,7 @@ namespace TheLastArk.Battle
             randomPanicButton = Button("RandomPanic", panicContent, "무작위 패닉 발동", 309, 502, 283, 42, () => TriggerPanic(true));
             clearPanicButton = Button("ClearPanic", panicContent, "패닉 해제 + 정신력 회복", 18, 554, 283, 38, ClearSelectedPanic);
             Button("PanicAdvanceTurn", panicContent, "다음 턴까지 진행", 309, 554, 283, 38, () => manager.EndPlayerTurn());
-            Label(panicContent, "절망은 즉시 적용 · 나머지 효과는 다음 아군 턴 시작 시 적용\n다음 턴 진행 시 적도 행동합니다. 일반 회복으로는 패닉이 해제되지 않습니다.", 18, 602, 574, 48, 16);
+            Label(panicContent, "다음 턴 진행 시 적도 행동합니다. 일반 회복으로는 패닉이 해제되지 않습니다.", 18, 602, 574, 48, 16);
             panicContent.gameObject.SetActive(false);
         }
 

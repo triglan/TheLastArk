@@ -53,17 +53,16 @@ namespace TheLastArk.UI
 
         private void CreateUI()
         {
-            popupPanel = ManagementDialog.Create(HudCanvasUtility.FindOverlayCanvas(), "TavernPopup", "마을 주점", "TAVERN  /  용병 영입 · 출전 스킬", Hide, 0.08f, out var window);
+            popupPanel = ManagementDialog.Create(HudCanvasUtility.FindOverlayCanvas(), "TavernPopup", "마을 주점", "용병 영입 · 출전 스킬 변경", Hide, 0.08f, out var window, facility: "Tavern");
             var toolbar = ManagementDialog.Toolbar(window);
-            balanceText = ManagementTheme.Label(toolbar, "", 25, ManagementTheme.Gold);
-            ManagementTheme.Place(balanceText.rectTransform, Vector2.zero, new Vector2(0.28f, 1), new Vector2(18, 0), Vector2.zero);
+            balanceText = ManagementDialog.GoldBalance(toolbar);
             crewText = ManagementTheme.Label(toolbar, "", 19, ManagementTheme.Muted);
             ManagementTheme.Place(crewText.rectTransform, new Vector2(0.28f, 0), new Vector2(0.56f, 1));
             var tabs = ManagementTheme.Rect("TavernTabsArea", toolbar);
             ManagementTheme.Place(tabs, new Vector2(0.58f, 0), Vector2.one, new Vector2(0, 7), new Vector2(-8, -7));
             ManagementTheme.RowLayout(tabs, 8);
-            hireTab = ManagementTheme.Button(tabs, "Tab_용병 고용", "01   용병 영입", () => SwitchTab(TabType.HireMercenary));
-            skillTab = ManagementTheme.Button(tabs, "Tab_스킬 변경", "02   스킬 변경", () => SwitchTab(TabType.SkillChange));
+            hireTab = CommonMenuSkin.CommandButton(tabs, "Tab_용병 고용", "용병 영입", () => SwitchTab(TabType.HireMercenary));
+            skillTab = CommonMenuSkin.CommandButton(tabs, "Tab_스킬 변경", "스킬 변경", () => SwitchTab(TabType.SkillChange));
             contentArea = ManagementDialog.Body(window);
         }
 
@@ -112,7 +111,7 @@ namespace TheLastArk.UI
             if (contentArea == null) return;
             FindObjectOfType<SkillTooltipUI>()?.HideTooltip();
             foreach (Transform child in contentArea) { child.gameObject.SetActive(false); Destroy(child.gameObject); }
-            balanceText.text = $"보유 골드   {ResourceManager.Instance.Gold:N0} G";
+            balanceText.text = ResourceManager.Instance.Gold.ToString("N0");
             crewText.text = $"편성 {RunManager.Instance.State.partyDataIDs.Count}/{RunManager.MaxPartySize}  ·  수용 {TrainManager.Instance.GetCurrentCrewCount()}/{TrainManager.Instance.GetMaxCrewCapacity()}";
             StyleTab(hireTab, currentTab == TabType.HireMercenary);
             StyleTab(skillTab, currentTab == TabType.SkillChange);
@@ -122,7 +121,7 @@ namespace TheLastArk.UI
 
         private static void StyleTab(Button button, bool selected)
         {
-            button.GetComponent<Image>().color = selected ? ManagementTheme.Raised : ManagementTheme.Surface;
+            CommonMenuSkin.Selected(button.transform, selected);
             button.GetComponentInChildren<TextMeshProUGUI>().color = selected ? ManagementTheme.Gold : ManagementTheme.Muted;
         }
 
@@ -151,40 +150,64 @@ namespace TheLastArk.UI
 
         private void BuildHireMercenaryView()
         {
-            var tip = ManagementTheme.Label(contentArea, "새로운 동료를 맞이하세요. 영입한 용병은 파티에 바로 합류합니다.", 20, ManagementTheme.Muted);
-            ManagementTheme.Top(tip.rectTransform, 0, 36);
             var scroll = ManagementTheme.Scroll(contentArea, "MercenaryScroll", out var list);
-            ManagementTheme.Place(scroll, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -48));
+            var counts = SynergyCalculator.CalculateActiveSynergies();
             list.gameObject.AddComponent<GridLayoutGroup>();
             list.gameObject.AddComponent<ManagementGridLayout>().Configure(380, 550, 3);
             for (int i = 0; i < availableMercenaries.Count; i++)
             {
                 int index = i; var data = availableMercenaries[i]; int price = mercenaryPrices[i];
                 bool hired = mercenaryHired[i];
-                var card = ManagementTheme.Panel($"MercCard_{i}", list, ManagementTheme.Surface, true);
-                var art = ManagementTheme.Panel("Portrait", card, ManagementTheme.Background);
+                var card = CommonMenuSkin.FramedPanel($"MercCard_{i}", list, ManagementTheme.Surface);
+                var art = CommonMenuSkin.SlotPanel("Portrait", card);
                 ManagementTheme.Top(art, 16, 220, 16, 16);
                 var picture = ManagementTheme.Rect("Art", art).gameObject.AddComponent<Image>();
                 picture.sprite = data.PortraitSprite != null ? data.PortraitSprite : data.standingSprite;
                 picture.preserveAspect = true; picture.raycastTarget = false; picture.enabled = picture.sprite != null;
                 var name = ManagementTheme.Label(card, data.DisplayName, 27);
                 ManagementTheme.Top(name.rectTransform, 250, 42, 20, 20);
-                string traits = string.Join(" · ", data.synergies.Select(t => SynergyDatabase.GetInfo(t)?.displayName ?? t.ToString()));
-                var synergies = ManagementTheme.Label(card, traits, 18, ManagementTheme.Gold);
-                ManagementTheme.Top(synergies.rectTransform, 298, 48, 20, 20);
-                synergies.raycastTarget = true; synergies.gameObject.AddComponent<BattleHoverTooltip>().SetContent(traits);
-                var stats = ManagementTheme.Label(card, $"체력  {data.maxHp}    정신  {data.maxMental}\n공격  {data.baseAttack}    주문  {data.spellPower}\n방어  {data.armor}    마법 저항  {data.magicResist}", 20, ManagementTheme.Muted);
-                ManagementTheme.Top(stats.rectTransform, 350, 84, 20, 20);
+                var badges = ManagementTheme.Rect("Synergies", card);
+                ManagementTheme.Top(badges, 298, 50, 20, 20);
+                int indexInRow = 0;
+                foreach (var type in data.synergies.Distinct())
+                {
+                    var badge = CommonMenuSkin.SlotPanel(type.ToString(), badges);
+                    ManagementTheme.Place(badge, Vector2.zero, Vector2.up,
+                        new Vector2(indexInRow * 56, 0), new Vector2(indexInRow * 56 + 50, 0));
+                    var emblem = badge.gameObject.AddComponent<SynergyItemUI>();
+                    emblem.bgImage = badge.GetComponent<Image>();
+                    counts.TryGetValue(type, out int count);
+                    emblem.SetupItem(type, count);
+                    indexInRow++;
+                }
+                var stats = ManagementTheme.Rect("Stats", card);
+                ManagementTheme.Top(stats, 353, 83, 20, 20);
+                AddStat(stats, CrewStat.Health, data.maxHp, 0);
+                AddStat(stats, CrewStat.Attack, data.baseAttack, 1);
+                AddStat(stats, CrewStat.Armor, data.armor, 2);
+                AddStat(stats, CrewStat.Mental, data.maxMental, 3);
+                AddStat(stats, CrewStat.SpellPower, data.spellPower, 4);
+                AddStat(stats, CrewStat.MagicResist, data.magicResist, 5);
                 string unavailable = HireUnavailable(data, hired, price);
                 var state = ManagementTheme.Label(card, unavailable, 17, ManagementTheme.Gold);
                 ManagementTheme.Top(state.rectTransform, 438, 40, 20, 20);
-                var cost = ManagementTheme.Label(card, $"{price} G", 27, ManagementTheme.Gold);
-                ManagementTheme.Place(cost.rectTransform, Vector2.zero, new Vector2(0.5f, 0), new Vector2(20, 18), new Vector2(0, 64));
-                var button = ManagementTheme.Button(card, "HireButton", hired ? "영입 완료" : "영입", () => Hire(index), true);
+                var cost = ManagementTheme.Rect("Price", card);
+                ManagementDialog.GoldValue(cost, price.ToString("N0"), 24);
+                ManagementTheme.Place(cost, Vector2.zero, new Vector2(0.5f, 0), new Vector2(20, 18), new Vector2(0, 64));
+                var button = CommonMenuSkin.CommandButton(card, "HireButton", hired ? "영입 완료" : "영입", () => Hire(index), true);
                 ManagementTheme.Place((RectTransform)button.transform, new Vector2(0.55f, 0), new Vector2(1, 0), new Vector2(0, 18), new Vector2(-20, 64));
                 button.interactable = string.IsNullOrEmpty(unavailable);
             }
             if (availableMercenaries.Count == 0) ManagementTheme.Label(scroll, "지금 영입할 수 있는 용병이 없습니다.", 24, ManagementTheme.Muted, TextAlignmentOptions.Center);
+        }
+
+        private static void AddStat(RectTransform stats, CrewStat stat, float value, int index)
+        {
+            int column = index % 3;
+            float y = index < 3 ? .5f : 0f;
+            var cell = ManagementTheme.Rect(stat.ToString(), stats);
+            ManagementTheme.Place(cell, new Vector2(column / 3f, y), new Vector2((column + 1) / 3f, y + .5f));
+            ManagementTheme.StatValue(cell, stat, value.ToString("0.#"));
         }
 
         private void BuildSkillChangeView()
@@ -204,7 +227,7 @@ namespace TheLastArk.UI
             foreach (var data in party)
             {
                 var choice = data;
-                var button = ManagementTheme.Button(tabs, "CharTab_" + data.DisplayName, data.DisplayName, () => { selectedCharacter = choice; RefreshUI(); }, selectedCharacter == data);
+                var button = CommonMenuSkin.CommandButton(tabs, "CharTab_" + data.DisplayName, data.DisplayName, () => { selectedCharacter = choice; RefreshUI(); }, selectedCharacter == data);
                 button.GetComponentInChildren<TextMeshProUGUI>().fontSize = 21;
             }
             var status = RunManager.Instance.State.partyStatuses.FirstOrDefault(s => s.origin != null && s.origin.DataId == selectedCharacter.DataId);
@@ -223,7 +246,8 @@ namespace TheLastArk.UI
             {
                 var skill = selectedCharacter.activeSkills[index];
                 bool selected = status.selectedActiveSkillIndices.Contains(index);
-                var card = ManagementTheme.Panel("SkillCard_" + index, skills, selected ? ManagementTheme.Raised : ManagementTheme.Surface, true);
+                var card = CommonMenuSkin.FramedPanel("SkillCard_" + index, skills, ManagementTheme.Surface);
+                CommonMenuSkin.Selected(card, selected);
                 var art = ManagementTheme.Rect("SkillIcon", card).gameObject.AddComponent<Image>();
                 ManagementTheme.Place(art.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(20, -94), new Vector2(94, -20));
                 art.sprite = skill.skillIcon; art.preserveAspect = true; art.raycastTarget = false; art.enabled = skill.skillIcon != null;
@@ -252,7 +276,7 @@ namespace TheLastArk.UI
             string message = validSkills.Count < 2 ? "변경할 수 있는 스킬이 부족합니다." : !ResourceManager.Instance.CanAfford(50) ? "변경 비용 50 G가 부족합니다." : "스킬에 마우스를 올리면 상세 효과를 볼 수 있습니다.";
             var note = ManagementTheme.Label(footer, message, 19, ManagementTheme.Muted);
             ManagementTheme.Place(note.rectTransform, Vector2.zero, Vector2.one, new Vector2(20, 0), new Vector2(-360, 0));
-            var reroll = ManagementTheme.Button(footer, "RerollSkillsButton", "2종 무작위 변경 · 50 G", () =>
+            var reroll = CommonMenuSkin.CommandButton(footer, "RerollSkillsButton", "2종 무작위 변경 · 50 G", () =>
             {
                 if (validSkills.Count < 2 || !ResourceManager.Instance.TrySpendGold(50)) return;
                 var pool = new List<int>(validSkills);

@@ -18,8 +18,9 @@ namespace TheLastArk.Village
         private int remainingChoices = 3;
         private System.Collections.Generic.HashSet<string> unlockedFacilities = new System.Collections.Generic.HashSet<string>();
         private TMPro.TextMeshProUGUI remainingChoicesText;
-        private Button restButton;
         private bool restUsed;
+        private TextMeshProUGUI restDescription;
+        private const float RestRecovery = .25f;
         private TheLastArk.Managers.ResourceManager observedResources;
         private readonly Dictionary<string, Button> facilityButtons = new Dictionary<string, Button>();
         private readonly Dictionary<string, TextMeshProUGUI> facilityStates = new Dictionary<string, TextMeshProUGUI>();
@@ -52,7 +53,7 @@ namespace TheLastArk.Village
             }
 
             // Canvas
-            Canvas canvas = FindObjectOfType<Canvas>();
+            Canvas canvas = GameObject.Find("VillageCanvas")?.GetComponent<Canvas>();
             if (canvas == null)
             {
                 GameObject canvasObj = new GameObject("VillageCanvas");
@@ -74,7 +75,7 @@ namespace TheLastArk.Village
 
             // Keep both the character and facility controls between the HUD frame bands.
             var safeArea = ManagementTheme.Rect("VillageContent", canvas.transform);
-            ManagementTheme.Place(safeArea, new Vector2(0.04f, 0.19f), new Vector2(0.96f, 0.83f));
+            ManagementTheme.Place(safeArea, new Vector2(0.045f, 0.12f), new Vector2(0.96f, 0.855f));
             CreateLeftPanel(safeArea);
             CreateRightPanel(safeArea);
 
@@ -82,6 +83,11 @@ namespace TheLastArk.Village
             Transform existingRes = canvas.transform.Find("ResourcePanel");
             if (existingRes == null)
             {
+                if (canvas.transform.Find("ExplorationHUD") == null)
+                {
+                    var hud = Resources.Load<GameObject>("UI/VillageHUD");
+                    if (hud != null) Instantiate(hud, canvas.transform, false).name = "ExplorationHUD";
+                }
                 var resourceUI = gameObject.GetComponent<ExplorationResourceUI>();
                 if (resourceUI == null) resourceUI = gameObject.AddComponent<ExplorationResourceUI>();
                 resourceUI.Initialize(canvas.transform);
@@ -129,8 +135,8 @@ namespace TheLastArk.Village
                 var empty = ManagementTheme.Label(artRect, "탐험을 이끌 승무원을 기다리는 중", 23, ManagementTheme.Text, TextAlignmentOptions.Center);
                 empty.raycastTarget = false;
             }
-            var nameplate = ManagementTheme.Panel("LeaderNameplate", left, ManagementTheme.Background, true);
-            ManagementTheme.Place(nameplate, Vector2.zero, new Vector2(1, 0), new Vector2(24, 0), new Vector2(-24, 78));
+            var nameplate = CommonMenuSkin.FramedPanel("LeaderNameplate", left, ManagementTheme.Background);
+            ManagementTheme.Place(nameplate, Vector2.zero, new Vector2(.80f, 0), new Vector2(94, 0), new Vector2(-20, 78));
             var tag = ManagementTheme.Label(nameplate, "원정대 리더", 16, ManagementTheme.Gold);
             ManagementTheme.Top(tag.rectTransform, 10, 22, 20, 20);
             var name = ManagementTheme.Label(nameplate, data != null ? data.DisplayName : "리더 미지정", 27);
@@ -139,78 +145,85 @@ namespace TheLastArk.Village
 
         private void CreateRightPanel(Transform canvasTransform)
         {
-            var panel = ManagementTheme.Panel("VillageFacilities", canvasTransform, ManagementTheme.Background, true);
-            ManagementTheme.Place(panel, new Vector2(0.50f, 0), Vector2.one);
-            var title = ManagementTheme.Label(panel, "마을 정박", 31);
-            ManagementTheme.Top(title.rectTransform, 18, 40, 24, 180);
-            remainingChoicesText = ManagementTheme.Label(panel, "", 21, ManagementTheme.Gold, TextAlignmentOptions.MidlineRight);
-            ManagementTheme.Top(remainingChoicesText.rectTransform, 18, 40, 240, 24);
-            var hint = ManagementTheme.Label(panel, "첫 방문에 행동 1회 소모 · 방문한 시설은 자유롭게 재이용", 17, ManagementTheme.Muted);
-            ManagementTheme.Top(hint.rectTransform, 66, 30, 24, 24);
+            var panel = CommonMenuSkin.FramedPanel("VillageFacilities", canvasTransform, ManagementTheme.Background);
+            ManagementTheme.Place(panel, new Vector2(.49f, .085f), new Vector2(1, .94f));
+            var title = ManagementTheme.Label(panel, "시설 선택", 33);
+            ManagementTheme.Top(title.rectTransform, 22, 48, 30, 186);
+            remainingChoicesText = ManagementTheme.Label(panel, "", 22, ManagementTheme.Gold, TextAlignmentOptions.MidlineRight);
+            ManagementTheme.Top(remainingChoicesText.rectTransform, 22, 48, 190, 30);
+            var hint = ManagementTheme.Label(panel, "첫 방문에 행동 1회 소모 · 재방문 무료", 19, ManagementTheme.Muted);
+            ManagementTheme.Top(hint.rectTransform, 73, 30, 30, 24);
+
             var scroll = ManagementTheme.Scroll(panel, "FacilityScroll", out var menu);
-            ManagementTheme.Place(scroll, Vector2.zero, Vector2.one, new Vector2(20, 84), new Vector2(-20, -108));
+            ManagementTheme.Place(scroll, Vector2.zero, Vector2.one, new Vector2(25, 98), new Vector2(-18, -118));
             var layout = menu.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.spacing = 10; layout.childControlWidth = layout.childControlHeight = true;
-            layout.childForceExpandHeight = false; layout.childForceExpandWidth = true;
-            var rightObj = menu.gameObject;
-            var mainFont = TMPFontManager.MainKoreanFont;
-
-            // 개편된 마을 선택지 (상점가, 대장간, 주점, 정비소, 휴식)
-            CreateMenuButton(rightObj.transform, "상점가 (소모품/유물 거래)", () => TryEnterFacility("Shop", () => 
-            {
-                var shopUI = FindObjectOfType<ShopUI>();
-                if (shopUI == null) 
-                {
-                    GameObject uiObj = new GameObject("ShopUI");
-                    shopUI = uiObj.AddComponent<ShopUI>();
-                }
-                shopUI.Show();
-            }), mainFont);
-
-            CreateMenuButton(rightObj.transform, "대장간 (장비 구매/합성)", () => TryEnterFacility("Forge", () => 
-            {
-                var forgeUI = FindObjectOfType<ForgeUI>();
-                if (forgeUI == null) 
-                {
-                    GameObject uiObj = new GameObject("ForgeUI");
-                    forgeUI = uiObj.AddComponent<ForgeUI>();
-                }
-                forgeUI.Show();
-            }), mainFont);
-            
-            CreateMenuButton(rightObj.transform, "주점 (용병 구매/스킬 변경)", () => TryEnterFacility("Tavern", () => 
-            {
-                var tavernUI = FindObjectOfType<TavernUI>();
-                if (tavernUI == null) 
-                {
-                    GameObject uiObj = new GameObject("TavernUI");
-                    tavernUI = uiObj.AddComponent<TavernUI>();
-                }
-                tavernUI.Show();
-            }), mainFont);
-
-            CreateMenuButton(rightObj.transform, "정비소 (기차 정비/강화)", () => TryEnterFacility("Maintenance", () => 
-            {
-                MaintenanceUI.Show();
-            }), mainFont);
-            
-            // Rest Button
-            GameObject restBtnObj = CreateMenuButton(rightObj.transform, "휴식 (체력/정신력/기차 25% 회복)", () => TryEnterFacility("Rest", ApplyRestEffect), mainFont);
-            restButton = restBtnObj.GetComponent<Button>();
-
-            // (기차/캐릭터/가방/환경설정 관리는 상단바 아이콘으로 이동됨)
-
-            // Return to map button
-            CreateMenuButton(panel, "탐색 계속", () => 
-            {
-                Debug.Log("[VillageManager] 마을 나가기 -> MapScene 로드");
-                SceneManager.LoadScene("MapScene");
-            }, mainFont, ManagementTheme.Gold);
+            layout.spacing = 14;
+            layout.childControlWidth = layout.childControlHeight = layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            var market = FacilityRow(menu);
+            AddFacility(market, "Shop", "상점", "소모품 · 유물", () => GetFacility<ShopUI>().Show());
+            AddFacility(market, "Forge", "대장간", "장비 구매 · 합성", () => GetFacility<ForgeUI>().Show());
+            var services = FacilityRow(menu);
+            AddFacility(services, "Tavern", "주점", "용병 영입 · 스킬 변경", () => GetFacility<TavernUI>().Show());
+            AddFacility(services, "Maintenance", "정비소", "차량 강화 · 건설 · 파츠", MaintenanceUI.Show);
+            var rest = AddFacility(menu, "Rest", "휴식", "", ApplyRestEffect);
+            ManagementTheme.Height(rest.transform, 100);
+            var depart = CommonMenuSkin.CommandButton(panel, "Depart", "탐색 계속", () => SceneManager.LoadScene("MapScene"), true);
+            ManagementTheme.Place((RectTransform)depart.transform, Vector2.zero, new Vector2(1, 0), new Vector2(28, 22), new Vector2(-28, 78));
+            PlaceEmblem(depart.transform, "Depart", 24, 52);
             UpdateRemainingChoicesUI();
+        }
+
+        private static T GetFacility<T>() where T : MonoBehaviour
+        {
+            var ui = FindObjectOfType<T>();
+            return ui != null ? ui : new GameObject(typeof(T).Name).AddComponent<T>();
+        }
+
+        private static Transform FacilityRow(Transform parent)
+        {
+            var row = ManagementTheme.Rect("FacilityRow", parent);
+            ManagementTheme.Height(row, 150);
+            ManagementTheme.RowLayout(row, 14);
+            return row;
+        }
+
+        private Button AddFacility(Transform parent, string id, string title, string description, System.Action enter)
+        {
+            var button = CommonMenuSkin.CommandButton(parent, "Visit_" + id, "", () => TryEnterFacility(id, enter));
+            var rect = (RectTransform)button.transform;
+            var heading = button.GetComponentInChildren<TextMeshProUGUI>();
+            bool rest = id == "Rest";
+            heading.text = title;
+            heading.alignment = TextAlignmentOptions.MidlineLeft;
+            heading.fontSize = 28;
+            ManagementTheme.Top(heading.rectTransform, rest ? 13 : 28, 38, 98, 12);
+            var detail = ManagementTheme.Label(rect, description, 18, ManagementTheme.Muted);
+            ManagementTheme.Top(detail.rectTransform, rest ? 51 : 69, 32, 98, 12);
+            if (rest) restDescription = detail;
+            PlaceEmblem(rect, id, 18, 66);
+            var state = ManagementTheme.Label(rect, "", 16, ManagementTheme.Cyan,
+                rest ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.MidlineLeft);
+            if (rest) ManagementTheme.Top(state.rectTransform, 14, 30, 194, 22);
+            else ManagementTheme.Top(state.rectTransform, 107, 25, 98, 12);
+            facilityButtons[id] = button;
+            facilityStates[id] = state;
+            return button;
+        }
+
+        private static void PlaceEmblem(Transform parent, string id, float left, float side)
+        {
+            var art = ManagementTheme.Rect("Emblem", parent).gameObject.AddComponent<Image>();
+            ManagementTheme.Place(art.rectTransform, new Vector2(0, .5f), new Vector2(0, .5f),
+                new Vector2(left, -side / 2), new Vector2(left + side, side / 2));
+            art.sprite = Resources.Load<Sprite>("UI/Village/" + id);
+            art.preserveAspect = true;
+            art.raycastTarget = false;
         }
 
         private void TryEnterFacility(string facilityId, System.Action onEnter)
         {
+            if (facilityId == "Rest" && restUsed) return;
             if (unlockedFacilities.Contains(facilityId))
             {
                 // Already unlocked, enter freely
@@ -243,6 +256,8 @@ namespace TheLastArk.Village
         {
             if (remainingChoicesText != null) remainingChoicesText.text = $"남은 행동   {remainingChoices} / 3";
             bool freeRest = TheLastArk.Managers.ResourceManager.Instance.HasRelicEffect(TheLastArk.Data.RelicEffectType.FreeRest);
+            float crewRecovery = RestRecovery + TheLastArk.Managers.ResourceManager.Instance.GetRelicBonus(TheLastArk.Data.RelicEffectType.RestBonusHeal);
+            restDescription.text = $"체력·정신력 {crewRecovery * 100:0}%  ·  기차 내구도 {RestRecovery * 100:0}% 회복";
             foreach (var pair in facilityButtons)
             {
                 bool used = pair.Key == "Rest" && restUsed;
@@ -251,7 +266,7 @@ namespace TheLastArk.Village
                 bool allowed = !used && (open || remainingChoices > 0 || free);
                 pair.Value.interactable = allowed;
                 var status = facilityStates[pair.Key];
-                status.text = used ? "휴식 완료" : open ? "재방문 가능" : free ? "행동 소모 없음" : allowed ? "행동 1회" : "행동 부족";
+                status.text = used ? "휴식 완료" : open ? "재방문 가능" : free ? "행동 소모 없음" : !allowed ? "행동 부족" : pair.Key == "Rest" ? "마을당 1회" : "";
                 status.color = used || !allowed ? ManagementTheme.Muted : open || free ? ManagementTheme.Cyan : ManagementTheme.Gold;
             }
         }
@@ -263,7 +278,7 @@ namespace TheLastArk.Village
             // 1. Train Heal
             if (TheLastArk.Managers.TrainManager.Instance != null)
             {
-                int healAmount = Mathf.RoundToInt(TheLastArk.Managers.TrainManager.Instance.maxTrainDurability * 0.25f);
+                int healAmount = Mathf.RoundToInt(TheLastArk.Managers.TrainManager.Instance.maxTrainDurability * RestRecovery);
                 TheLastArk.Managers.TrainManager.Instance.IncreaseDurability(healAmount);
             }
 
@@ -276,7 +291,7 @@ namespace TheLastArk.Village
                     bonusHealRatio = TheLastArk.Managers.ResourceManager.Instance.GetRelicBonus(TheLastArk.Data.RelicEffectType.RestBonusHeal);
                 }
 
-                float totalHealRatio = 0.25f + bonusHealRatio;
+                float totalHealRatio = RestRecovery + bonusHealRatio;
 
                 foreach (var status in RunManager.Instance.State.partyStatuses)
                 {
@@ -289,33 +304,5 @@ namespace TheLastArk.Village
             UpdateRemainingChoicesUI();
         }
 
-        private GameObject CreateMenuButton(Transform parent, string text, UnityEngine.Events.UnityAction onClickAction, TMP_FontAsset font, Color? bgColor = null)
-        {
-            bool depart = text == "탐색 계속";
-            var button = ManagementTheme.Button(parent, $"MenuBtn_{text}", "", onClickAction, depart);
-            var rect = (RectTransform)button.transform;
-            var title = button.GetComponentInChildren<TextMeshProUGUI>();
-            title.alignment = TextAlignmentOptions.MidlineLeft; title.fontSize = 24;
-            if (depart)
-            {
-                ManagementTheme.Place(rect, Vector2.zero, new Vector2(1, 0), new Vector2(22, 18), new Vector2(-22, 66));
-                title.text = "탐색 계속   →"; title.alignment = TextAlignmentOptions.Center;
-                return button.gameObject;
-            }
-            ManagementTheme.Height(rect, 90);
-            string id, heading, description;
-            if (text.StartsWith("상점가")) { id = "Shop"; heading = "상점"; description = "소모품과 유물 거래"; }
-            else if (text.StartsWith("대장간")) { id = "Forge"; heading = "대장간"; description = "장비 구매 · 장비 합성"; }
-            else if (text.StartsWith("주점")) { id = "Tavern"; heading = "주점"; description = "용병 영입 · 출전 스킬 변경"; }
-            else if (text.StartsWith("정비소")) { id = "Maintenance"; heading = "정비소"; description = "기차 칸 강화 · 건설 · 파츠 장착"; }
-            else { id = "Rest"; heading = "휴식"; description = "체력 · 정신력 · 기차 내구도 25% 회복"; }
-            title.text = heading; ManagementTheme.Top(title.rectTransform, 14, 32, 20, 180);
-            var detail = ManagementTheme.Label(rect, description, 17, ManagementTheme.Muted);
-            ManagementTheme.Top(detail.rectTransform, 53, 27, 20, 20);
-            var state = ManagementTheme.Label(rect, "", 18, ManagementTheme.Gold, TextAlignmentOptions.MidlineRight);
-            ManagementTheme.Place(state.rectTransform, Vector2.one, Vector2.one, new Vector2(-190, -46), new Vector2(-20, -14));
-            facilityButtons[id] = button; facilityStates[id] = state;
-            return button.gameObject;
-        }
     }
 }

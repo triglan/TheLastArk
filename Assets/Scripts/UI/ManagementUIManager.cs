@@ -49,7 +49,8 @@ namespace TheLastArk.UI
         // Detail Popup UI References
         private Image detailStandingImage;
         private TextMeshProUGUI detailTitleText;
-        private TextMeshProUGUI detailStatsText;
+        private readonly TextMeshProUGUI[] detailStatValues = new TextMeshProUGUI[(int)CrewStat.Critical + 1];
+        private Transform detailSynergiesArea;
         private Transform detailSkillsArea;
         private Transform detailEquipmentsArea;
         private Button detailDeckButton;
@@ -182,7 +183,7 @@ namespace TheLastArk.UI
 
         private void CreateTabButton(Transform parent, TabType tab, string label)
         {
-            ManagementTheme.Button(parent, $"TabBtn_{tab}", label, () =>
+            CommonMenuSkin.CommandButton(parent, $"TabBtn_{tab}", label, () =>
             {
                 currentTab = tab;
                 RefreshTab();
@@ -206,7 +207,7 @@ namespace TheLastArk.UI
                 if (img != null)
                 {
                     bool isSelected = tabBtn.name == $"TabBtn_{currentTab}";
-                    img.color = isSelected ? ManagementTheme.Raised : ManagementTheme.Surface;
+                    CommonMenuSkin.Selected(tabBtn, isSelected);
                     tabBtn.GetComponentInChildren<TextMeshProUGUI>().color = isSelected ? ManagementTheme.Gold : ManagementTheme.Muted;
                 }
             }
@@ -402,10 +403,7 @@ namespace TheLastArk.UI
             string charId = data.DataId;
 
             var partyIDs = RunManager.Instance != null ? RunManager.Instance.State.partyDataIDs : new List<string>();
-            string leaderID = RunManager.Instance != null ? RunManager.Instance.State.leaderCharacterID : "";
-
             bool inParty = partyIDs.Contains(charId);
-            bool isLeader = (charId == leaderID);
 
             // 1. Standing Sprite Illustration
             if (data.standingSprite != null) detailStandingImage.sprite = data.standingSprite;
@@ -419,194 +417,63 @@ namespace TheLastArk.UI
             detailStandingImage.enabled = detailStandingImage.sprite != null;
             
             // 7종 스탯 (공격력, 주문력, 체력, 정신력, 방어력, 마법저항력, 치명)
-            detailStatsText.text = 
-                $"공격력: <color=#E8E5D6>{status.FinalAttack:F0}</color>    주문력: <color=#E8E5D6>{status.FinalSpellPower:F0}</color>\n" +
-                $"체력: <color=#92C7CD>{status.currentHp:F0} / {status.FinalMaxHp:F0}</color>    정신력: <color=#92C7CD>{status.currentMental:F0} / {status.FinalMaxMental:F0}</color>\n" +
-                $"방어력: <color=#E8E5D6>{status.FinalArmor:F0}</color>    마법저항: <color=#E8E5D6>{status.FinalMagicResist:F0}</color>\n" +
-                $"치명타율: <color=#C8AE77>{status.FinalCritRate:F0}%</color>";
+            detailStatValues[(int)CrewStat.Health].text = $"{status.currentHp:0}/{status.FinalMaxHp:0}";
+            detailStatValues[(int)CrewStat.Mental].text = $"{status.currentMental:0}/{status.FinalMaxMental:0}";
+            detailStatValues[(int)CrewStat.Attack].text = $"{status.FinalAttack:0.#}";
+            detailStatValues[(int)CrewStat.SpellPower].text = $"{status.FinalSpellPower:0.#}";
+            detailStatValues[(int)CrewStat.Armor].text = $"{status.FinalArmor:0.#}";
+            detailStatValues[(int)CrewStat.MagicResist].text = $"{status.FinalMagicResist:0.#}";
+            detailStatValues[(int)CrewStat.Critical].text = $"{status.FinalCritRate:0.#}%";
 
-            // 3. Render 4 Active Skill Icons & Hover Tooltips
-            foreach (Transform child in detailSkillsArea) { child.gameObject.SetActive(false); Destroy(child.gameObject); }
-
-            bool isLeaderChar = isLeader;
-            int leaderSkillIdx = isLeaderChar ? status.EnsureLeaderExtraSkill() : -1;
-
-            for (int i = 0; i < data.activeSkills.Length; i++)
+            ClearDetailRow(detailSynergiesArea);
+            var partySynergies = SynergyCalculator.CalculateActiveSynergies();
+            foreach (var type in data.synergies?.Distinct() ?? Enumerable.Empty<TheLastArk.Data.SynergyType>())
             {
-                int skillIndex = i;
-                SkillInfo skill = data.activeSkills[i];
-                if (skill == null) continue;
-                string displayName = string.IsNullOrWhiteSpace(skill.skillName) ? $"스킬 {i + 1}" : skill.skillName;
-
-                bool isEquipped = status.selectedActiveSkillIndices.Contains(skillIndex);
-                bool isLeaderSkill = (skillIndex == leaderSkillIdx);
-
-                GameObject sBtnObj = new GameObject($"SkillIcon_{i}");
-                sBtnObj.transform.SetParent(detailSkillsArea, false);
-
-                LayoutElement sLe = sBtnObj.AddComponent<LayoutElement>();
-                sLe.preferredWidth = 105;
-                sLe.preferredHeight = 60;
-
-                Image sImg = sBtnObj.AddComponent<Image>();
-                if (isEquipped)
-                {
-                    sImg.color = ManagementTheme.Raised; // 일반 선택 스킬 (녹색)
-                }
-                else if (isLeaderSkill)
-                {
-                    sImg.color = ManagementTheme.Raised; // 리더 고정 스킬 (금색/황동색)
-                }
-                else
-                {
-                    sImg.color = ManagementTheme.Surface; // 미선택 (회색 실루엣)
-                }
-
-                Button sBtn = sBtnObj.AddComponent<Button>();
-                sBtn.onClick.AddListener(() =>
-                {
-                    if (isLeaderSkill && isLeaderChar)
-                    {
-                        NotificationManager.Instance?.ShowMessage("[리더 전용] 리더 전용 스킬입니다 (전투 시 자동 포함)", Color.yellow);
-                    }
-                    else
-                    {
-                        NotificationManager.Instance?.ShowMessage("[안내] 장착 스킬은 주점(마을)에서 골드를 지불하여 랜덤 변경할 수 있습니다.", Color.cyan);
-                    }
-                });
-
-                // Mouse Hover Tooltip EventTrigger
-                var trigger = sBtnObj.AddComponent<UnityEngine.EventSystems.EventTrigger>();
-                
-                var entryEnter = new UnityEngine.EventSystems.EventTrigger.Entry();
-                entryEnter.eventID = UnityEngine.EventSystems.EventTriggerType.PointerEnter;
-                entryEnter.callback.AddListener((_) =>
-                {
-                    if (SkillTooltipUI.Instance != null)
-                    {
-                        SkillTooltipUI.Instance.ShowTooltip(skill, status, data.DisplayName);
-                    }
-                });
-                trigger.triggers.Add(entryEnter);
-
-                var entryExit = new UnityEngine.EventSystems.EventTrigger.Entry();
-                entryExit.eventID = UnityEngine.EventSystems.EventTriggerType.PointerExit;
-                entryExit.callback.AddListener((_) =>
-                {
-                    if (SkillTooltipUI.Instance != null)
-                    {
-                        SkillTooltipUI.Instance.HideTooltip();
-                    }
-                });
-                trigger.triggers.Add(entryExit);
-
-                string skillLabel;
-                Color labelColor;
-
-                if (isEquipped)
-                {
-                    skillLabel = $"[장착] {displayName}";
-                    labelColor = ManagementTheme.Cyan;
-                }
-                else if (isLeaderSkill)
-                {
-                    skillLabel = isLeaderChar ? $"[리더] {displayName}" : $"[리더] {displayName}";
-                    labelColor = ManagementTheme.Gold;
-                }
-                else
-                {
-                    skillLabel = string.IsNullOrWhiteSpace(skill.skillName) ? $"스킬 {i + 1}" : skill.skillName;
-                    labelColor = ManagementTheme.Muted;
-                }
-
-                ManagementTheme.Border(sBtnObj.transform, ManagementTheme.Line);
-                ManagementTheme.StyleButton(sBtn);
-                var skillText = CreateTextUI(sBtnObj.transform, skillLabel, 19, labelColor);
-                skillText.margin = new Vector4(8, 6, 8, 6);
-                if (skill.skillIcon != null)
-                {
-                    var iconRect = ManagementTheme.Rect("SkillArt", sBtnObj.transform);
-                    ManagementTheme.Place(iconRect, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-26, -60), new Vector2(26, -8));
-                    var icon = iconRect.gameObject.AddComponent<Image>();
-                    icon.sprite = skill.skillIcon; icon.preserveAspect = true; icon.raycastTarget = false;
-                    ManagementTheme.Place(skillText.rectTransform, Vector2.zero, Vector2.one, new Vector2(0, 0), new Vector2(0, -60));
-                }
+                var badge = DetailSlot(detailSynergiesArea, "Synergy_" + type, 54);
+                var item = badge.gameObject.AddComponent<SynergyItemUI>();
+                item.bgImage = badge.GetComponent<Image>();
+                partySynergies.TryGetValue(type, out int count);
+                item.SetupItem(type, count);
             }
 
-            // 4. Render 2 Equipment Slots (장비 슬롯 2칸)
-            foreach (Transform child in detailEquipmentsArea) { child.gameObject.SetActive(false); Destroy(child.gameObject); }
+            ClearDetailRow(detailSkillsArea);
+            AddDetailSkill(data.passiveSkill, status.IsTraitAwakened ? 1 : 0, "PassiveSkill", status);
+            for (int i = 0; i < (data.activeSkills?.Length ?? 0); i++)
+                AddDetailSkill(data.activeSkills[i], status.SkillLevelIndex, "SkillIcon_" + i, status);
 
-            for (int sIdx = 0; sIdx < CharacterStatus.EquipmentSlotCount; sIdx++)
+            ClearDetailRow(detailEquipmentsArea);
+            for (int i = 0; i < CharacterStatus.EquipmentSlotCount; i++)
             {
-                int slotIndex = sIdx;
-                TheLastArk.Data.EquipmentData equipped = status.GetEquippedItem(slotIndex);
-
-                GameObject eqBtnObj = new GameObject($"EquipSlot_{slotIndex}");
-                eqBtnObj.transform.SetParent(detailEquipmentsArea, false);
-
-                LayoutElement eqLe = eqBtnObj.AddComponent<LayoutElement>();
-                eqLe.preferredWidth = 200;
-                eqLe.preferredHeight = 55;
-
-                Image eqImg = eqBtnObj.AddComponent<Image>();
-                eqImg.color = equipped != null ? ManagementTheme.Raised : ManagementTheme.Surface;
-
-                Button eqBtn = eqBtnObj.AddComponent<Button>();
-                ManagementTheme.StyleButton(eqBtn);
-                ManagementTheme.Border(eqBtnObj.transform, ManagementTheme.Line);
-
-                if (equipped == null)
-                {
-                    // 빈 슬롯: [+] 표시
-                    CreateTextUI(eqBtnObj.transform, "+ 장비 장착", 20, ManagementTheme.Muted);
-                    eqBtn.onClick.AddListener(() =>
-                    {
-                        ShowEquipmentSelectModal(data, status, slotIndex);
-                    });
-                }
+                int slot = i;
+                var item = status.GetEquippedItem(slot);
+                var frame = DetailSlot(detailEquipmentsArea, "EquipSlot_" + slot, 76);
+                var button = frame.gameObject.AddComponent<Button>();
+                ManagementTheme.StyleButton(button);
+                button.onClick.AddListener(() => ShowEquipmentSelectModal(data, status, slot));
+                string tooltip = "장비 장착";
+                if (item == null)
+                    ManagementTheme.Label(frame, "+", 30, ManagementTheme.Muted, TextAlignmentOptions.Center);
                 else
                 {
-                    // 장착된 슬롯: 장비 이름 + 클릭하여 비교 · 교체
-                    string eqLabel = $"[{equipped.starLevel}성] {equipped.equipmentName}\n<size=16><color=#92C7CD>클릭하여 비교 · 교체</color></size>";
-                    CreateTextUI(eqBtnObj.transform, eqLabel, 20, ManagementTheme.Gold);
-
-                    var trigger = eqBtnObj.AddComponent<UnityEngine.EventSystems.EventTrigger>();
-                    var entryEnter = new UnityEngine.EventSystems.EventTrigger.Entry();
-                    entryEnter.eventID = UnityEngine.EventSystems.EventTriggerType.PointerEnter;
-                    entryEnter.callback.AddListener((_) =>
-                    {
-                        if (EquipmentTooltipUI.Instance != null) EquipmentTooltipUI.Instance.ShowTooltip(equipped);
-                    });
-                    trigger.triggers.Add(entryEnter);
-
-                    var entryExit = new UnityEngine.EventSystems.EventTrigger.Entry();
-                    entryExit.eventID = UnityEngine.EventSystems.EventTriggerType.PointerExit;
-                    entryExit.callback.AddListener((_) =>
-                    {
-                        if (EquipmentTooltipUI.Instance != null) EquipmentTooltipUI.Instance.HideTooltip();
-                    });
-                    trigger.triggers.Add(entryExit);
-
-                    eqBtn.onClick.AddListener(() =>
-                    {
-                        // 장비 해제
-                        if (EquipmentTooltipUI.Instance != null) EquipmentTooltipUI.Instance.HideTooltip();
-                        ShowEquipmentSelectModal(data, status, slotIndex);
-                    });
+                    var icon = ManagementTheme.Rect("ItemArt", frame);
+                    icon.offsetMin = new Vector2(4, 4);
+                    icon.offsetMax = new Vector2(-4, -4);
+                    DrawItemIcon(icon, item.icon, InventoryCategory.Equipment);
+                    tooltip = $"<b>{item.equipmentName}</b>\n{ManagementInventory.EquipmentDescription(item)}".TrimEnd();
                 }
+                frame.gameObject.AddComponent<BattleHoverTooltip>().SetContent(tooltip);
             }
 
             // 5. Deck Toggle Button
             detailDeckButton.onClick.RemoveAllListeners();
             detailDeckButtonText.text = inParty ? "편성에서 제외" : "파티에 편성";
-            detailDeckButton.GetComponent<Image>().color = ManagementTheme.Raised;
             detailDeckButton.onClick.AddListener(() =>
             {
                 if (RunManager.Instance != null)
                 {
                     if (inParty)
                     {
-                        RunManager.Instance.RemovePartyMember(charId);
+                        if (!TryBenchCrew(charId)) return;
                     }
                     else
                     {
@@ -625,6 +492,42 @@ namespace TheLastArk.UI
 
             charDetailPopupPanel.SetActive(true);
             TMPFontManager.ApplyFontToAll(charDetailPopupPanel.transform);
+        }
+
+        private static void ClearDetailRow(Transform row)
+        {
+            foreach (Transform child in row)
+            {
+                child.gameObject.SetActive(false);
+                Destroy(child.gameObject);
+            }
+        }
+
+        private static RectTransform DetailSlot(Transform parent, string name, float side)
+        {
+            var slot = CommonMenuSkin.SlotPanel(name, parent);
+            var size = slot.gameObject.AddComponent<LayoutElement>();
+            size.preferredHeight = size.preferredWidth = side;
+            return slot;
+        }
+
+        private void AddDetailSkill(SkillInfo skill, int rank, string name, CharacterStatus status)
+        {
+            if (skill == null || string.IsNullOrWhiteSpace(skill.skillName)) return;
+            var level = skill.levels != null && skill.levels.Length > 0
+                ? skill.levels[Mathf.Clamp(rank, 0, skill.levels.Length - 1)] : null;
+            var slot = DetailSlot(detailSkillsArea, name, 84);
+            var art = ManagementTheme.Rect("SkillArt", slot).gameObject.AddComponent<Image>();
+            art.rectTransform.offsetMin = new Vector2(4, 4);
+            art.rectTransform.offsetMax = new Vector2(-4, -4);
+            art.sprite = skill.skillIcon != null ? skill.skillIcon : CrewStatIcons.Get(CrewStat.SpellPower);
+            art.preserveAspect = true;
+            art.raycastTarget = false;
+            slot.gameObject.AddComponent<BattleHoverTooltip>().SetDescription(() =>
+            {
+                var actor = BattleManager.Active?.playerParty?.Find(member => member != null && member.status == status);
+                return skill.skillName + "\n" + SkillTooltipUI.DescribeLevel(level, skill, actor);
+            });
         }
 
         // ─────────────────────────────────────────────────────────────

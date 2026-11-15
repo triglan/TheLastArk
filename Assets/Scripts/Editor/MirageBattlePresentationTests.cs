@@ -143,7 +143,7 @@ public class MirageBattlePresentationTests
         Assert.NotNull(icon);
         StringAssert.Contains("3", icon.Find("Count").GetComponent<TMPro.TextMeshProUGUI>().text);
         var hover = icon.GetComponent<BattleHoverTooltip>(); hover.OnPointerEnter(null);
-        var panel = canvas.transform.Find("Battle Detail Tooltip"); Assert.NotNull(panel);
+        var panel = Own(GameObject.Find("Battle Tooltip Canvas")).transform.Find("Battle Detail Tooltip"); Assert.NotNull(panel);
         StringAssert.Contains("3턴", panel.GetComponentInChildren<TMPro.TextMeshProUGUI>().text);
         Assert.IsFalse(panel.GetComponent<Image>().raycastTarget);
         hover.OnPointerExit(null); Assert.IsFalse(panel.gameObject.activeSelf);
@@ -170,7 +170,7 @@ public class MirageBattlePresentationTests
         Assert.Less(panel.anchoredPosition.y + panel.rect.height * 0.5f, view.IllustrationBounds.yMin);
         Assert.LessOrEqual(canvas.transform.InverseTransformPoint(root.transform.position).y + (view.IllustrationBounds.yMax + view.EnemyHUDHeight) * 0.5f, 240.1f);
         var hover = panel.GetComponent<BattleHoverTooltip>(); hover.OnPointerEnter(null);
-        StringAssert.Contains("공격 강화 +4", canvas.transform.Find("Battle Detail Tooltip").GetComponentInChildren<TMPro.TextMeshProUGUI>().text);
+        StringAssert.Contains("공격 강화 +4", Own(GameObject.Find("Battle Tooltip Canvas")).transform.Find("Battle Detail Tooltip").GetComponentInChildren<TMPro.TextMeshProUGUI>().text);
         root.GetComponent<EnemyAI>().RuntimeState.Set("power", 0); enhancement.Refresh();
         Assert.AreEqual(0f, enhancement.LayoutHeight);
         Assert.IsFalse(panel.gameObject.activeSelf);

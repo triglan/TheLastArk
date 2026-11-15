@@ -89,12 +89,20 @@ public class ArchmageSkillTests
     }
 
     [TestCase(false,30)] [TestCase(true,50)]
-    public void CapacityAndRunPersistenceFollowBloom(bool bloom,int cap)
+    public void ManaLastsAcrossTurnsAndIsExcludedFromRunSaves(bool bloom, int cap)
     {
-        var h=Hero(bloom:bloom);h.status.GainPrimalMana(100);Assert.AreEqual(cap,h.status.PrimalMana);Assert.AreEqual(cap,h.status.PrimalManaCapacity);
-        var run=new RunState();run.RememberPrimalMana(h.status);var restored=new CharacterStatus(h.status.origin){traitBloomOverride=bloom?1:0};run.RestorePrimalMana(restored);Assert.AreEqual(cap,restored.PrimalMana);
+        var hero = Hero(bloom: bloom);
+        hero.status.GainPrimalMana(100);
+        hero.status.TickSideTurnEnd();
+        Assert.AreEqual(cap, hero.status.PrimalMana);
+        Assert.AreEqual(cap, hero.status.PrimalManaCapacity);
+
+        var run = new RunState();
+        run.partyStatuses.Add(hero.status);
+        var restored = JsonUtility.FromJson<RunState>(JsonUtility.ToJson(run));
+        Assert.AreEqual(0, restored.partyStatuses[0].PrimalMana);
     }
-    [TestCase(0,10,4,11,14)] [TestCase(1,10,4,13,14)] [TestCase(2,30,6,25,30)]
+    [TestCase(0,10,4,8,14)] [TestCase(1,10,4,10,14)] [TestCase(2,30,6,19,30)]
     public void BoltHitsOnceAndGrantsDieManaAfterDamage(int rank,int mana,int die,int damage,int after)
     {var h=Hero(rank,mana);var e=Enemy();int hits=0;e.DamageResolved+=x=>hits++;Cast(h,0,e,die);Assert.AreEqual(1000-damage,e.status.currentHp);Assert.AreEqual(after,h.status.PrimalMana);Assert.AreEqual(1,hits);}
     [TestCase(0,2,4)] [TestCase(1,2,6)] [TestCase(2,2,8)] [TestCase(2,3,8)] [TestCase(2,0,4)]
@@ -107,19 +115,19 @@ public class ArchmageSkillTests
         for(int i=0;i<2;i++){EffectEngine.CurrentCast=cast;EffectEngine.ProcessSkill(h,new List<BattleCharacter>{e},Skill(h,0).levels[0],e);}
         EffectEngine.CurrentCast=null;Assert.AreEqual(mana,h.status.PrimalMana);
     }
-    [TestCase(19,26,26,0)] [TestCase(20,17,0,6)] [TestCase(29,26,0,6)]
+    [TestCase(19,26,26,0)] [TestCase(20,17,0,5)] [TestCase(29,26,0,5)]
     public void LandUsesTwentyThresholdBeforePassive(int before,int after,int shield,int damage)
     {var h=Hero(mana:before);var e=Enemy();Cast(h,2,e,2);Assert.AreEqual(after,h.status.PrimalMana);Assert.AreEqual(shield,h.status.GetStatusValue(EffectType.Shield));Assert.AreEqual(1000-damage,e.status.currentHp);}
     [TestCase(false,27,34)] [TestCase(true,33,39)]
     public void CombinedLandGainsFiveThenShieldsThenSpendsFive(bool bloom,int after,int shield)
-    {var h=Hero(2,30,bloom);var e=Enemy();Cast(h,2,e,2);Assert.AreEqual(after,h.status.PrimalMana);Assert.AreEqual(shield,h.status.GetStatusValue(EffectType.Shield));Assert.AreEqual(991,e.status.currentHp);}
+    {var h=Hero(2,30,bloom);var e=Enemy();Cast(h,2,e,2);Assert.AreEqual(after,h.status.PrimalMana);Assert.AreEqual(shield,h.status.GetStatusValue(EffectType.Shield));Assert.AreEqual(994,e.status.currentHp);}
     [Test] public void RootCannotSpendAnythingBelowThirty()
     {var h=Hero(2,29);var e=Enemy();Cast(h,3,e,6);Assert.AreEqual(29,h.status.PrimalMana);Assert.AreEqual(1000,e.status.currentHp);}
-    [TestCase(30,false,22,10,6)] [TestCase(50,true,65,30,7)]
+    [TestCase(30,false,16,7,6)] [TestCase(50,true,48,22,7)]
     public void RootHalfManaScalingAndFinalMultiplierApplyAfterEachResistance(int mana,bool bloom,int primary,int secondary,int after)
     {var h=Hero(2,mana,bloom);var e=Enemy(2);var other=Enemy(2);Cast(h,3,e,6);Assert.AreEqual(1000-primary,e.status.currentHp);Assert.AreEqual(1000-secondary,other.status.currentHp);Assert.AreEqual(after,h.status.PrimalMana);}
     [Test] public void RootSoloBonusAndBaseInputRestriction()
-    {var h=Hero(mana:30);var e=Enemy();Cast(h,3,e,6);Assert.AreEqual(963,e.status.currentHp);Assert.IsTrue(Skill(h,3).levels[0].diceInput.AcceptsValue(6));Assert.IsFalse(Skill(h,3).levels[0].diceInput.AcceptsValue(1));Assert.IsTrue(Skill(h,3).levels[1].diceInput.AcceptsValue(1));}
+    {var h=Hero(mana:30);var e=Enemy();Cast(h,3,e,6);Assert.AreEqual(973,e.status.currentHp);Assert.IsTrue(Skill(h,3).levels[0].diceInput.AcceptsValue(6));Assert.IsFalse(Skill(h,3).levels[0].diceInput.AcceptsValue(1));Assert.IsTrue(Skill(h,3).levels[1].diceInput.AcceptsValue(1));}
     [TestCase(0,7)] [TestCase(2,4)]
     public void ClickRestoreSpendsOnlyManaAndNeedsANewDieToCast(int rank,int cost)
     {

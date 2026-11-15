@@ -175,7 +175,11 @@ public class CharacterSkillTests
         alex.status.currentHp = 20f;
         Dice(6, 6, 6);
         Insert(alex, "재정비", 0); Insert(alex, "재정비", 1); Insert(alex, "재정비", 2);
-        Assert.IsFalse(_battle.IsChargeReady(alex, Skill(alex, "재정비")), "The completing insert fires at once");
+        var skill = Skill(alex, "재정비");
+        Assert.IsTrue(_battle.IsChargeReady(alex, skill));
+        Assert.AreEqual(Vector2Int.zero, _battle.PreviewSkillDice(alex, skill));
+        Fire(alex, "재정비", alex);
+        Assert.IsFalse(_battle.IsChargeReady(alex, skill));
         Assert.AreEqual(24f, alex.status.currentHp, "Heal A × 80% = 4");
         Assert.AreEqual(4f, alex.status.GetStatusValue(EffectType.Shield));
         alex.status.skillUpgradeOverride = 2;
@@ -251,7 +255,11 @@ public class CharacterSkillTests
         Dice(6, 6, 6, 2);
         aegis.status.ApplyStatusEffect(EffectType.Shield, 20f, 1);
         for (int i = 0; i < 4; i++) Insert(aegis, "대돌진", i);
-        Assert.IsFalse(_battle.IsChargeReady(aegis, Skill(aegis, "대돌진")), "The completing insert fires at once");
+        var skill = Skill(aegis, "대돌진");
+        Assert.IsTrue(_battle.IsChargeReady(aegis, skill));
+        Assert.AreEqual(Vector2Int.zero, _battle.PreviewSkillDice(aegis, skill));
+        Fire(aegis, "대돌진", a);
+        Assert.IsFalse(_battle.IsChargeReady(aegis, skill));
         Assert.AreEqual(80f, a.status.currentHp, "S20 × 100% to every enemy");
         Assert.AreEqual(80f, b.status.currentHp);
         Assert.AreEqual(5f, ally.status.GetStatusValue(EffectType.Shield), "S20 × 25% to every ally");
@@ -281,8 +289,8 @@ public class CharacterSkillTests
         Assert.IsFalse(Accepts(kaede, "단검 찌르기", 3));
         Dice(2, 2, 2, 2);
         Fire(kaede, "단검 찌르기", enemy, 0);
-        Assert.AreEqual(93f, enemy.status.currentHp, "7×(60+20)% = 5 + extra 7×40% = 2");
-        Assert.AreEqual(3f, enemy.status.GetStatusValue(EffectType.Bleed));
+        Assert.AreEqual(92f, enemy.status.currentHp, "5 + 2 physical damage, then the second hit triggers the first hit's bleed");
+        Assert.AreEqual(1f, enemy.status.GetStatusValue(EffectType.Bleed));
         Fire(kaede, "단검 찌르기", enemy, 1);
         Fire(kaede, "단검 찌르기", enemy, 2);
         Assert.AreEqual(3, _battle.GetSkillUsesThisTurn(kaede, Skill(kaede, "단검 찌르기")));
@@ -290,6 +298,22 @@ public class CharacterSkillTests
         Fire(kaede, "단검 찌르기", enemy, 3);
         Assert.AreEqual(hpBefore, enemy.status.currentHp, "+1: 3 uses per turn, the 4th is refused");
         Assert.AreEqual(3, _battle.GetSkillUsesThisTurn(kaede, Skill(kaede, "단검 찌르기")));
+    }
+
+    [TestCase(0, 0, 1, 95)]
+    [TestCase(1, 1, 1, 89)]
+    [TestCase(2, 3, 6, 73)]
+    public void StabAppliesBleedOnlyOnHitsThatDealHealthDamage(int rank, int firstBleed, int finalBleed, int finalHp)
+    {
+        var actor = Hero(Kaede, rank);
+        var enemy = Enemy();
+        Dice(2, 2);
+        enemy.status.ApplyStatusEffect(EffectType.Shield, 5f, 1);
+        Fire(actor, "단검 찌르기", enemy, 0);
+        Assert.AreEqual(firstBleed, enemy.status.GetStatusValue(EffectType.Bleed));
+        Fire(actor, "단검 찌르기", enemy, 1);
+        Assert.AreEqual(finalBleed, enemy.status.GetStatusValue(EffectType.Bleed));
+        Assert.AreEqual(finalHp, enemy.status.currentHp);
     }
 
     [Test]
@@ -311,22 +335,46 @@ public class CharacterSkillTests
         var pool = Dice(3);
         pool.AddModifier(0, 2);
         var split = Skill(kaede, "연운·안개");
-        Assert.IsFalse(_battle.TrySplitDie(kaede, split, 0, new[] { 2, 2 }, 0), "Total must stay 5");
-        Assert.IsTrue(_battle.TrySplitDie(kaede, split, 0, new[] { 1, 4 }, 1));
+        Assert.IsTrue(_battle.TrySplitDie(kaede, split, 0, 1));
         Assert.AreEqual(2, pool.Dice.Count);
-        Assert.AreEqual(1, pool.Dice[0].Value); Assert.AreEqual(0, pool.Dice[0].Modifier);
-        Assert.AreEqual(4, pool.Dice[1].Value); Assert.AreEqual(2, pool.Dice[1].Modifier, "Modifier moves to the chosen die");
+        Assert.AreEqual(2, pool.Dice[0].Value); Assert.AreEqual(0, pool.Dice[0].Modifier);
+        Assert.AreEqual(3, pool.Dice[1].Value); Assert.AreEqual(2, pool.Dice[1].Modifier, "Modifier moves to the chosen die");
         Assert.AreEqual(BattleManager.DiceReasonUsed, _battle.GetDiceSkillUnavailableReason(kaede, split));
 
         NewTurn();
         pool = Dice(1, 1, 1, 1, 1, 1, 1, 1, 1, 6);
         Assert.IsNotNull(_battle.GetDiceSkillUnavailableReason(kaede, split));
-        Assert.IsFalse(_battle.TrySplitDie(kaede, split, 9, new[] { 3, 3 }, 0));
+        Assert.IsFalse(_battle.TrySplitDie(kaede, split, 9));
         Assert.AreEqual(10, pool.Dice.Count);
         Assert.AreEqual(0, _battle.GetSkillUsesThisTurn(kaede, split));
         pool.AddDie(new DieSpec(6)); Assert.AreEqual(11,pool.Dice.Count,"The shared pool remains unlimited");
         NewTurn();pool=Dice(1,1,1,1,1,1,1,1,6);
-        Assert.IsTrue(_battle.TrySplitDie(kaede,split,8,new[]{3,3},0));Assert.AreEqual(10,pool.Dice.Count);
+        Assert.IsTrue(_battle.TrySplitDie(kaede, split, 8)); Assert.AreEqual(10, pool.Dice.Count);
+    }
+
+    [TestCase(0)]
+    [TestCase(1)]
+    [TestCase(2)]
+    public void MistSplitsIntoTwoAndRefreshesUsesEachTurn(int rank)
+    {
+        var kaede = Hero(Kaede, rank);
+        var skill = Skill(kaede, "연운·안개");
+        var pool = Dice(6);
+        for (int i = 0; i <= rank; i++)
+        {
+            var die = pool.Dice[0];
+            int value = die.Value;
+            Assert.IsTrue(_battle.TrySplitDie(kaede, skill, die.Id));
+            Assert.AreEqual(value / 2, pool.Dice[0].Value);
+            Assert.AreEqual(value - value / 2, pool.Dice[1].Value);
+        }
+        Assert.IsFalse(_battle.TrySplitDie(kaede, skill, pool.Dice[0].Id));
+        Assert.AreEqual(rank + 2, pool.Dice.Count);
+        NewTurn();
+        pool = Dice(1);
+        Assert.IsTrue(_battle.TrySplitDie(kaede, skill, pool.Dice[0].Id));
+        Assert.AreEqual(0, pool.Dice[0].Value);
+        Assert.AreEqual(1, pool.Dice[1].Value);
     }
 
     [Test]
@@ -336,8 +384,8 @@ public class CharacterSkillTests
         enemy.status.ApplyStatusEffect(EffectType.Bleed, 4f, 3);
         Dice(3, 3);
         Fire(kaede, "절개", enemy, 0, 1);
-        Assert.AreEqual(80f, enemy.status.currentHp, "7×(120+6×20)% = 16.8, +4×5% → 20.16 → 20");
-        Assert.AreEqual(2, enemy.status.activeStatusEffects.FindAll(e => e.effectType == EffectType.Bleed).Count, "Bleed not consumed; new bleed added");
+        Assert.AreEqual(76f, enemy.status.currentHp, "20 physical damage based on the original four bleed, plus four bleed damage");
+        Assert.AreEqual(5f, enemy.status.GetStatusValue(EffectType.Bleed), "4 − 1 + 2");
     }
 
     [Test]
@@ -386,11 +434,11 @@ public class CharacterSkillTests
     public void SicEmBoostsEffectNotInputAndStacksThenExpires()
     {
         var ceres = Hero(Ceres, 0); var kaede = Hero(Kaede, 0); Enemy();
-        Dice(1, 1, 2);
+        Dice(1, 2, 2);
         Fire(ceres, "저쪽을 공격해!", kaede, 0);
         Fire(ceres, "저쪽을 공격해!", kaede, 1);
         Assert.AreEqual(2, kaede.status.activeStatusEffects.FindAll(e => e.effectType == EffectType.DiceBoost).Count, "Re-use on the same ally stacks");
-        Assert.AreEqual(2, _battle.GetDiceOnUseBonus(kaede, Skill(kaede, "단검 찌르기")));
+        Assert.AreEqual(1, _battle.GetDiceOnUseBonus(kaede, Skill(kaede, "단검 찌르기")));
         Assert.IsTrue(Accepts(kaede, "단검 찌르기", 2), "Input condition unchanged by the bonus");
         Fire(ceres, "저쪽을 공격해!", kaede, 2);
         Assert.AreEqual(2, kaede.status.activeStatusEffects.FindAll(e => e.effectType == EffectType.DiceBoost).Count, "Third use exceeds 2/turn: nothing applied");
@@ -399,19 +447,29 @@ public class CharacterSkillTests
         Assert.AreEqual(0, _battle.GetDiceOnUseBonus(kaede, null), "Unused bonuses vanish at turn end");
     }
 
-    [Test]
-    public void SicEmBonusConsumedPerDieOnSuccessOnly()
+    [TestCase(0, 0, 0, 1)]
+    [TestCase(0, 3, 3, 1)]
+    [TestCase(1, 0, 2, 1)]
+    [TestCase(1, 3, 5, 1)]
+    [TestCase(2, 1, 3, 2)]
+    [TestCase(2, 3, 5, 2)]
+    public void SicEmBonusConsumedPerDieOnSuccessOnly(int rank, int castDie, int bonus, int charges)
     {
-        var ceres = Hero(Ceres, 2); var kaede = Hero(Kaede, 0); var enemy = Enemy();
-        var pool = Dice(0, 2, 3);
+        var ceres = Hero(Ceres, rank); var kaede = Hero(Kaede, 0); var enemy = Enemy();
+        var pool = Dice(castDie, 2, 3, 1);
         Fire(ceres, "저쪽을 공격해!", kaede, 0);
-        Assert.AreEqual(4, _battle.GetDiceOnUseBonus(kaede, null));
+        Assert.AreEqual(bonus, _battle.GetDiceOnUseBonus(kaede, null));
         Fire(kaede, "단검 찌르기", enemy, 2);
-        Assert.AreEqual(2, pool.Dice.Count, "Die 3 fails 0~2: nothing consumed");
-        Assert.AreEqual(4, _battle.GetDiceOnUseBonus(kaede, null), "Failed use keeps the bonus");
+        Assert.AreEqual(3, pool.Dice.Count, "Die 3 fails 0~2: nothing consumed");
+        Assert.AreEqual(charges, kaede.status.GetStatus(EffectType.DiceBoost).remainingCharges);
         Fire(kaede, "단검 찌르기", enemy, 1);
-        Assert.AreEqual(100f - Mathf.Floor(7f * (0.6f + 0.6f)), enemy.status.currentHp, "D = 2 + 4");
-        Assert.AreEqual(4, _battle.GetDiceOnUseBonus(kaede, null), "+2 grants 2 dice; one left");
+        Assert.AreEqual(100f - Mathf.Floor(7f * (0.6f + 0.1f * (2 + bonus))), enemy.status.currentHp);
+        Assert.AreEqual(charges - 1, kaede.status.GetStatus(EffectType.DiceBoost)?.remainingCharges ?? 0);
+        var secondTarget = Enemy();
+        Fire(kaede, "단검 찌르기", secondTarget, 3);
+        int secondBonus = charges == 2 ? bonus : 0;
+        Assert.AreEqual(100f - Mathf.Floor(7f * (0.6f + 0.1f * (1 + secondBonus))), secondTarget.status.currentHp);
+        Assert.IsNull(kaede.status.GetStatus(EffectType.DiceBoost));
     }
 
     [Test]

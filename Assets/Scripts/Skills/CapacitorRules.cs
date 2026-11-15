@@ -39,9 +39,12 @@ namespace TheLastArk.Skills
         }
 
         public static int SpendAmount(CharacterStatus actor, SkillLevelData level)
+            => SpendAmount(actor?.CapacitorCharge ?? 0, level);
+
+        public static int SpendAmount(int charge, SkillLevelData level)
         {
-            if (actor == null || level == null || actor.CapacitorCharge < level.capacitorSpendThreshold) return 0;
-            return level.consumeAllCapacitor ? actor.CapacitorCharge : Mathf.Min(actor.CapacitorCharge, level.capacitorMaxSpend);
+            if (level == null || charge < level.capacitorSpendThreshold) return 0;
+            return level.consumeAllCapacitor ? charge : Mathf.Min(charge, level.capacitorMaxSpend);
         }
 
         public static void BeforeSkill(CharacterStatus actor, SkillLevelData level, SkillCast cast)

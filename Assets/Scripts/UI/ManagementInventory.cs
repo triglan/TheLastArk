@@ -31,7 +31,7 @@ namespace TheLastArk.UI
             foreach (var item in equipment ?? Enumerable.Empty<EquipmentData>())
                 if (item != null) Add(entries, new InventoryEntry { Key = Key(InventoryCategory.Equipment, item.equipmentID, item), Name = item.equipmentName,
                     Category = InventoryCategory.Equipment, Icon = item.icon, Rank = item.starLevel, Equipment = item,
-                    Subtitle = $"{item.starLevel}성 · {item.category}", Description = EquipmentDescription(item) });
+                    Subtitle = item.isSpecial ? "특수 장비" : $"{item.starLevel}성", Description = EquipmentDescription(item) });
             foreach (var item in relics ?? Enumerable.Empty<RelicData>())
                 if (item != null) Add(entries, new InventoryEntry { Key = Key(InventoryCategory.Relic, item.relicID, item), Name = item.relicName,
                     Category = InventoryCategory.Relic, Icon = item.icon, Rank = item.rarity == RelicRarity.Legendary ? 3 : 1,
@@ -64,17 +64,16 @@ namespace TheLastArk.UI
 
         public static string EquipmentDescription(EquipmentData item)
         {
-            var stats = new List<string>();
-            AddStat(stats, "공격", item.bonusAttack); AddStat(stats, "주문", item.bonusSpellPower);
-            AddStat(stats, "체력", item.bonusHp); AddStat(stats, "정신력", item.bonusMental);
-            AddStat(stats, "방어", item.bonusArmor); AddStat(stats, "마법 저항", item.bonusMagicResist);
-            if (item.bonusCritRate != 0) stats.Add($"치명 {item.bonusCritRate:+0.#;-0.#}%");
-            AddStat(stats, "행동력", item.bonusAP);
-            string result = string.Join("  /  ", stats);
-            if (!string.IsNullOrWhiteSpace(item.description)) result += "\n" + item.description;
-            if (!string.IsNullOrWhiteSpace(item.passiveSkillName)) result += $"\n{item.passiveSkillName} · {item.passiveDescription}";
-            return result.Trim();
+            return string.Join("\n", new[] { string.Join("  /  ", CrewStatIcons.Bonuses(item)
+                .Select(bonus => CrewStatIcons.NameOf(bonus.stat) + " " + bonus.amount)), EquipmentEffects(item) }
+                .Where(line => !string.IsNullOrWhiteSpace(line)));
         }
-        private static void AddStat(List<string> stats, string label, float value) { if (value != 0) stats.Add($"{label} {value:+0.#;-0.#}"); }
+
+        public static string EquipmentEffects(EquipmentData item)
+        {
+            string passive = string.Join(" · ", new[] { item.passiveSkillName, item.passiveDescription }
+                .Where(value => !string.IsNullOrWhiteSpace(value)));
+            return string.Join("\n", new[] { item.description, passive }.Where(value => !string.IsNullOrWhiteSpace(value)));
+        }
     }
 }

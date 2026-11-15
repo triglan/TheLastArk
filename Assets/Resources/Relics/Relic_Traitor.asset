@@ -15,7 +15,7 @@ MonoBehaviour:
   relicID: Relic_Traitor
   relicName: "\uBC30\uBC18\uC790"
   description: "\uC54C\uB809\uC2A4 \uC804\uC6A9. \uACF5\uBC29\uC77C\uCCB4: \uD134 \uCCAB \uACF5\uACA9 \uC9C1\uC804 \uC790\uAE30 \uBCF4\uD638\uB9C9\uC744 \uC804\uBD80 \uC18C\uBE44\uD574 50%\uB97C \uC8FC\uB300\uC0C1 \uCCAB \uD0C0\uACA9\uC5D0 \uAC00\uC0B0, \uACF5\uACA9 \uD6C4 \uC2E4\uC81C \uCCB4\uB825 \uD53C\uD574 50%\uB97C \uBCF4\uD638\uB9C9. \uAC1C\uD654: \uBAA8\uB4E0 \uACF5\uACA9 \uC2A4\uD0AC, \uAC00\uC0B0 75%, \uC804\uD658 100%."
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 06b2887fe2df4c14b7b55ba53ffef016, type: 3}
   rarity: 1
   effectType: 56
   effectValue: 0.5

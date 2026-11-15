@@ -236,7 +236,7 @@ namespace UI
         {
             if (currentSkill != null && currentActor != null)
             {
-                SkillTooltipUI.Instance.HideTooltip();
+                SkillTooltipUI.Instance.HideTooltip(transform as RectTransform);
 
                 var bm = FindObjectOfType<BattleManager>();
                 if (bm != null)
@@ -272,7 +272,7 @@ namespace UI
 
         public void OnPointerExit(PointerEventData eventData)
         {
-            SkillTooltipUI.Instance.HideTooltip();
+            SkillTooltipUI.Instance.HideTooltip(transform as RectTransform);
         }
 
         private void OnDisable()
@@ -281,7 +281,7 @@ namespace UI
             if (_diceBorder != null) _diceBorder.SetActive(false);
             if (SkillTooltipUI.HasInstance)
             {
-                SkillTooltipUI.Instance.HideTooltip();
+                SkillTooltipUI.Instance.HideTooltip(transform as RectTransform);
             }
         }
     }

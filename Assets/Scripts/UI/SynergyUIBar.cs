@@ -11,6 +11,7 @@ namespace TheLastArk.UI
     public class SynergyUIBar : MonoBehaviour
     {
         private const int PageSize = 5;
+        private static readonly Vector2 ItemSize = new Vector2(56, 72);
 
         private RectTransform barRect;
         private HorizontalOrVerticalLayoutGroup layoutGroup;
@@ -23,9 +24,12 @@ namespace TheLastArk.UI
         private int currentPage = 0;
         private int lastTotalCount = 0;
 
-        public void Initialize(Transform parent)
+        private bool inRoster;
+
+        public void Initialize(Transform parent, bool roster = false)
         {
             if (parent == null) return;
+            inRoster = roster;
 
             var existing = parent.Find("SynergyUIBar");
             if (existing != null)
@@ -33,6 +37,8 @@ namespace TheLastArk.UI
                 barRect = existing.GetComponent<RectTransform>();
                 layoutGroup = existing.GetComponent<HorizontalOrVerticalLayoutGroup>();
                 itemSlotPool = existing.GetComponentsInChildren<SynergyItemUI>(true).ToList();
+                ApplyBarLayout();
+                foreach (var item in itemSlotPool) SizeBarItem(item.gameObject);
                 prevButton = existing.Find("PrevBtn").GetComponent<Button>();
                 nextButton = existing.Find("NextBtn").GetComponent<Button>();
                 prevButton.onClick.RemoveAllListeners();
@@ -52,18 +58,10 @@ namespace TheLastArk.UI
             barRect.anchorMax = new Vector2(1f, 1f);
             barRect.pivot = new Vector2(1f, 1f);
             barRect.anchoredPosition = new Vector2(-15f, -75f);
-            barRect.sizeDelta = new Vector2(340f, 54f);
-
-            Image bg = barObj.AddComponent<Image>();
-            bg.color = new Color(0.06f, 0.08f, 0.12f, 0.85f);
-            bg.raycastTarget = false;
+            barRect.sizeDelta = new Vector2(400, ItemSize.y);
 
             layoutGroup = barObj.AddComponent<HorizontalLayoutGroup>();
-            layoutGroup.padding = new RectOffset(8, 8, 5, 5);
-            layoutGroup.spacing = 6;
-            layoutGroup.childAlignment = TextAnchor.MiddleRight;
-            layoutGroup.childControlWidth = false;
-            layoutGroup.childControlHeight = false;
+            ApplyBarLayout();
 
             // 1. 이전 페이지 화살표 버튼 [<]
             prevButton = CreateArrowButton("PrevBtn", "<", OnClickPrevPage);
@@ -79,6 +77,30 @@ namespace TheLastArk.UI
             nextButton = CreateArrowButton("NextBtn", ">", OnClickNextPage);
 
             RefreshDisplay();
+        }
+
+        private void ApplyBarLayout()
+        {
+            if (inRoster) ManagementTheme.Top(barRect, 40, ItemSize.y);
+            else barRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, ItemSize.y);
+            var background = barRect.GetComponent<Image>();
+            if (background != null) background.enabled = false;
+            layoutGroup.padding = new RectOffset(4, 4, 0, 0);
+            layoutGroup.spacing = 6;
+            layoutGroup.childAlignment = inRoster ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight;
+            layoutGroup.childForceExpandWidth = layoutGroup.childForceExpandHeight = false;
+            layoutGroup.childControlWidth = layoutGroup.childControlHeight = false;
+        }
+
+        private static void SizeBarItem(GameObject item)
+        {
+            ((RectTransform)item.transform).sizeDelta = ItemSize;
+            var size = item.GetComponent<LayoutElement>();
+            if (size != null)
+            {
+                size.preferredWidth = ItemSize.x;
+                size.preferredHeight = ItemSize.y;
+            }
         }
 
         private Button CreateArrowButton(string name, string symbol, UnityEngine.Events.UnityAction onClickAction)
@@ -120,15 +142,9 @@ namespace TheLastArk.UI
             GameObject itemObj = new GameObject("SquareSynergyItem", typeof(RectTransform));
             itemObj.transform.SetParent(barRect, false);
 
-            RectTransform rect = itemObj.GetComponent<RectTransform>();
-            rect.sizeDelta = new Vector2(44f, 44f); // 정사각형 모양
-
             Image bg = itemObj.AddComponent<Image>();
-            bg.color = new Color(0.12f, 0.18f, 0.28f, 0.85f);
-
-            LayoutElement le = itemObj.AddComponent<LayoutElement>();
-            le.preferredWidth = 44f;
-            le.preferredHeight = 44f;
+            bg.color = Color.clear;
+            SizeBarItem(itemObj);
 
             // Centered Large Icon Text
             GameObject iconObj = new GameObject("IconText", typeof(RectTransform));
@@ -244,7 +260,7 @@ namespace TheLastArk.UI
 
         private void Update()
         {
-            RefreshDisplay();
+            if (!inRoster) RefreshDisplay();
         }
     }
 }

@@ -15,11 +15,6 @@ namespace TheLastArk.Editor
             ApplyBulwark(Load("Bulwark"));
             var guardian = Load("Guardian"); guardian.armor = 5; EditorUtility.SetDirty(guardian);
             var assassin = Load("Assassin"); assassin.armor = 1;
-            foreach (var level in assassin.activeSkills[1].levels)
-            {
-                level.splitPoolLimit = 10;
-                level.description = $"주사위 1개를 {level.specialCount}개로 분할. 합계는 원래 주사위 눈금을 유지하며, 각 결과는 0 이상으로 직접 지정.\n기존 보정은 선택한 결과 1개에만 유지.\n분할 후 보관함의 주사위가 10개를 초과하면 주사위·사용 횟수를 소모하지 않고 사용 불가. 공용 보관함 자체는 무제한.";
-            }
             EditorUtility.SetDirty(assassin);
             var pathfinder = Load("Pathfinder");
             for (int r = 0; r < pathfinder.activeSkills[0].levels.Length; r++)
@@ -104,7 +99,7 @@ namespace TheLastArk.Editor
             for (int r = 0; r < 3; r++)
             {
                 Set(data.passiveSkill, r, Level(TargetType.Self,
-                    $"주사위를 사용할 때, 스킬 효과 처리 후 효과 눈금{(r > 0 ? " +1" : "")}만큼 원초 마력 획득.\n최대 {(r > 0 ? 50 : 30)}. 충전 투입에도 발동하며 전투 종료 후 유지."
+                    $"주사위를 사용할 때, 스킬 효과 처리 후 효과 눈금{(r > 0 ? " +1" : "")}만큼 원초 마력 획득.\n최대 {(r > 0 ? 50 : 30)}. 충전 투입에도 발동하며 전투 종료 시 0으로 초기화."
                     + (r == 0 ? "\n개화: 주사위당 획득량 +1, 최대치 +20." : ""),
                     new EffectEntry { value = r > 0 ? 1 : 0, secondaryValue = r > 0 ? 20 : 0 }));
                 var bolt = Damage(r == 0 ? .4f : .7f, DamageType.Magical); bolt.fixedPerDie = 1; bolt.primalManaScaling = .5f;
@@ -145,18 +140,22 @@ namespace TheLastArk.Editor
                     $"자기 진영 턴 시작 시 축전 2 획득. 최대 {(r == 0 ? 10 : 12)}.\n{(r == 0 ? "자신이" : "자신을 포함한 아군이")} 한 번의 피격에서 보호막으로 5 이상 흡수하면 축전 1 획득.\n전투마다 0에서 시작."
                     + (r == 0 ? "\n개화: 다른 아군의 보호막으로도 획득, 최대치 +2." : ""),
                     new EffectEntry { value = 2, charges = r == 0 ? 10 : 12, secondaryValue = 5 }));
-                var level = Level(TargetType.Friendly, $"다른 아군 1명에게 보호 {(r == 0 ? 1 : 2)}회, 공격력 60% + 주문력 50% + 눈금만큼 1턴 보호막.\n축전 {(r == 2 ? 4 : 6)} 이상이면 자신도 동일한 보호막 획득. 축전은 소모하지 않음.",
-                    new EffectEntry { type = EffectType.Guard, charges = r == 0 ? 1 : 2 },
-                    new EffectEntry { type = EffectType.Shield, statSource = EffectStatSource.Attack, multiplier = .6f, additionalSpellPowerMultiplier = .5f, fixedPerDie = 1, duration = 1 },
-                    new EffectEntry { type = EffectType.Shield, statSource = EffectStatSource.Attack, multiplier = .6f, additionalSpellPowerMultiplier = .5f, fixedPerDie = 1,
-                        duration = 1, targetScope = EffectTargetScope.Self, minCurrentCapacitor = r == 2 ? 4 : 6 });
+                float attackScale = r == 0 ? .6f : .8f;
+                float spellScale = r == 0 ? .7f : .8f;
+                int selfShieldThreshold = r == 2 ? 4 : 6;
+                var level = Level(TargetType.Friendly, $"아군 1명에게 1턴간 {{amount0}}의 보호막을 부여합니다.\n\n축전이 {selfShieldThreshold} 이상이면, 자신도 동일한 보호막을 획득합니다.",
+                    new EffectEntry { type = EffectType.Shield, statSource = EffectStatSource.Attack, multiplier = attackScale, additionalSpellPowerMultiplier = spellScale, fixedPerDie = 1, duration = 1 },
+                    new EffectEntry { type = EffectType.Shield, statSource = EffectStatSource.Attack, multiplier = attackScale, additionalSpellPowerMultiplier = spellScale, fixedPerDie = 1,
+                        duration = 1, targetScope = EffectTargetScope.Self, minCurrentCapacitor = selfShieldThreshold });
                 level.excludeSelf = true; Set(data.activeSkills[0], r, level);
-                level = Level(TargetType.Self, $"충전 15 − 현재 축전 · 턴당 2회, 시전마다 충전 필요.\n각 시전에서 축전 {(r == 2 ? 4 : 2)} 획득.\n첫 시전: 주문력 {(r == 0 ? 140 : 170)}% + 현재 축전만큼 1턴 보호막.\n두 번째 시전: 현재 자신의 보호막 + 축전만큼 모든 적에게 마법 피해.",
+                int capacitorGain = r == 2 ? 4 : 2;
+                level = Level(TargetType.Self, $"축전 {capacitorGain}, 도발 1을 획득합니다.\n\n첫 시전: 자신에게 {{amount0}}만큼의 보호막을 부여합니다.\n\n재시전: 모든 적에게 {{amount1}}만큼의 마법 피해를 줍니다.",
                     new EffectEntry { type = EffectType.Shield, statSource = EffectStatSource.SpellPower, multiplier = r == 0 ? 1.4f : 1.7f,
                         capacitorScaling = 1, duration = 1, targetScope = EffectTargetScope.Self },
-                    new EffectEntry { type = EffectType.Damage, damageType = DamageType.Magical, statSource = EffectStatSource.CurrentSelfShield, multiplier = 1, capacitorScaling = 1 });
+                    new EffectEntry { type = EffectType.Damage, damageType = DamageType.Magical, statSource = EffectStatSource.CurrentSelfShield, multiplier = 1, capacitorScaling = 1 },
+                    new EffectEntry { type = EffectType.Taunt, charges = 1, targetScope = EffectTargetScope.Self });
                 level.special = SkillSpecial.ElectromagneticField; level.usesPerTurn = 2; level.diceInput.chargeTarget = 15;
-                level.chargeReducedByCapacitor = true; level.capacitorGain = r == 2 ? 4 : 2;
+                level.chargeReducedByCapacitor = true; level.capacitorGain = capacitorGain;
                 Set(data.activeSkills[1], r, level);
                 var shock = Damage(.7f); shock.fixedPerDie = 1; shock.damageBonusPercentPerSpentCapacitor = 20;
                 level = Level(TargetType.SingleEnemy, $"적 1명에게 공격력 70% + 눈금 물리 피해.\n축전 최대 {(r == 2 ? 6 : 4)} 소모, 소모한 축전마다 피해 +20%."

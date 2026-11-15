@@ -54,9 +54,33 @@ namespace TheLastArk.UI
             return label;
         }
 
-        public static UnityEngine.UI.Button Button(Transform parent, string name, string text, UnityAction action, bool active = false)
+        public static TextMeshProUGUI IconValue(RectTransform row, Sprite sprite, string meaning, string value, float size = 20, string description = null)
         {
-            var rect = Panel(name, parent, active ? Raised : Surface, true);
+            var label = Label(row, sprite != null ? value : meaning + " " + value, size);
+            if (sprite != null)
+            {
+                float side = size * 1.65f;
+                var icon = Rect("Icon", row).gameObject.AddComponent<UnityEngine.UI.Image>();
+                Place(icon.rectTransform, new Vector2(0, .5f), new Vector2(0, .5f),
+                    new Vector2(0, -side / 2), new Vector2(side, side / 2));
+                icon.sprite = sprite;
+                icon.preserveAspect = true;
+                icon.raycastTarget = true;
+                label.rectTransform.offsetMin = new Vector2(side + 4, 0);
+            }
+            label.raycastTarget = true;
+            var hover = row.GetComponent<BattleHoverTooltip>() ?? row.gameObject.AddComponent<BattleHoverTooltip>();
+            hover.SetContent(string.IsNullOrEmpty(description) ? meaning : meaning + "\n" + description);
+            return label;
+        }
+
+        public static TextMeshProUGUI StatValue(RectTransform row, CrewStat stat, string value, float size = 20)
+            => IconValue(row, CrewStatIcons.Get(stat), CrewStatIcons.NameOf(stat), value, size, CrewStatIcons.Description(stat));
+
+        public static UnityEngine.UI.Button Button(Transform parent, string name, string text, UnityAction action, bool active = false, Sprite background = null)
+        {
+            var rect = Panel(name, parent, active ? Raised : Surface, background == null);
+            if (background != null) CommonMenuSkin.Sliced(rect.GetComponent<UnityEngine.UI.Image>(), background);
             var button = rect.gameObject.AddComponent<UnityEngine.UI.Button>();
             StyleButton(button);
             if (action != null) button.onClick.AddListener(action);

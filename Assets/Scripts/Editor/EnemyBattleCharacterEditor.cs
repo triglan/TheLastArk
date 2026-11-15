@@ -160,7 +160,7 @@ public class EnemyBattleCharacterEditor : Editor
         if (effect.type == EffectType.MentalHeal)
             return $"정신 회복 {effect.fixedValue:0.##}{resultText}";
         if (effect.type == EffectType.Bleed)
-            return $"출혈 {effect.value:0.##} / {effect.duration}턴";
+            return $"출혈 {effect.value:0.##}";
         if (effect.type == EffectType.Focus)
             return $"집중 / 자신 / {effect.duration}턴";
         if (effect.type == EffectType.Reflect)

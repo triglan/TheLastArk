@@ -150,23 +150,77 @@ public class RunManager : MonoBehaviour
     {
         if (!CanAddPartyMember(characterData)) return;
         
-        string id = characterData.DataId;
-        State.partyDataIDs.Add(id);
-        var status = new CharacterStatus(characterData);
+        State.partyDataIDs.Add(characterData.DataId);
+        ActivateCrew(characterData);
+        SynchronizeLeaderWithPartyOrder();
+    }
+
+    private void ActivateCrew(CharacterData data)
+    {
+        var status = State.reserveStatuses.Find(s => s?.origin != null && s.origin.DataId == data.DataId);
+        if (status != null) State.reserveStatuses.Remove(status);
+        else status = new CharacterStatus(data);
         State.equipmentLoadouts.ApplyTo(status);
         State.partyStatuses.Add(status);
-        SynchronizeLeaderWithPartyOrder();
     }
 
     public bool RemovePartyMember(string characterId)
     {
-        if (string.IsNullOrEmpty(characterId)) return false;
-        foreach (var status in State.partyStatuses)
-            if (status?.origin != null && status.origin.DataId == characterId) State.equipmentLoadouts.Register(status);
-        if (!State.partyDataIDs.Remove(characterId)) return false;
+        return RemovePartyMember(characterId, out _);
+    }
 
-        State.partyStatuses.RemoveAll(status =>
-            status != null && status.origin != null && status.origin.DataId == characterId);
+    public bool RemovePartyMember(string characterId, out string reason)
+    {
+        reason = null;
+        if (string.IsNullOrEmpty(characterId)) return false;
+        int index = State.partyDataIDs.IndexOf(characterId);
+        if (index < 0) return false;
+        if (index == 0)
+        {
+            reason = "리더는 해제할 수 없습니다";
+            return false;
+        }
+        State.partyDataIDs.RemoveAt(index);
+        BenchCrew(characterId);
+        SynchronizeLeaderWithPartyOrder();
+        return true;
+    }
+
+    private void BenchCrew(string id)
+    {
+        var status = State.partyStatuses.Find(s => s?.origin != null && s.origin.DataId == id);
+        if (status != null) State.partyStatuses.Remove(status);
+        else
+        {
+            // Directly started battle scenes can have party IDs without run statuses.
+            var data = System.Array.Find(Resources.LoadAll<CharacterData>("Characters/Player"), d => d.DataId == id);
+            if (data == null) return;
+            status = new CharacterStatus(data);
+        }
+        State.equipmentLoadouts.Register(status);
+        status.ApplyArkLeaderBonuses(0, 0);
+        State.reserveStatuses.Add(status);
+    }
+
+    public bool PlacePartyMember(CharacterData data, int slot)
+    {
+        if (data == null || data.isEnemy || string.IsNullOrEmpty(data.DataId) || slot < 0 || slot >= MaxPartySize) return false;
+        var party = State.partyDataIDs;
+        int from = party.IndexOf(data.DataId);
+        if (from >= 0) return MovePartyMember(from, Mathf.Min(slot, party.Count - 1));
+        if (!State.reserveStatuses.Exists(s => s?.origin != null && s.origin.DataId == data.DataId)
+            && TheLastArk.Managers.ResourceManager.Instance.GetCardCount(data.DataId) <= 0) return false;
+        if (slot >= party.Count)
+        {
+            if (!CanAddPartyMember(data)) return false;
+            AddPartyMember(data);
+            return true;
+        }
+
+        string outgoing = party[slot];
+        party[slot] = data.DataId;
+        BenchCrew(outgoing);
+        ActivateCrew(data);
         SynchronizeLeaderWithPartyOrder();
         return true;
     }

@@ -15,7 +15,7 @@ MonoBehaviour:
   relicID: Relic_VIP
   relicName: "VIP \uD68C\uC6D0\uAD8C"
   description: "\uC0C1\uC810 \uAD6C\uB9E4\uAC00 \u221230%."
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 719882cbce5e427d8af17c0b1b645945, type: 3}
   rarity: 0
   effectType: 7
   effectValue: 0.3

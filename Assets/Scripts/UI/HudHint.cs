@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -11,6 +12,13 @@ namespace TheLastArk.UI
         public void OnSelect(BaseEventData e) { Show(true); }
         public void OnDeselect(BaseEventData e) { Show(false); }
         private void OnDisable() { Show(false); }
-        private void Show(bool value) { if (hint != null) hint.SetActive(value); }
+        private void Show(bool value)
+        {
+            if (hint == null || !value) { HoverTooltipPanel.Hide(this); return; }
+            var text = hint.GetComponentInChildren<TMP_Text>(true);
+            if (text == null) return;
+            var lines = text.text.Split(new[] { '\n' }, 2);
+            HoverTooltipPanel.Show(this, lines[0], lines.Length == 2 ? lines[1] : "");
+        }
     }
 }

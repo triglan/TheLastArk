@@ -105,7 +105,7 @@ public class EnemyAI : MonoBehaviour
         if (panic != null && panic.Type == TheLastArk.Battle.PanicType.Compulsion && panic.LockedPatternIndex < 0)
             panic.LockedPatternIndex = _preparedPatternIndex;
 
-        // 출혈·압박 trigger once per pattern, after its effect.
+        // Resolve 압박 once after the entire pattern.
         _self.ResolveActionStatusEffects();
         _self.view?.UpdateVisual(_self.status);
         AdvancePattern();

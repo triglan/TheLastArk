@@ -74,7 +74,7 @@ namespace TheLastArk.Data
             Register("ColossalSword", "특대검", "공격력", 3, 15f, 0, 40f, 0, 5f, 0, 0, null, "Greatsword", "거인 분쇄", "물리 공격 스킬이 실제 체력 피해를 준 대상에게 최대 체력 4% 추가 물리 피해 (대상별 스킬당 1회, 착용자 공격력이 상한, 방어 적용·치명 제외)");
             Register("RuneGreatsword", "룬 대검", "공격력", 3, 9f, 9f, 20f, 20f, 0, 0, 0, null, "Greatsword", "마검사", "공격력·주문력 중 높은 쪽 +9 (자기 효과 제외, 동률은 공격력)");
             Register("Odachi", "대태도", "공격력", 3, 18f, 0, 0, 0, 0, 0, 20f, null, "Hwando", "예리함", "치명 피해 +25%p");
-            Register("CheongwoonBlade", "청운도", "공격력", 3, 14f, 0, 20f, 0, 0, 0, 15f, null, "Hwando", "상처 찢기", "물리 공격 스킬이 실제 체력 피해를 준 대상에게 출혈 3·3라운드 (대상별 스킬당 1회)");
+            Register("CheongwoonBlade", "청운도", "공격력", 3, 14f, 0, 20f, 0, 0, 0, 15f, null, "Hwando", "상처 찢기", "물리 공격 스킬이 실제 체력 피해를 준 대상에게 출혈 3 (대상별 스킬당 1회)");
 
             // ─────────────────────────────────────────────────────────────
             // 2. 주문력 계열 (Spell Power Category)
@@ -144,7 +144,7 @@ namespace TheLastArk.Data
             // ─────────────────────────────────────────────────────────────
             RegisterSpecial("BloodDagger", "피가 흐르는 단검", 35f, 0, 0, 0, 0, 0, 20f, "가시공", "적에게 주는 물리 피해 +30%. 실제 액티브 효과 처리 후 현재 체력 6% 물리 자해 1회", hpPercent: -0.25f);
             RegisterSpecial("GreedCrown", "탐욕의 관", 0, 0, 0, 50f, 5f, 5f, 0, "탐욕", "전투 보상 골드 +20%. 골드 100당 공격력·주문력 +1 (전투 시작 골드로 고정)");
-            RegisterSpecial("HelperRobot", "자율주행 도우미 로봇", 0, 0, 0, 0, 4f, 4f, 0, "자율 지원", "아군 턴 시작 무작위 1회: 30% 적 기절 1턴 / 30% 일반 D6 2개 / 25% 착용자 공·주 +30% / 10% 모든 적 출혈 8·3라운드 / 5% 착용자 물리 피해 1");
+            RegisterSpecial("HelperRobot", "자율주행 도우미 로봇", 0, 0, 0, 0, 4f, 4f, 0, "자율 지원", "아군 턴 시작 무작위 1회: 30% 적 기절 1턴 / 30% 일반 D6 2개 / 25% 착용자 공·주 +30% / 10% 모든 적 출혈 8 / 5% 착용자 물리 피해 1");
             RegisterSpecial("CursedBlade", "저주받은 칼날", 0, 0, 0, 0, 0, 0, 100f, "저주", "공격력 −50%, 주문력 −50%, 치명 +100%p", attackPercent: -0.5f, spellPercent: -0.5f);
             RegisterSpecial("TwinStarSword", "쌍성의 검", 17f, 17f, 0, 0, 0, 0, 0, "파동 연결", "같은 주대상에게 연속 공격 스킬 시 피해 +10%씩 최대 +50% (다른 주대상·전체 공격·턴 종료 시 초기화)");
             RegisterSpecial("MiasmaCloud", "독기 구름", 0, 25f, 0, 50f, 0, 0, 0, "독기", "전투 시작 시 자신과 모든 생존 적에게 독 10·3라운드", hpPercent: -0.25f);
@@ -170,6 +170,7 @@ namespace TheLastArk.Data
             var data = ScriptableObject.CreateInstance<EquipmentData>();
             data.equipmentID = id;
             data.equipmentName = name;
+            data.icon = Resources.Load<Sprite>("Icons/Equipment/" + id);
             data.category = cat;
             data.starLevel = star;
             data.bonusAttack = atk;

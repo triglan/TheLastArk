@@ -19,28 +19,14 @@ public class RunState
 
     /// <summary>현재 파티의 런 타임 상태 (HP, 정신력 등)</summary>
     public List<CharacterStatus> partyStatuses = new List<CharacterStatus>();
-    public void RememberPrimalMana(CharacterStatus status)
+    public List<CharacterStatus> reserveStatuses = new List<CharacterStatus>();
+
+    public CharacterStatus FindCrewStatus(string id)
     {
-        if (status?.origin == null || !status.UsesPrimalMana) return;
-        var stored = partyStatuses.Find(s => s?.origin != null && s.origin.DataId == status.origin.DataId);
-        if (stored == status) return;
-        if (stored == null)
-        {
-            stored = new CharacterStatus(status.origin) { charLevel = status.charLevel, traitBloomOverride = status.traitBloomOverride };
-            partyStatuses.Add(stored);
-        }
-        stored.SpendPrimalMana(int.MaxValue);
-        stored.GainPrimalMana(status.PrimalMana);
+        return partyStatuses.Find(s => s?.origin != null && s.origin.DataId == id)
+            ?? reserveStatuses.Find(s => s?.origin != null && s.origin.DataId == id);
     }
 
-    public void RestorePrimalMana(CharacterStatus status)
-    {
-        if (status?.origin == null || !status.UsesPrimalMana) return;
-        var stored = partyStatuses.Find(s => s?.origin != null && s.origin.DataId == status.origin.DataId);
-        if (stored == status) return;
-        status.SpendPrimalMana(int.MaxValue);
-        status.GainPrimalMana(stored?.PrimalMana ?? 0);
-    }
     public TheLastArk.Data.EquipmentLoadouts equipmentLoadouts = new TheLastArk.Data.EquipmentLoadouts();
 
     /// <summary>파티 리더의 캐릭터 ID</summary>
@@ -80,6 +66,7 @@ public class RunState
         gold                    = 0;
         partyDataIDs            = new List<string>();
         partyStatuses           = new List<CharacterStatus>();
+        reserveStatuses         = new List<CharacterStatus>();
         equipmentLoadouts       = new TheLastArk.Data.EquipmentLoadouts();
         leaderCharacterID       = "";
         arkLeaderHealth         = 0;

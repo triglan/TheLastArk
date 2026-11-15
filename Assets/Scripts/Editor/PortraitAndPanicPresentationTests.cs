@@ -118,7 +118,7 @@ public class PortraitAndPanicPresentationTests
         Assert.IsNull(root.transform.Find("Enemy Panic"));
         var hover = icon.GetComponent<BattleHoverTooltip>();
         hover.OnPointerEnter(null);
-        var panel = canvas.transform.Find("Battle Detail Tooltip");
+        var panel = Own(GameObject.Find("Battle Tooltip Canvas")).transform.Find("Battle Detail Tooltip");
         string text = panel.GetComponentInChildren<TextMeshProUGUI>().text;
         StringAssert.Contains(PanicState.Name(type), text);
         StringAssert.Contains(PanicState.Description(type), text);

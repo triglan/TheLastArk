@@ -15,7 +15,7 @@ MonoBehaviour:
   relicID: Relic_AlchemistJar
   relicName: "\uC5F0\uAE08\uC220\uC0AC\uC758 \uD669\uAE08 \uD56D\uC544\uB9AC"
   description: "\uC804\uD22C \uC2B9\uB9AC \uBCF4\uC0C1 \uACE8\uB4DC +30%."
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: f36bb32be445496dba3220b43fbc8d7a, type: 3}
   rarity: 0
   effectType: 15
   effectValue: 0.3

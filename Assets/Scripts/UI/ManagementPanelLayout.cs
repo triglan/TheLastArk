@@ -9,7 +9,12 @@ namespace TheLastArk.UI
             rect.anchorMin = new Vector2(0.5f, 0f);
             rect.anchorMax = Vector2.one;
             rect.offsetMin = new Vector2(12f, 16f);
-            rect.offsetMax = new Vector2(-16f, -96f);
+            rect.offsetMax = new Vector2(-24f, -114f);
+        }
+
+        public static void FillTabBody(RectTransform rect)
+        {
+            ManagementTheme.Place(rect, Vector2.zero, Vector2.one, new Vector2(22, 20), new Vector2(-22, -92));
         }
 
         public static void MakeScrollable(RectTransform content)

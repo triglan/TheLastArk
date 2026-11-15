@@ -349,6 +349,8 @@ public class Stage5RuleTests
         Assert.AreEqual(8, endless.levels[2].diceInput.chargeTarget);
         var cleave = System.Array.Find(data.activeSkills, s => s.skillName == "가르기");
         Assert.AreEqual(1, _battle.GetSkillUsesPerTurn(alex, cleave));
+        _battle.targetHandler = Own(new GameObject("Selected target")).AddComponent<TargetArrow>();
+        _battle.targetHandler.target = alex.gameObject;
         Dice(new[] { 6, 2 });
         Select(Pool.Dice[0].Id); _battle.SelectSkill(endless, alex);
         Select(Pool.Dice[0].Id); _battle.SelectSkill(endless, alex);
@@ -417,11 +419,29 @@ public class Stage5RuleTests
     }
 
     [Test]
+    public void GlassBladeAppliesBleedAfterTheCriticalHit()
+    {
+        var actor = Unit(false);
+        var enemy = Unit(true);
+        actor.status.origin.critRate = 100f;
+        Relic(RelicEffectType.GlassBlade, 3f);
+        var skill = Attack(actor, 10f);
+        Dice(new[] { 2, 2 });
+        Fire(actor, skill, enemy, 0);
+        float firstHpLoss = 100f - enemy.status.currentHp;
+        Assert.AreEqual(3f, enemy.status.GetStatusValue(EffectType.Bleed));
+        var next = Attack(actor, 10f);
+        Fire(actor, next, enemy, 1);
+        Assert.AreEqual(2 * firstHpLoss + 3f, 100f - enemy.status.currentHp);
+        Assert.AreEqual(5f, enemy.status.GetStatusValue(EffectType.Bleed));
+    }
+
+    [Test]
     public void MagicShellNegatesFirstDirectHitBeforeShield()
     {
         var wearer = Unit(false); var enemy = Unit(true);
         Equip(wearer, "AegisArmor");
-        wearer.status.ApplyStatusEffect(EffectType.Bleed, 3f, 2);
+        wearer.status.ApplyStatusEffect(EffectType.Poison, 3f, 2);
         StatusEffectPhaseHandler.ProcessAll(new List<BattleCharacter> { wearer });
         Assert.IsFalse(wearer.magicShellUsed, "DoT doesn't use it");
         wearer.status.ApplyStatusEffect(EffectType.Shield, 5f, 1);

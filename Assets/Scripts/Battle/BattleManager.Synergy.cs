@@ -216,7 +216,8 @@ public partial class BattleManager
     }
 
     private static bool IsAttackLevel(SkillLevelData level)
-        => level?.effects != null && level.special != SkillSpecial.SplitDie && level.effects.Exists(e => e != null && e.type == EffectType.Damage);
+        => level?.effects != null && level.special != SkillSpecial.SplitDie && level.effects.Exists(e => e != null
+            && (e.type == EffectType.Damage || e.type == EffectType.MentalDamage));
 
     /// <summary>After an actual fire (effects done): 라이언하트 shields, 전사 count, 푸른 마탑, 청운.</summary>
     private void AfterSynergySkillFire(BattleCharacter actor, SkillInfo skill, SkillLevelData level, SkillCast cast)

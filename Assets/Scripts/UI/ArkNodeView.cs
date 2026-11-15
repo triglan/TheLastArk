@@ -10,7 +10,8 @@ namespace TheLastArk.UI
     {
         public ArkNodeDefinition Definition { get; private set; }
         public RectTransform star;
-        public ArkConstellationGraphic glow, icon;
+        public UnityEngine.UI.Image glow;
+        public ArkConstellationGraphic icon;
         public TextMeshProUGUI caption;
         public TextMeshProUGUI title;
         private bool hovered, selected;
@@ -26,7 +27,6 @@ namespace TheLastArk.UI
             bool available=ArkProgression.Data.PrerequisitesMet(ArkProgressionConfig.Load(),Definition,out _);
             if(Definition.placeholder || !available)tint.a=.38f;
             glow.color=icon.color=tint;
-            glow.highlighted=hovered||selected;glow.SetVerticesDirty();
             caption.text=Definition.placeholder ? "미공개" : available || level>0 ? $"{level} / {Definition.MaxLevel}" : "·";
             caption.color=tint;
             if(title!=null){title.gameObject.SetActive(Definition.major||hovered||selected);title.color=selected||hovered?Color.white:new Color(.70f,.79f,.9f);}

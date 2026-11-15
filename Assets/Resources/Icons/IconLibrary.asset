@@ -12,26 +12,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0332c3e82232c5143a09b5b6aadcd169, type: 3}
   m_Name: IconLibrary
   m_EditorClassIdentifier: 
-  commonEnhancementIcon: {fileID: 0}
+  commonEnhancementIcon: {fileID: 21300000, guid: 9c460ec477074552bcdbd218fe2e348e, type: 3}
   armorIcon: {fileID: 21300000, guid: c1aecc481563e2c4685e5c4387145ba4, type: 3}
   magicResistIcon: {fileID: 21300000, guid: d0d34965aad26db43b487d7dc12f8bfc, type: 3}
   entries:
   - effectType: 0
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: c699bdf9c5cb475d996f43464e732f39, type: 3}
   - effectType: 1
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: a91fe6f1d2384d47a9865d7b50ef212e, type: 3}
   - effectType: 3
     icon: {fileID: 21300000, guid: d58777b2613086044bf4e57a2a708b00, type: 3}
   - effectType: 4
     icon: {fileID: 21300000, guid: c41a368f50f1e8944a63a491c911e58e, type: 3}
   - effectType: 5
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 574080552c3e4f008138217cb21cdd2b, type: 3}
   - effectType: 6
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 2834cbba3fcb48fa860430ae5773d00b, type: 3}
   - effectType: 7
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: ba29cadd32e44dd28534b09dad06237f, type: 3}
   - effectType: 8
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 42ea410a63bf49ee8405a7174e7a4ce5, type: 3}
   - effectType: 9
     icon: {fileID: 21300000, guid: 1f6e5b395d0eb094cbfed00fb98ce8d8, type: 3}
   - effectType: 10
@@ -41,7 +41,7 @@ MonoBehaviour:
   - effectType: 12
     icon: {fileID: 21300000, guid: 4e9623a9f90df764594da0911d40f53e, type: 3}
   - effectType: 13
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: b3cf54e184fa499f885d249cc16acf17, type: 3}
   - effectType: 14
     icon: {fileID: 21300000, guid: 93c5518b3616a4646bc1724802d40238, type: 3}
   - effectType: 15
@@ -50,31 +50,35 @@ MonoBehaviour:
     icon: {fileID: 21300000, guid: 1faf4018739bb68439fea32fc7c79b36, type: 3}
   - effectType: 17
     icon: {fileID: 21300000, guid: efbb854079dd18142baffaaf72ce1ff2, type: 3}
-  - effectType: 18
-    icon: {fileID: 21300000, guid: 944194a0e4c6ef44cb71ecd85293c305, type: 3}
   - effectType: 19
     icon: {fileID: 21300000, guid: 47b7f608ec3d31b418362964ce4dde73, type: 3}
   - effectType: 20
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 2711887d846f4bd29c0855a500625398, type: 3}
   - effectType: 21
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 810dcd7cce524b4c996ec32d3ffb1b7f, type: 3}
   - effectType: 22
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 1b852b5b9e4d43cab61c00a19a7df656, type: 3}
   - effectType: 23
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 92f2d565bf9545c4a0f8a2b36d9f6c90, type: 3}
   - effectType: 24
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 4fb2b0958ad0494e917ebfe3179f367f, type: 3}
   - effectType: 25
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: a7ec11b0b5d04bbaa1d5c001e985fe20, type: 3}
   - effectType: 26
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 6c0399feef7e42bf863a3153f33e9ae7, type: 3}
   - effectType: 27
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 36adf99d3dc74d1284e72ae2973dfd54, type: 3}
   - effectType: 28
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 1a96d06a867a4ef8afd69b061775e2fe, type: 3}
   - effectType: 29
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: f1d9fbbe70a94fcf981a118855f7aab2, type: 3}
   - effectType: 30
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 7c41981ce6614c1aa8135ca273fb4ee5, type: 3}
   - effectType: 31
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 09b9b1ba95104f3c810ed274e773b139, type: 3}
+  - effectType: 32
+    icon: {fileID: 21300000, guid: b91b01473da64474bad08a93064e4c7a, type: 3}
+  - effectType: 33
+    icon: {fileID: 21300000, guid: 907d97c5e96d47d78ca9f826e8b0ab11, type: 3}
+  - effectType: 34
+    icon: {fileID: 21300000, guid: 5f16bf6a408e4651b529085d82724960, type: 3}

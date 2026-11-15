@@ -117,10 +117,10 @@ public class MirageEnemySpecificationTests
         Assert.IsNotNull(hit.status.GetStatus(EffectType.Bleed));
         Turn(ai);
         float before = a.status.currentHp + b.status.currentHp;
-        int bleeding = new[] { a, b }.Count(x => x.status.GetStatus(EffectType.Bleed) != null);
+        float bleed = a.status.GetStatusValue(EffectType.Bleed) + b.status.GetStatusValue(EffectType.Bleed);
         Turn(ai);
-        Assert.AreEqual(before - 2 * bleeding, a.status.currentHp + b.status.currentHp);
-        Assert.AreEqual(3, hit.status.GetStatus(EffectType.Bleed).remainingTurns);
+        Assert.AreEqual(before - bleed, a.status.currentHp + b.status.currentHp);
+        Assert.AreEqual(StatusDurationType.Permanent, hit.status.GetStatus(EffectType.Bleed).durationType);
     }
 
     [Test]
@@ -190,9 +190,9 @@ public class MirageEnemySpecificationTests
     {
         var c = Character("쌍월도 대장"); var t = Character(); var ai = AI(c, t);
         Turn(ai); Turn(ai); Turn(ai);
-        Assert.AreEqual(966f, t.status.currentHp); Assert.AreEqual(2f, t.status.GetStatusValue(EffectType.Bleed));
+        Assert.AreEqual(965f, t.status.currentHp); Assert.AreEqual(2f, t.status.GetStatusValue(EffectType.Bleed));
         Turn(ai); Assert.AreEqual(0f, c.status.FinalArmor);
-        Turn(ai); Assert.AreEqual(950f, t.status.currentHp); Assert.AreEqual(6f, c.status.FinalArmor);
+        Turn(ai); Assert.AreEqual(946f, t.status.currentHp); Assert.AreEqual(6f, c.status.FinalArmor);
         ai.RuntimeState.Set("attack_bonus", 99); Assert.AreEqual(3, ai.RuntimeState.Get("attack_bonus"));
     }
 

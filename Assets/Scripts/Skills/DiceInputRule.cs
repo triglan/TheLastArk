@@ -51,7 +51,7 @@ namespace TheLastArk.Skills
 
         public string ShortLabel() => $"{Math.Max(1, diceCount)}개 · {Requirement()}";
 
-        private string Requirement() => condition == DiceCondition.Exact ? $"{value}"
+        internal string Requirement() => condition == DiceCondition.Exact ? $"{value}"
             : condition == DiceCondition.AtLeast ? $"{value} 이상"
             : condition == DiceCondition.AtMost ? $"{value} 이하"
             : condition == DiceCondition.Odd ? "홀수"

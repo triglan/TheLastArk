@@ -18,16 +18,22 @@ namespace TheLastArk.UI
 
         public System.Action<string, string, string, Vector3> onHoverEnter;
         public System.Action onHoverExit;
+        private bool hovered;
 
         public void OnPointerEnter(PointerEventData eventData)
         {
+            hovered = true;
             onHoverEnter?.Invoke(title, category, description, transform.position);
         }
 
         public void OnPointerExit(PointerEventData eventData)
         {
+            if (!hovered) return;
+            hovered = false;
             onHoverExit?.Invoke();
         }
+
+        private void OnDisable() => OnPointerExit(null);
     }
 
     [ExecuteAlways]
@@ -117,7 +123,6 @@ namespace TheLastArk.UI
         private RectTransform bgRectTransform;
         private CharacterData selectedCharacterData;
         private RelicData selectedStartingRelic;
-        private Dictionary<CharacterData, Outline> cardOutlines = new Dictionary<CharacterData, Outline>();
 
         public static void SafeDestroy(UnityEngine.Object obj)
         {
@@ -168,6 +173,23 @@ namespace TheLastArk.UI
                 TryAutoLoadAssets();
                 ApplyEditorView();
             }
+            ApplyMainMenuSkin();
+        }
+
+        private void ApplyMainMenuSkin()
+        {
+            var entries = titlePanel != null ? titlePanel.transform.Find("ButtonContainer") : null;
+            if (entries != null)
+                foreach (var button in entries.GetComponentsInChildren<Button>(true))
+                    CommonMenuSkin.StyleCommand(button);
+
+            var box = notificationModal != null ? notificationModal.transform.Find("Box") : null;
+            if (box == null) return;
+            var outline = box.GetComponent<Outline>();
+            if (outline != null) outline.enabled = false;
+            CommonMenuSkin.Frame(box);
+            var confirm = box.GetComponentInChildren<Button>(true);
+            if (confirm != null) CommonMenuSkin.StyleCommand(confirm);
         }
 
         private bool IsOldLayoutPresent()
@@ -560,7 +582,6 @@ namespace TheLastArk.UI
             if (Application.isPlaying)
             {
                 HandleParallaxEffect();
-                UpdateHoverTooltipPosition();
             }
         }
 
@@ -666,7 +687,6 @@ namespace TheLastArk.UI
             if (characterAliveEffect != null) characterAliveEffect.SetIllustration(null);
             else if (characterBackgroundImageComponent != null) characterBackgroundImageComponent.sprite = null;
 
-            cardOutlines.Clear();
             selectedCharacterData = null;
         }
 
@@ -712,32 +732,6 @@ namespace TheLastArk.UI
                 targetPosition,
                 Time.deltaTime * parallaxSmoothness
             );
-        }
-
-        private void UpdateHoverTooltipPosition()
-        {
-            if (hoverTooltipPanel == null || !hoverTooltipPanel.activeSelf || hoverTooltipRect == null) return;
-
-            Vector2 mousePos = Input.mousePosition;
-            float targetX = mousePos.x + 20f;
-            float targetY = mousePos.y - 20f;
-
-            float screenW = Screen.width > 0 ? Screen.width : 1920f;
-            float screenH = Screen.height > 0 ? Screen.height : 1080f;
-
-            float w = hoverTooltipRect.sizeDelta.x > 0 ? hoverTooltipRect.sizeDelta.x : 320f;
-            float h = hoverTooltipRect.sizeDelta.y > 0 ? hoverTooltipRect.sizeDelta.y : 180f;
-
-            if (targetX + w > screenW)
-            {
-                targetX = mousePos.x - w - 10f;
-            }
-            if (targetY - h < 0)
-            {
-                targetY = mousePos.y + h + 10f;
-            }
-
-            hoverTooltipRect.position = new Vector3(targetX, targetY, 0);
         }
 
         private void TryAutoLoadAssets()
@@ -917,7 +911,6 @@ namespace TheLastArk.UI
             CreateNotificationModal(canvas.transform);
             CreateCharacterSelectionPanel(canvas.transform);
             CreateRelicGachaModal(canvas.transform);
-            CreateHoverTooltipModal(canvas.transform);
         }
 
         private void CleanExistingPanels(Transform canvasTransform)
@@ -1053,81 +1046,15 @@ namespace TheLastArk.UI
             notificationModal.SetActive(false);
         }
 
-        private void CreateHoverTooltipModal(Transform parent)
-        {
-            hoverTooltipPanel = new GameObject("HoverTooltipModal");
-            hoverTooltipPanel.transform.SetParent(parent, false);
-
-            hoverTooltipRect = hoverTooltipPanel.AddComponent<RectTransform>();
-            hoverTooltipRect.pivot = new Vector2(0f, 1f); // 좌상단 피벗
-            hoverTooltipRect.sizeDelta = new Vector2(340, 200);
-
-            Image bg = hoverTooltipPanel.AddComponent<Image>();
-            bg.color = new Color(0.08f, 0.1f, 0.16f, 0.98f);
-            bg.raycastTarget = false;
-
-            Outline outline = hoverTooltipPanel.AddComponent<Outline>();
-            outline.effectColor = new Color(0.95f, 0.78f, 0.35f, 0.85f);
-            outline.effectDistance = new Vector2(1.5f, -1.5f);
-
-            VerticalLayoutGroup vgroup = hoverTooltipPanel.AddComponent<VerticalLayoutGroup>();
-            vgroup.padding = new RectOffset(14, 14, 12, 12);
-            vgroup.spacing = 6;
-            vgroup.childAlignment = TextAnchor.UpperLeft;
-            vgroup.childControlWidth = true;
-            vgroup.childControlHeight = false;
-
-            // Title
-            GameObject titleObj = new GameObject("Title");
-            titleObj.transform.SetParent(hoverTooltipPanel.transform, false);
-            hoverTooltipTitleText = titleObj.AddComponent<TextMeshProUGUI>();
-            hoverTooltipTitleText.fontSize = 20;
-            hoverTooltipTitleText.fontStyle = FontStyles.Bold;
-            hoverTooltipTitleText.color = new Color(0.95f, 0.82f, 0.35f, 1f);
-            hoverTooltipTitleText.raycastTarget = false;
-            if (mainFont != null) hoverTooltipTitleText.font = mainFont;
-
-            // Category
-            GameObject catObj = new GameObject("Category");
-            catObj.transform.SetParent(hoverTooltipPanel.transform, false);
-            hoverTooltipCategoryText = catObj.AddComponent<TextMeshProUGUI>();
-            hoverTooltipCategoryText.fontSize = 14;
-            hoverTooltipCategoryText.color = new Color(0.5f, 0.85f, 0.95f, 1f);
-            hoverTooltipCategoryText.raycastTarget = false;
-            if (mainFont != null) hoverTooltipCategoryText.font = mainFont;
-
-            // Description
-            GameObject descObj = new GameObject("Desc");
-            descObj.transform.SetParent(hoverTooltipPanel.transform, false);
-            hoverTooltipDescText = descObj.AddComponent<TextMeshProUGUI>();
-            hoverTooltipDescText.fontSize = 15;
-            hoverTooltipDescText.lineSpacing = 4;
-            hoverTooltipDescText.color = new Color(0.9f, 0.92f, 0.95f, 1f);
-            hoverTooltipDescText.raycastTarget = false;
-            if (mainFont != null) hoverTooltipDescText.font = mainFont;
-
-            hoverTooltipPanel.SetActive(false);
-        }
-
         public void ShowHoverTooltip(string title, string category, string description, Vector3 worldPos)
         {
-            if (hoverTooltipPanel == null) return;
-
-            if (hoverTooltipTitleText != null) hoverTooltipTitleText.text = title;
-            if (hoverTooltipCategoryText != null) hoverTooltipCategoryText.text = category;
-            if (hoverTooltipDescText != null) hoverTooltipDescText.text = description;
-
-            hoverTooltipPanel.SetActive(true);
-            hoverTooltipPanel.transform.SetAsLastSibling();
-            UpdateHoverTooltipPosition();
+            HoverTooltipPanel.Show(this, title, description);
         }
 
         public void HideHoverTooltip()
         {
-            if (hoverTooltipPanel != null)
-            {
-                hoverTooltipPanel.SetActive(false);
-            }
+            HoverTooltipPanel.Hide(this);
+            if (hoverTooltipPanel != null) hoverTooltipPanel.SetActive(false);
         }
 
         private void CreateRelicGachaModal(Transform parent)
@@ -1905,7 +1832,6 @@ namespace TheLastArk.UI
                 return;
             }
 
-            cardOutlines.Clear();
             selectedCharacterData = null;
 
             // Reconcile saved scene cards with the current roster (including newly added characters).
@@ -1938,11 +1864,6 @@ namespace TheLastArk.UI
                         btn.onClick.RemoveAllListeners();
                         btn.onClick.AddListener(() => OnCharacterCardClicked(charData));
                     }
-                    Outline outline = existingCard.GetComponent<Outline>();
-                    if (outline != null)
-                    {
-                        cardOutlines[charData] = outline;
-                    }
                 }
             }
 
@@ -1961,11 +1882,6 @@ namespace TheLastArk.UI
             Image bg = cardObj.AddComponent<Image>();
             bg.color = new Color(0.15f, 0.18f, 0.24f, 0.95f);
             bg.raycastTarget = true;
-
-            Outline cardOutline = cardObj.AddComponent<Outline>();
-            cardOutline.effectColor = new Color(0.3f, 0.35f, 0.45f, 0.5f);
-            cardOutline.effectDistance = new Vector2(1.5f, -1.5f);
-            cardOutlines[data] = cardOutline;
 
             Button btn = cardObj.AddComponent<Button>();
             btn.onClick.AddListener(() => OnCharacterCardClicked(data));
@@ -2024,21 +1940,6 @@ namespace TheLastArk.UI
 
             // 0. 캐릭터 고유 배경 일러스트 및 라이브 모션 갱신
             UpdateCharacterBackground(data);
-
-            foreach (var kvp in cardOutlines)
-            {
-                if (kvp.Value == null) continue;
-                if (kvp.Key == data)
-                {
-                    kvp.Value.effectColor = new Color(0.95f, 0.78f, 0.25f, 1f);
-                    kvp.Value.effectDistance = new Vector2(2.5f, -2.5f);
-                }
-                else
-                {
-                    kvp.Value.effectColor = new Color(0.3f, 0.35f, 0.45f, 0.5f);
-                    kvp.Value.effectDistance = new Vector2(1.5f, -1.5f);
-                }
-            }
 
             // 1. 대형 전신 일러스트 & 기본 스탯 정보 (초상화 대신 전신 standingSprite 우선 출력)
             if (detailPortraitImageComponent != null)
@@ -2239,11 +2140,8 @@ namespace TheLastArk.UI
             le.minHeight = 30;
 
             Image bg = badgeObj.AddComponent<Image>();
-            bg.color = info != null && info.isFaction ? new Color(0.18f, 0.28f, 0.42f, 0.95f) : new Color(0.28f, 0.22f, 0.38f, 0.95f);
+            bg.color = Color.clear;
             bg.raycastTarget = true;
-
-            Outline outline = badgeObj.AddComponent<Outline>();
-            outline.effectColor = info != null && info.isFaction ? new Color(0.35f, 0.65f, 0.95f, 0.7f) : new Color(0.75f, 0.45f, 0.95f, 0.7f);
 
             GameObject textObj = new GameObject("Text");
             textObj.transform.SetParent(badgeObj.transform, false);
@@ -2264,22 +2162,9 @@ namespace TheLastArk.UI
             // Hover Trigger
             UIHoverTrigger trigger = badgeObj.AddComponent<UIHoverTrigger>();
             trigger.title = displayName;
-            trigger.category = info != null && info.isFaction ? "[세력 시너지]" : "[직업 시너지]";
-            trigger.description = info != null ? $"<b>{info.summaryDescription}</b>\n\n{FormatSynergyTiers(info)}" : "시너지 설명입니다.";
+            trigger.description = SynergyTooltipUI.Describe(info);
             trigger.onHoverEnter = ShowHoverTooltip;
             trigger.onHoverExit = HideHoverTooltip;
-        }
-
-        private string FormatSynergyTiers(SynergyInfo info)
-        {
-            if (info == null || info.tiers == null || info.tiers.Count == 0) return "";
-            System.Text.StringBuilder sb = new System.Text.StringBuilder();
-            sb.AppendLine("<color=#FFE66D><b>[단계별 활성화 효과]</b></color>");
-            foreach (var tier in info.tiers)
-            {
-                sb.AppendLine($"• <color=#7FFFD4>{tier.threshold}명</color>: {tier.description}");
-            }
-            return sb.ToString();
         }
 
         private void CreateSkillSlotUI(Transform parent, SkillInfo skill, bool isPassive)
@@ -2376,34 +2261,10 @@ namespace TheLastArk.UI
 
             // Hover Trigger
             UIHoverTrigger trigger = slotObj.AddComponent<UIHoverTrigger>();
-            trigger.title = isPassive ? $"✨ {sName}" : $"⚔️ {sName}";
-            trigger.category = isPassive ? "[패시브 스킬]" : $"[액티브 스킬 - 소모: {skill.baseCost} AP]";
-            if (!isPassive && skill.levels != null && skill.levels.Length > 0 && !string.IsNullOrEmpty(skill.levels[0]?.description)) trigger.category="[액티브 스킬]";
-            trigger.description = FormatSkillDescription(skill);
+            trigger.title = sName;
+            trigger.description = SkillTooltipUI.DescribeLevel(skill.levels != null && skill.levels.Length > 0 ? skill.levels[0] : null, skill);
             trigger.onHoverEnter = ShowHoverTooltip;
             trigger.onHoverExit = HideHoverTooltip;
-        }
-
-        private string FormatSkillDescription(SkillInfo skill)
-        {
-            if (skill == null) return "스킬 정보가 없습니다.";
-            if (skill.levels != null && skill.levels.Length > 0 && !string.IsNullOrEmpty(skill.levels[0]?.description))
-                return skill.levels[0].description;
-
-            System.Text.StringBuilder sb = new System.Text.StringBuilder();
-            if (skill.levels != null && skill.levels.Length > 0 && skill.levels[0] != null)
-            {
-                var level0 = skill.levels[0];
-                sb.AppendLine($"• 대상: <color=#7FFFD4>{level0.targetType}</color>");
-                if (level0.effects != null && level0.effects.Count > 0)
-                {
-                    foreach (var eff in level0.effects)
-                    {
-                        sb.AppendLine($"• 효과: {eff.type} (계수: {eff.multiplier}x / 고정: {eff.fixedValue})");
-                    }
-                }
-            }
-            return sb.Length > 0 ? sb.ToString() : "스킬 효과 정보";
         }
 
         public void UpdateCharacterBackground(CharacterData data)
@@ -2412,6 +2273,7 @@ namespace TheLastArk.UI
             var frame = FindCrewBackgroundFrame(data);
             Sprite bgSprite = frame != null && frame.illustration != null
                 ? frame.illustration : CharacterBackgroundLoader.LoadCharacterBackground(data);
+            if (bgSprite == null) bgSprite = data.standingSprite;
 
             if (characterAliveEffect == null && characterSelectionPanel != null)
             {
@@ -2583,7 +2445,7 @@ namespace TheLastArk.UI
 
             if (drawnRelicHoverTrigger != null)
             {
-                drawnRelicHoverTrigger.title = $"🔮 {selectedStartingRelic.relicName}";
+                drawnRelicHoverTrigger.title = selectedStartingRelic.relicName;
                 drawnRelicHoverTrigger.category = "[시작 방주 유물]";
                 drawnRelicHoverTrigger.description = selectedStartingRelic.description;
                 drawnRelicHoverTrigger.onHoverEnter = ShowHoverTooltip;

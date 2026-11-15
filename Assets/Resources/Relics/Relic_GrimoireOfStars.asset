@@ -15,7 +15,7 @@ MonoBehaviour:
   relicID: Relic_GrimoireOfStars
   relicName: "\uBCC4\uC758 \uADF8\uB9AC\uBAA8\uC5B4"
   description: "\uD478\uB978 \uB9C8\uD0D1 +2. \uD544\uC694\uD55C \uC11C\uB85C \uB2E4\uB978 \uC2A4\uD0AC \uC218\uAC00 2/2/1\uC885\uC774 \uB429\uB2C8\uB2E4."
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 20cf91b4480c46229aea541ad367b331, type: 3}
   rarity: 1
   effectType: 45
   effectValue: 2

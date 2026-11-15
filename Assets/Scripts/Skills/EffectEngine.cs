@@ -51,6 +51,17 @@ public static class EffectEngine
     /// <summary>Effective multiplier / fixed amount after dice scaling.</summary>
     public static float ScaledMultiplier(EffectEntry effect, int dice) => effect.multiplier + effect.multiplierPerDie * dice;
     public static float ScaledFixed(EffectEntry effect, int dice) => effect.fixedValue + effect.fixedPerDie * dice;
+    public static float ScaledAmount(EffectEntry effect, int dice, float baseStat, float spellPower,
+        int mana, int spentMana, int capacitor, int spentCapacitor)
+        => baseStat * ScaledMultiplier(effect, dice) + ScaledFixed(effect, dice)
+           + mana * effect.primalManaScaling + spentMana * effect.spentPrimalManaScaling
+           + spellPower * effect.additionalSpellPowerMultiplier + capacitor * effect.capacitorScaling
+           + spentCapacitor * effect.spentCapacitorScaling;
+
+    public static bool UsesSpellPower(EffectEntry effect) =>
+        (effect.type == EffectType.Damage && effect.damageType == DamageType.Magical)
+        || effect.type == EffectType.MentalDamage || effect.type == EffectType.MentalHeal;
+
     public static float ScaledStatusValue(float baseValue, EffectEntry effect, int dice)
         => baseValue + (effect.valuePerDieDivisor > 0 ? Mathf.Floor(dice / (float)effect.valuePerDieDivisor) : 0f);
 
@@ -121,6 +132,7 @@ public static class EffectEngine
             if (!data.primalManaGainBeforeEffects) TheLastArk.Skills.PrimordialManaRules.GainActiveMana(actor.status, data, die);
             TheLastArk.Skills.PrimordialManaRules.AfterSkill(actor.status, cast);
             TheLastArk.Skills.CapacitorRules.AfterSkill(actor.status, data, cast);
+            TheLastArk.Skills.ProphecyBookRules.AfterSkill(actor, data, die);
             if ((actor.status.UsesPrimalMana || actor.status.UsesCapacitor) && actor.view != null) actor.view.UpdateVisual(actor.status);
         }
     }
@@ -176,8 +188,8 @@ public static class EffectEngine
             if (effect == null) continue;
             if (effect.type == EffectType.Taunt)
             {
-                BattleCharacter target = targets.Find(candidate => candidate != null && candidate.status != null);
-                if (target != null) ExecuteEffect(effect, actor, target, skillName, ref lastCalculatedValue, null, visuals);
+                foreach (var target in ScopedTargets(effect, actor, targets))
+                    if (target?.status != null) ExecuteEffect(effect, actor, target, skillName, ref lastCalculatedValue, null, visuals);
                 continue;
             }
 
@@ -187,9 +199,23 @@ public static class EffectEngine
 
         bool focusOnlyThisSkill = false;
         bool deferredManaPaid = false;
+        var onHitBleed = data.special == SkillSpecial.BleedOnHit ? data.effects.Find(e => e?.type == EffectType.Bleed) : null;
+        if (onHitBleed != null)
+        {
+            var reportDamage = onDamage;
+            onDamage = hit =>
+            {
+                if (hit.HealthDamage > 0f && hit.FinalTarget != null && hit.FinalTarget.status.currentHp > 0f)
+                {
+                    float applied = 0f;
+                    ExecuteEffect(onHitBleed, actor, hit.FinalTarget, skillName, ref applied, null, visuals);
+                }
+                reportDamage?.Invoke(hit);
+            };
+        }
         foreach (EffectEntry effect in data.effects)
         {
-            if (effect == null) continue;
+            if (effect == null || effect == onHitBleed || effect.type == EffectType.Taunt) continue;
             if (effect.type == EffectType.Focus) { focusOnlyThisSkill |= effect.focusOnlyThisSkill; continue; }
             if (data.primalManaCostAfterShield && !deferredManaPaid && effect.type == EffectType.Damage)
             {
@@ -217,6 +243,13 @@ public static class EffectEngine
         if (focusOnlyThisSkill && !hadFocus) actor.status.activeStatusEffects.RemoveAll(e => e != null && e.effectType == EffectType.Focus);
     }
 
+    // A passive page uses normal resistances, panic and damage conversion without firing another skill.
+    internal static void ApplyPageEffect(EffectEntry effect, BattleCharacter actor, BattleCharacter target)
+    {
+        float applied = 0f;
+        ExecuteEffect(effect, actor, target, "예언서", ref applied);
+    }
+
     private static void ExecuteEffect(EffectEntry effect, BattleCharacter actor, BattleCharacter target, string skillName, ref float lastCalculatedValue, System.Action<DamageResult> onDamage = null, TheLastArk.Skills.SkillVfxPlayback visuals = null)
     {
         if ((CurrentCast?.SpentCapacitor ?? 0) < effect.minSpentCapacitor || actor.status.CapacitorCharge < effect.minCurrentCapacitor) return;
@@ -231,8 +264,7 @@ public static class EffectEngine
         float multiplier = ScaledMultiplier(effect, dice);
 
         // 기본값은 시전자의 최종 공격력이고, 옵션에 따라 직전 결과를 다시 씁니다.
-        bool usesSpellPower = (effect.type == EffectType.Damage && effect.damageType == DamageType.Magical)
-            || effect.type == EffectType.MentalDamage || effect.type == EffectType.MentalHeal;
+        bool usesSpellPower = UsesSpellPower(effect);
         bool usesActorStat = effect.type == EffectType.Damage ||
                              effect.type == EffectType.Heal ||
                              effect.type == EffectType.Shield ||
@@ -245,12 +277,8 @@ public static class EffectEngine
             : !usesActorStat || Mathf.Approximately(multiplier, 0f)
                 ? 0f
                 : StatFor(effect, actor, usesSpellPower);
-        float calculatedValue = (baseValue * multiplier) + ScaledFixed(effect, dice);
-        calculatedValue += actor.status.PrimalMana * effect.primalManaScaling
-            + (CurrentCast?.SpentPrimalMana ?? 0) * effect.spentPrimalManaScaling;
-        calculatedValue += actor.status.FinalSpellPower * effect.additionalSpellPowerMultiplier
-            + actor.status.CapacitorCharge * effect.capacitorScaling
-            + (CurrentCast?.SpentCapacitor ?? 0) * effect.spentCapacitorScaling;
+        float calculatedValue = ScaledAmount(effect, dice, baseValue, actor.status.FinalSpellPower,
+            actor.status.PrimalMana, CurrentCast?.SpentPrimalMana ?? 0, actor.status.CapacitorCharge, CurrentCast?.SpentCapacitor ?? 0);
         if (effect.type == EffectType.Damage && actor.status.origin != null && actor.status.origin.isEnemy
             && Mathf.Approximately(multiplier, 0f))
         {
@@ -280,7 +308,6 @@ public static class EffectEngine
                     calculatedValue *= 1f + effect.belowQuarterHealthDamageBonusPercent * .01f;
                 // 치명타 판정
                 bool isCrit = Random.value < (actor.status.FinalCritRate * 0.01f);
-                bool isCritHit = false;
                 float critScale = 1f;
                 if (isCrit)
                 {
@@ -296,14 +323,6 @@ public static class EffectEngine
                     if (CurrentCast != null) CurrentCast.HadCrit = true;
                     critScale = critMultiplier;
                     Debug.Log($"[치명타!] {actor.characterName}의 공격이 치명타로 적중! (배율: {critMultiplier}x)");
-
-                    // [유리 칼날] 치명타 공격 스킬 대상에게 출혈 3·3라운드, 대상별 스킬당 1회
-                    if (CurrentCast != null && TheLastArk.Battle.RelicRules.IsAlly(actor) && TheLastArk.Battle.RelicRules.Has(RelicEffectType.GlassBlade)
-                        && CurrentCast.Once.Add((target, "glass")))
-                    {
-                        target.status.ApplyStatusEffect(EffectType.Bleed, TheLastArk.Battle.RelicRules.Value(RelicEffectType.GlassBlade), 3, 0f, 0, -1, actor);
-                    }
-                    isCritHit = true;
                 }
 
                 if (effect.bonusPercentPerTargetBleed > 0f)
@@ -347,6 +366,9 @@ public static class EffectEngine
                 {
                     CurrentCast.HealthDamageDealt += damageResult.HealthDamage;
                     var receiver = damageResult.FinalTarget != null ? damageResult.FinalTarget : target;
+                    if (isCrit && receiver.status.currentHp > 0f && TheLastArk.Battle.RelicRules.IsAlly(actor)
+                        && TheLastArk.Battle.RelicRules.Has(RelicEffectType.GlassBlade) && CurrentCast.Once.Add((receiver, "glass")))
+                        receiver.status.ApplyStatusEffect(EffectType.Bleed, TheLastArk.Battle.RelicRules.Value(RelicEffectType.GlassBlade), 0, 0f, 0, -1, actor);
                     if (effect.damageType == DamageType.Magical) TheLastArk.Skills.SkillCast.Add(CurrentCast.MagicHealthDamage, receiver, damageResult.HealthDamage);
                     if (effect.damageType == DamageType.Physical) TheLastArk.Skills.SkillCast.Add(CurrentCast.PhysicalHealthDamage, receiver, damageResult.HealthDamage);
                     // [날카로운 못] 물리 피해 대상에게 고정 피해 1, 대상별 스킬당 1회 (방어·치명 미적용, 보호막 흡수 가능)
@@ -455,9 +477,17 @@ public static class EffectEngine
                 break;
 
             case EffectType.MentalDamage:
+                calculatedValue += actor.status.ProphecyPage * effect.prophecyPageScaling;
+                if (target.status.currentMental <= 0f)
+                    calculatedValue *= 1f + effect.depletedMentalBonusPercent * .01f;
                 calculatedValue = new TheLastArk.Battle.ValueModifier()
                     .AddIncrease(TheLastArk.Character.SynergyEffects.LowSanityMentalBonus(actor.status, target.status)).Raw(calculatedValue);
-                lastCalculatedValue = target.TakeMentalDamage(calculatedValue, TheLastArk.Battle.RelicRules.IsAlly(actor));
+                lastCalculatedValue = target.TakeMentalDamage(calculatedValue, TheLastArk.Battle.RelicRules.IsAlly(actor), out var convertedHit);
+                if (convertedHit.HasValue)
+                {
+                    if (CurrentCast != null) CurrentCast.HealthDamageDealt += convertedHit.Value.HealthDamage;
+                    onDamage?.Invoke(convertedHit.Value);
+                }
                 break;
 
             case EffectType.MentalHeal:
@@ -465,9 +495,8 @@ public static class EffectEngine
                 break;
 
             case EffectType.Bleed:
-                int bleedTurns = Mathf.Max(1, effect.duration > 0 ? effect.duration : 3);
                 float bleedDmg = TheLastArk.Battle.ValueModifier.Floor((effect.value > 0 ? effect.value : baseValue * effect.multiplier) * DotScale(actor, target));
-                ApplyBleed(target, bleedDmg, bleedTurns, actor, effect.durationType);
+                ApplyBleed(target, bleedDmg, actor);
                 CheckMageRuneOfCycle(actor, target);
                 lastCalculatedValue = bleedDmg;
                 break;
@@ -581,7 +610,6 @@ public static class EffectEngine
             case EffectType.Frost:
             case EffectType.Fear:
             case EffectType.Pressure:
-            case EffectType.Despair:
             case EffectType.Pierce:
                 // 봉쇄·피로·냉기 are player-only limits.
                 if (TheLastArk.Battle.StatusRules.IsPlayerOnly(effect.type) && target.status.origin != null && target.status.origin.isEnemy)
@@ -590,7 +618,9 @@ public static class EffectEngine
                     break;
                 }
                 float limitValue = ScaledStatusValue(effect.value, effect, dice);
-                if (effect.type == EffectType.Fear || effect.type == EffectType.Pressure || effect.type == EffectType.Despair)
+                if (effect.type == EffectType.Fear)
+                    limitValue += actor.status.ProphecyPage * effect.prophecyPageScaling;
+                if (effect.type == EffectType.Fear || effect.type == EffectType.Pressure)
                     limitValue = TheLastArk.Battle.ValueModifier.Floor(limitValue * DebuffScale(actor, target));
                 target.status.ApplyStatusEffect(effect.type, limitValue,
                     Mathf.Max(1, effect.duration > 0 ? effect.duration : 3),
@@ -607,9 +637,10 @@ public static class EffectEngine
 
             case EffectType.DiceBoost:
                 // Bonus to this ally's next dice uses this turn; each instance covers `charges` dice.
-                target.status.ApplyStatusEffect(EffectType.DiceBoost, effect.value, 1, 0f, Mathf.Max(1, effect.charges), -1, actor, StatusDurationType.Turns);
+                float dieBonus = ScaledStatusValue(effect.value, effect, dice);
+                target.status.ApplyStatusEffect(EffectType.DiceBoost, dieBonus, 1, 0f, Mathf.Max(1, effect.charges), -1, actor, StatusDurationType.Turns);
                 SupportRecipient(actor, target);
-                lastCalculatedValue = effect.value;
+                lastCalculatedValue = dieBonus;
                 break;
 
             case EffectType.Guard:
@@ -662,7 +693,7 @@ public static class EffectEngine
         => type == EffectType.Stun || type == EffectType.Bleed || type == EffectType.Poison || type == EffectType.Burn
            || type == EffectType.Weakness || type == EffectType.Frailty || type == EffectType.Vulnerable || type == EffectType.Corrosion
            || type == EffectType.Blockade || type == EffectType.Fatigue || type == EffectType.Confusion || type == EffectType.Frost
-           || type == EffectType.Fear || type == EffectType.Pressure || type == EffectType.Despair;
+           || type == EffectType.Fear || type == EffectType.Pressure;
 
     /// <summary>요새의 반지: an enemy's negative status on the wearer is resisted 25% (first roll per type per attack is kept).</summary>
     private static bool ResistedByFortress(EffectType type, BattleCharacter actor, BattleCharacter target)
@@ -789,10 +820,9 @@ public static class EffectEngine
         }
     }
 
-    private static void ApplyBleed(BattleCharacter target, float dmg, int turns, BattleCharacter actor, StatusDurationType durationType = StatusDurationType.Default)
+    private static void ApplyBleed(BattleCharacter target, float dmg, BattleCharacter actor)
     {
-        target.status.ApplyStatusEffect(EffectType.Bleed, dmg, turns,
-            0f, 0, -1, actor, durationType);
+        target.status.ApplyStatusEffect(EffectType.Bleed, dmg, 0, 0f, 0, -1, actor);
 
         // [피안개] 아군 스킬로 출혈 부여·갱신 후 출혈 6 이상이면 현재 출혈만큼 즉시 피해, 대상별 아군 턴당 1회
         if (TheLastArk.Battle.RelicRules.IsAlly(actor) && TheLastArk.Battle.RelicRules.Has(RelicEffectType.BloodMist))

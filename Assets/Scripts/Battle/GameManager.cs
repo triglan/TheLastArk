@@ -58,7 +58,7 @@ public class GameManager : MonoBehaviour
 
         var partyIDs = RunManager.Instance != null ? RunManager.Instance.State.partyDataIDs : new List<string>();
 
-        if (partyIDs == null || partyIDs.Count == 0)
+        if ((partyIDs == null || partyIDs.Count == 0) && RunManager.Instance.State.reserveStatuses.Count == 0)
         {
             partyIDs = new List<string>();
             foreach (var c in allCharacters)
@@ -130,7 +130,6 @@ public class GameManager : MonoBehaviour
                 if (data != null)
                 {
                     pChar.Init(data, isLeader);
-                    RunManager.Instance.State.RestorePrimalMana(pChar.status);
                     TheLastArk.Managers.ResourceManager.Instance.EquipmentLoadouts.ApplyTo(pChar.status);
                     RunManager.Instance.State.ApplyArkLeaderBonuses(pChar.status);
                     pChar.status.currentHp = pChar.status.FinalMaxHp;

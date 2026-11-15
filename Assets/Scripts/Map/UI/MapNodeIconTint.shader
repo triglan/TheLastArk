@@ -4,6 +4,7 @@ Shader "UI/MapNodeIconTint"
     {
         [PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
         _Color ("Tint", Color) = (1,1,1,1)
+        _InkBoost ("Dark outline opacity boost", Range(0,1)) = 0
 
         // UI 마스킹 및 스텐실 지원 (ScrollRect/Mask 호환)
         _StencilComp ("Stencil Comparison", Float) = 8
@@ -74,6 +75,7 @@ Shader "UI/MapNodeIconTint"
             sampler2D _MainTex;
             fixed4 _Color;
             fixed4 _TextureSampleAdd;
+            half _InkBoost;
             float4 _ClipRect;
 
             v2f vert(appdata_t IN)
@@ -92,6 +94,17 @@ Shader "UI/MapNodeIconTint"
             {
                 half4 texColor = tex2D(_MainTex, IN.texcoord) + _TextureSampleAdd;
                 fixed4 color = fixed4(IN.color.rgb, texColor.a * IN.color.a);
+                if (_InkBoost > 0)
+                {
+                    color.rgb *= texColor.rgb;
+                    half luminance = dot(texColor.rgb, half3(.213, .715, .072));
+                    #ifdef UNITY_COLORSPACE_GAMMA
+                        half ink = 1 - smoothstep(.30, .53, luminance);
+                    #else
+                        half ink = 1 - smoothstep(.073, .243, luminance);
+                    #endif
+                    color.a *= 1 + ink * _InkBoost;
+                }
 
                 #ifdef UNITY_UI_CLIP_RECT
                 color.a *= UnityGet2DClipping(IN.worldPosition.xy, _ClipRect);

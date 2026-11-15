@@ -11,12 +11,23 @@ public class CharacterStatus : ISerializationCallbackReceiver
     // 전투 중 계속 바뀌는 현재 수치입니다.
     public float currentHp;
     public float currentMental;
-    // Run-persistent character resource, deliberately outside temporary battle statuses.
     public const int MaxPrimalMana = 30;
-    [SerializeField] private int primalMana;
+    [System.NonSerialized] private int primalMana;
     public int PrimalManaCapacity => MaxPrimalMana + Mathf.Max(0, Mathf.RoundToInt(GetPassiveEntry(PassiveTrait.PrimordialMana)?.secondaryValue ?? 0f));
     public int PrimalMana => Mathf.Clamp(primalMana, 0, PrimalManaCapacity);
     public bool UsesPrimalMana => origin?.passiveSkill?.passiveTrait == PassiveTrait.PrimordialMana;
+    // The displayed page is the one the next turn trigger will read.
+    [System.NonSerialized] private int prophecyPage = 1;
+    public bool UsesProphecyBook => origin?.passiveSkill?.passiveTrait == PassiveTrait.ProphecyBook;
+    public int LastProphecyPage => IsTraitAwakened ? 7 : 6;
+    public int ProphecyPage => UsesProphecyBook ? Mathf.Clamp(prophecyPage, 1, LastProphecyPage) : 0;
+    public void AdvanceProphecy(int count)
+    {
+        if (count > 0) prophecyPage = (int)(((long)ProphecyPage + count - 1) % LastProphecyPage) + 1;
+    }
+    public void RewindProphecy() => prophecyPage = 1;
+    public void CloseProphecyBook() => RewindProphecy();
+
     [System.NonSerialized] private int capacitorCharge;
     public bool UsesCapacitor => origin?.passiveSkill?.passiveTrait == PassiveTrait.IronCapacitor;
     public int MaxCapacitor => Mathf.Max(0, GetPassiveEntry(PassiveTrait.IronCapacitor)?.charges ?? 0);
@@ -29,6 +40,7 @@ public class CharacterStatus : ISerializationCallbackReceiver
         return spent;
     }
     public void ResetCapacitor() => capacitorCharge = 0;
+    public void ResetPrimalMana() => primalMana = 0;
     public void GainPrimalMana(int amount) => primalMana = Mathf.Clamp(PrimalMana + Mathf.Max(0, amount), 0, PrimalManaCapacity);
     public int SpendPrimalMana(int amount)
     {
@@ -548,6 +560,13 @@ public class CharacterStatus : ISerializationCallbackReceiver
         {
             if (effect == null || !effect.IsActive || !seen.Add(effect.effectType)) continue;
             EffectType type = effect.effectType;
+            if (type == EffectType.Bleed)
+            {
+                float bleed = GetStatusValue(type);
+                string title = $"출혈 {bleed:0.##}";
+                result.Add((type, title, title + "\n물리 공격으로 체력 피해를 받을 때마다 현재 출혈만큼 추가 피해를 받습니다.\n출혈을 1 줄인 뒤, 그 타격으로 받은 출혈을 더합니다."));
+                continue;
+            }
             var parts = new List<string>();
             int count = 0;
             foreach (ActiveStatusEffect instance in activeStatusEffects)
@@ -568,6 +587,23 @@ public class CharacterStatus : ISerializationCallbackReceiver
             result.Add((type, summary, breakdown));
         }
         return result;
+    }
+
+    // Spend one point across all applications and return the value before it was spent.
+    public float ConsumeBleedForHit()
+    {
+        float total = GetStatusValue(EffectType.Bleed);
+        float remaining = Mathf.Min(1f, total);
+        for (int i = 0; remaining > 0f && i < activeStatusEffects.Count; i++)
+        {
+            var effect = activeStatusEffects[i];
+            if (effect == null || effect.effectType != EffectType.Bleed || !effect.IsActive) continue;
+            float spent = Mathf.Min(remaining, effect.damagePerTurn);
+            effect.damagePerTurn -= spent;
+            remaining -= spent;
+            if (effect.damagePerTurn <= 0f) activeStatusEffects.RemoveAt(i--);
+        }
+        return total;
     }
 
     public void ConsumeStatusCharge(EffectType type)
@@ -622,6 +658,7 @@ public class CharacterStatus : ISerializationCallbackReceiver
 
     public static StatusDurationType ResolveDurationType(EffectType type, StatusDurationType requested)
     {
+        if (type == EffectType.Bleed) return StatusDurationType.Permanent;
         if (requested != StatusDurationType.Default) return requested;
         if (type == EffectType.Shield) return StatusDurationType.UntilOwnerPhase;
         if (type == EffectType.Taunt || type == EffectType.Counter || type == EffectType.Guard || type == EffectType.Reflect)

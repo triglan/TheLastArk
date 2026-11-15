@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEditor;
 using System.Collections.Generic;
 using System.IO;
@@ -7,7 +7,7 @@ using TheLastArk.Skills;
 
 public class CharacterEditorWindow : EditorWindow
 {
-    private enum CharacterEditorMode { Player, Enemy, Formations, Pools, Events, Icons }
+    private enum CharacterEditorMode { Player, Enemy, Formations, Pools, Events, Icons, Resources }
 
     private const string PLAYER_DATA_FOLDER = "Assets/Resources/Characters/Player/Data";
     private const string PLAYER_ILLUST_FOLDER = "Assets/Resources/Characters/Player/Illust";
@@ -21,6 +21,8 @@ public class CharacterEditorWindow : EditorWindow
     private const float MaximumNavigationWidth = 280f;
     private const float MinimumOverviewWidth = 300f;
     private const float MaximumOverviewWidth = 420f;
+    private const int MinimumDescriptionLines = 5;
+    private GUIStyle descriptionStyle;
 
     private readonly List<CharacterData> cachedCharacterList = new List<CharacterData>();
     private CharacterEditorMode editorMode = CharacterEditorMode.Player;
@@ -85,6 +87,7 @@ public class CharacterEditorWindow : EditorWindow
 
     private void OnEnable()
     {
+        wantsMouseMove = true;
         isDirtyCache = true;
         EnsureEmbeddedEncounterEditor();
         EditorApplication.update -= FlushPendingSaveIfReady;
@@ -100,6 +103,7 @@ public class CharacterEditorWindow : EditorWindow
 
     private void OnProjectChange()
     {
+        ResourceBrowser.Invalidate();
         isDirtyCache = true;
         isDirtyEventCache = true;
         Repaint();
@@ -107,6 +111,7 @@ public class CharacterEditorWindow : EditorWindow
 
     private void OnDisable()
     {
+        ResourceBrowser.StopAudio();
         vfxPreview?.Dispose();
         vfxPreview = null;
         EditorApplication.update -= FlushPendingSaveIfReady;
@@ -123,6 +128,18 @@ public class CharacterEditorWindow : EditorWindow
 
     private void OnGUI()
     {
+        if (editorMode == CharacterEditorMode.Resources)
+        {
+            if (Event.current.type == EventType.MouseMove) Repaint();
+            EditorGUILayout.BeginHorizontal(GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+            BeginNavigationPanel();
+            DrawModeToolbar();
+            ResourceBrowser.DrawFilters();
+            EditorGUILayout.EndVertical();
+            ResourceBrowser.DrawContent(EditorViewWidth - NavigationPanelWidth);
+            EditorGUILayout.EndHorizontal();
+            return;
+        }
         if (editorMode == CharacterEditorMode.Icons)
         {
             DrawIconEditor();
@@ -287,14 +304,15 @@ public class CharacterEditorWindow : EditorWindow
             : editorMode == CharacterEditorMode.Pools
             ? 1
             : editorMode == CharacterEditorMode.Events ? 2
-            : editorMode == CharacterEditorMode.Icons ? 3 : -1;
-        int nextOtherModeIndex = GUILayout.Toolbar(otherModeIndex, new[] { "포메이션", "풀", "이벤트", "아이콘" }, GUILayout.ExpandWidth(true), GUILayout.Height(22f));
+            : editorMode == CharacterEditorMode.Icons ? 3 : editorMode == CharacterEditorMode.Resources ? 4 : -1;
+        int nextOtherModeIndex = GUILayout.Toolbar(otherModeIndex, new[] { "포메이션", "풀", "이벤트", "아이콘", "리소스" }, GUILayout.ExpandWidth(true), GUILayout.Height(22f));
         if (nextOtherModeIndex >= 0 && nextOtherModeIndex != otherModeIndex)
         {
             if (nextOtherModeIndex == 0) SetEditorMode(CharacterEditorMode.Formations);
             else if (nextOtherModeIndex == 1) SetEditorMode(CharacterEditorMode.Pools);
             else if (nextOtherModeIndex == 2) SetEditorMode(CharacterEditorMode.Events);
             else if (nextOtherModeIndex == 3) SetEditorMode(CharacterEditorMode.Icons);
+            else if (nextOtherModeIndex == 4) SetEditorMode(CharacterEditorMode.Resources);
         }
 
         EditorGUILayout.EndVertical();
@@ -314,6 +332,7 @@ public class CharacterEditorWindow : EditorWindow
     private void SetEditorMode(CharacterEditorMode nextMode)
     {
         if (editorMode == nextMode) return;
+        if (editorMode == CharacterEditorMode.Resources) ResourceBrowser.StopAudio();
 
         FlushPendingSaveNow();
         if (nextMode == CharacterEditorMode.Icons && selectedData != null && selectedData.isEnemy)
@@ -947,6 +966,23 @@ public class CharacterEditorWindow : EditorWindow
         DrawSkillEditor(skill, isPassive);
     }
 
+    private string DrawSkillDescription(string description)
+    {
+        descriptionStyle ??= new GUIStyle(EditorStyles.textArea)
+        {
+            fontSize = 14,
+            wordWrap = true,
+            padding = new RectOffset(8, 8, 6, 6)
+        };
+        float minimumHeight = MinimumDescriptionLines * descriptionStyle.lineHeight + descriptionStyle.padding.vertical;
+        using (new EditorGUILayout.VerticalScope(GUILayout.MinHeight(minimumHeight), GUILayout.ExpandHeight(false)))
+        {
+            string text = description ?? "";
+            Rect area = GUILayoutUtility.GetRect(new GUIContent(text), descriptionStyle, GUILayout.ExpandHeight(true));
+            return EditorGUI.TextArea(area, text, descriptionStyle);
+        }
+    }
+
     private void DrawSkillEditor(SkillInfo skill, bool isPassive)
     {
         EditorGUILayout.BeginVertical("box");
@@ -960,8 +996,8 @@ public class CharacterEditorWindow : EditorWindow
             SkillLevelData level = skill.levels[i];
             EditorGUILayout.BeginVertical("helpbox");
             EditorGUILayout.LabelField($"{i + 1}단계", EditorStyles.miniBoldLabel);
-            EditorGUILayout.LabelField("스킬 설명", EditorStyles.miniLabel);
-            level.description = EditorGUILayout.TextArea(level.description ?? "", GUILayout.MinHeight(38));
+            EditorGUILayout.LabelField("스킬 설명", EditorStyles.boldLabel);
+            level.description = DrawSkillDescription(level.description);
             if (!isPassive)
             {
                 DrawSkillVfx(ref level.visualEffect, "스킬 이펙트 프리팹");
@@ -979,7 +1015,7 @@ public class CharacterEditorWindow : EditorWindow
                 if (level.effects.Count == 0) level.effects.Add(new EffectEntry());
                 level.effects[0].value = Mathf.Max(0, EditorGUILayout.IntField("주사위당 마력 추가 획득", Mathf.RoundToInt(level.effects[0].value)));
                 level.effects[0].secondaryValue = Mathf.Max(0, EditorGUILayout.IntField("마력 최대치 추가 (기본 30)", Mathf.RoundToInt(level.effects[0].secondaryValue)));
-                EditorGUILayout.HelpBox("보정된 주사위 눈금 + 추가 수치. 효과 처리 후 획득하며 충전 투입에도 적용. 전투가 끝나도 유지됩니다.", MessageType.Info);
+                EditorGUILayout.HelpBox("보정된 주사위 눈금 + 추가 수치. 효과 처리 후 획득하며 충전 투입에도 적용. 전투가 끝나면 0으로 초기화됩니다.", MessageType.Info);
             }
             if (isPassive && skill.passiveTrait == PassiveTrait.IronCapacitor)
             {
@@ -995,6 +1031,8 @@ public class CharacterEditorWindow : EditorWindow
                 level.overrideCost = EditorGUILayout.IntField("비용 변경 (기존 AP)", level.overrideCost);
                 level.usesPerTurn = Mathf.Max(1, EditorGUILayout.IntField("턴당 사용 횟수", level.usesPerTurn));
                 level.special = (SkillSpecial)EditorGUILayout.EnumPopup("특수 규칙", level.special);
+                if (level.special == SkillSpecial.RepeatProphecyPage)
+                    level.specialCount = Mathf.Max(1, EditorGUILayout.IntField("현재 장 재발동 눈금", level.specialCount));
                 if (level.special == SkillSpecial.SplitDie) level.splitPoolLimit = Mathf.Max(0, EditorGUILayout.IntField("분할 후 보관함 제한", level.splitPoolLimit));
                 level.chargeReducedByCapacitor = EditorGUILayout.Toggle("필요 충전에서 축전 차감", level.chargeReducedByCapacitor);
                 level.chargeUsesLastDie = EditorGUILayout.Toggle("마지막 충전 눈금을 발동에 사용", level.chargeUsesLastDie);
@@ -1047,7 +1085,21 @@ public class CharacterEditorWindow : EditorWindow
                 if (!level.consumeAllCapacitor) level.capacitorMaxSpend = Mathf.Max(0, EditorGUILayout.IntField("축전 최대 소모", level.capacitorMaxSpend));
                 level.capacitorRefundPercent = EditorGUILayout.IntSlider("소모 후 축전 반환 (%)", level.capacitorRefundPercent, 0, 100);
             }
-            if (!isPassive || (skill.passiveTrait != PassiveTrait.MarksmanEye && skill.passiveTrait != PassiveTrait.PrimordialMana && skill.passiveTrait != PassiveTrait.IronCapacitor)) DrawEffectList(level.effects);
+            if (isPassive && skill.passiveTrait == PassiveTrait.ProphecyBook)
+            {
+                string[] labels = { "1장 · 전체 정신 피해", "2장 · 단일 공포", "3장 · 최대 정신력 회복 (%)",
+                    "4장 · 전체 공포", "5장 · 현재 정신력 흡수 (%)", "6장 · 전체 공포", "7장 · 전체 정신 피해", "7장 · 정신력 0 추가 피해" };
+                for (int page = 0; page < Mathf.Min(labels.Length, level.effects.Count); page++)
+                {
+                    var entry = level.effects[page];
+                    if (entry == null) continue;
+                    if (page == 0 || page >= 6)
+                        entry.fixedValue = Mathf.Max(0f, EditorGUILayout.FloatField(labels[page], entry.fixedValue));
+                    else
+                        entry.value = Mathf.Max(0f, EditorGUILayout.FloatField(labels[page], entry.value));
+                }
+            }
+            else if (!isPassive || (skill.passiveTrait != PassiveTrait.MarksmanEye && skill.passiveTrait != PassiveTrait.PrimordialMana && skill.passiveTrait != PassiveTrait.IronCapacitor)) DrawEffectList(level.effects);
             level.targetType = ForceSingleTauntTarget(level.targetType, level.effects);
             EditorGUILayout.EndVertical();
         }
@@ -1633,6 +1685,15 @@ public class CharacterEditorWindow : EditorWindow
                 DrawMarksmanEffectFields(effect);
             if (selectedData?.passiveSkill?.passiveTrait == PassiveTrait.PrimordialMana)
                 DrawPrimalManaEffectFields(effect);
+            if (selectedData?.passiveSkill?.passiveTrait == PassiveTrait.ProphecyBook)
+            {
+                if (effect.type == EffectType.Damage || effect.type == EffectType.MentalDamage)
+                    effect.fixedPerDie = EditorGUILayout.FloatField("눈금당 고정 피해", effect.fixedPerDie);
+                if (effect.type == EffectType.Fear || effect.type == EffectType.MentalDamage)
+                    effect.prophecyPageScaling = EditorGUILayout.FloatField("예언서 장 수 계수", effect.prophecyPageScaling);
+                if (effect.type == EffectType.MentalDamage)
+                    effect.depletedMentalBonusPercent = EditorGUILayout.FloatField("정신력 0 대상 추가 피해 (%)", effect.depletedMentalBonusPercent);
+            }
             if (selectedData?.passiveSkill?.passiveTrait == PassiveTrait.IronCapacitor)
             {
                 effect.targetScope = (EffectTargetScope)EditorGUILayout.EnumPopup("효과 대상", effect.targetScope);
@@ -1724,7 +1785,7 @@ public class CharacterEditorWindow : EditorWindow
         return type == EffectType.Stun || type == EffectType.Bleed || type == EffectType.Poison
             || type == EffectType.Burn || type == EffectType.Blockade || type == EffectType.Fatigue
             || type == EffectType.Confusion || type == EffectType.Frost || type == EffectType.Fear
-            || type == EffectType.Pressure || type == EffectType.Despair || IsFixedStatModifier(type)
+            || type == EffectType.Pressure || IsFixedStatModifier(type)
             || type == EffectType.Pierce || type == EffectType.Guard || type == EffectType.Taunt
             || type == EffectType.Counter || type == EffectType.Focus || type == EffectType.Reflect;
     }
@@ -1774,6 +1835,7 @@ public class CharacterEditorWindow : EditorWindow
 
     private static void DrawStatusDurationFields(EffectEntry effect)
     {
+        if (effect.type == EffectType.Bleed) return;
         StatusDurationType resolved = CharacterStatus.ResolveDurationType(effect.type, effect.durationType);
         StatusDurationType[] values =
         {
@@ -1826,8 +1888,8 @@ public class CharacterEditorWindow : EditorWindow
             new[] { 0f, 0f, 30f, 0f, 1f });
         DrawStatusGroup(effects, "지속 피해", new[] { "출혈", "독", "화상" },
             new[] { EffectType.Bleed, EffectType.Poison, EffectType.Burn }, new[] { 10f, 20f, 5f });
-        DrawStatusGroup(effects, "정신력", new[] { "공포", "압박", "절망" },
-            new[] { EffectType.Fear, EffectType.Pressure, EffectType.Despair }, new[] { 5f, 3f, 30f });
+        DrawStatusGroup(effects, "정신력", new[] { "공포", "압박" },
+            new[] { EffectType.Fear, EffectType.Pressure }, new[] { 5f, 3f });
         DrawStatusGroup(effects, "능력치", new[] { "힘", "약화", "증폭", "쇠약", "견고", "파쇄", "항마", "침식" },
             new[] { EffectType.Strength, EffectType.Weakness, EffectType.Amplification, EffectType.Frailty,
                 EffectType.Protection, EffectType.Vulnerable, EffectType.MagicGuard, EffectType.Corrosion },

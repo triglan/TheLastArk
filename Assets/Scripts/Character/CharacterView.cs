@@ -42,7 +42,7 @@ public class CharacterView : MonoBehaviour
 
     private bool UpdatePrimalManaIcon(CharacterStatus status)
     {
-        bool active = status.UsesPrimalMana || status.UsesCapacitor;
+        bool active = status.UsesPrimalMana || status.UsesCapacitor || status.UsesProphecyBook;
         if (!active && primalManaIcon == null) return false;
         if (primalManaIcon == null)
         {
@@ -67,11 +67,19 @@ public class CharacterView : MonoBehaviour
         }
         primalManaIcon.gameObject.SetActive(active);
         if (!active) return false;
+        if (status.UsesProphecyBook)
+        {
+            primalManaText.color = new Color(.83f, .73f, 1f);
+            primalManaText.text = "예언\n" + status.ProphecyPage + "장";
+            primalManaIcon.GetComponent<BattleHoverTooltip>().SetContent(
+                $"예언서 {status.ProphecyPage} / {status.LastProphecyPage}장\n{TheLastArk.Skills.ProphecyBookRules.PageDescription(TheLastArk.Skills.ProphecyBookRules.Book(status), status.ProphecyPage)}");
+            return true;
+        }
         primalManaText.color = status.UsesCapacitor ? new Color(1f, .83f, .35f) : new Color(.45f, .87f, 1f);
         primalManaText.text = status.UsesCapacitor ? "축전\n" + status.CapacitorCharge : "마력\n" + status.PrimalMana;
         primalManaIcon.GetComponent<BattleHoverTooltip>().SetContent(status.UsesCapacitor
             ? $"축전 {status.CapacitorCharge} / {status.MaxCapacitor}\n자기 턴 시작 시 +{status.GetPassiveEntry(PassiveTrait.IronCapacitor)?.value:0}\n{(status.IsTraitAwakened ? "자신을 포함한 아군이" : "자신이")} 보호막으로 한 번에 5 이상 흡수하면 +1\n전투마다 초기화"
-            : $"원초 마력 {status.PrimalMana} / {status.PrimalManaCapacity}\n주사위 사용 후 효과 눈금만큼 마력 획득 · 전투 종료 후에도 유지\n20 이상: 마술의 땅 전체 공격 / 30 이상: 근원 사용 가능");
+            : $"원초 마력 {status.PrimalMana} / {status.PrimalManaCapacity}\n주사위 사용 후 효과 눈금만큼 마력 획득 · 전투 종료 시 0으로 초기화\n20 이상: 마술의 땅 전체 공격 / 30 이상: 근원 사용 가능");
         return true;
     }
 
@@ -106,7 +114,7 @@ public class CharacterView : MonoBehaviour
             if (status.origin.closedEyesSprite != null && GetComponent<EnemyAI>()?.RuntimeState.Get("eyes_closed") == 1)
                 sprite = status.origin.closedEyesSprite;
             if (sprite != null) displayImage.sprite = sprite;
-            if (status.origin.isEnemy || illustrationRect != null) ApplyIllustrationLayout(status.origin);
+            if (status.origin.isEnemy || isStandingIllust || illustrationRect != null) ApplyIllustrationLayout(status.origin);
         }
 
         if (barUI != null && status.origin != null)
@@ -143,6 +151,11 @@ public class CharacterView : MonoBehaviour
             illustrationBaseScale = rect.localScale;
             illustrationBasePosition = rect.anchoredPosition;
             illustrationBasePreserveAspect = displayImage.preserveAspect;
+        }
+        if (data != null && !data.isEnemy && isStandingIllust)
+        {
+            TheLastArk.Character.LeaderIllustrationLayout.Apply(displayImage, data, illustrationBaseScale, illustrationBasePosition);
+            return;
         }
         displayImage.preserveAspect = data != null && data.isEnemy || illustrationBasePreserveAspect;
         Vector2 size = TheLastArk.Character.EnemyIllustrationLayout.FittedSize(rect.rect.size, displayImage.sprite, displayImage.preserveAspect);
@@ -436,7 +449,8 @@ public class CharacterView : MonoBehaviour
         textRect.sizeDelta = new Vector2(32f, 28f);
         text.alignment = TextAlignmentOptions.MidlineLeft;
         image.raycastTarget = true;
-        slot.AddComponent<BattleHoverTooltip>().SetContent(name == "Armor" ? "방어력" : "마법 저항력");
+        var stat = name == "Armor" ? CrewStat.Armor : CrewStat.MagicResist;
+        slot.AddComponent<BattleHoverTooltip>().SetContent(CrewStatIcons.NameOf(stat) + "\n" + CrewStatIcons.Description(stat));
         return text;
     }
 

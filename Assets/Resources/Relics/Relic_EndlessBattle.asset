@@ -15,7 +15,7 @@ MonoBehaviour:
   relicID: Relic_EndlessBattle
   relicName: "\uB04A\uC784\uC5C6\uB294 \uC804\uD22C"
   description: "\uC54C\uB809\uC2A4 \uC804\uC6A9. \uC7AC\uC815\uBE44 \u2192 \uB04A\uC784\uC5C6\uB294 \uC804\uD22C: \uCDA9\uC804 10(+2: 8), \uC2E4\uC81C \uBC1C\uB3D9 \uC2DC \uADF8 \uD134 \uAC00\uB974\uAE30 \uCD1D 2\uD68C(+2: 3\uD68C), +1\uBD80\uD130 \uCD94\uAC00 \uAC00\uB974\uAE30 \uBAA8\uB4E0 \uD0C0\uACA9 +25%."
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 0cbda1de867a440f83c2fe8600d6e7d2, type: 3}
   rarity: 1
   effectType: 57
   effectValue: 0.25
