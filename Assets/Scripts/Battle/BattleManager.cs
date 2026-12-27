@@ -114,6 +114,8 @@ public partial class BattleManager : MonoBehaviour
             == TheLastArk.Data.NexusModuleDatabase.OriginId;
     public BattleConfig Config => battleConfig;
     public int TurnNumber => _turnCount;
+    public int EnemyGoldEarned { get; private set; }
+    internal void RecordEnemyGold(int amount) => EnemyGoldEarned += amount;
     /// <summary>The running battle (set in Start, cleared on destroy).</summary>
     public static BattleManager Active { get; private set; }
 
@@ -128,15 +130,19 @@ public partial class BattleManager : MonoBehaviour
     public string GetDiceSkillUnavailableReason(BattleCharacter actor, SkillInfo skill)
     {
         if (_resolvingSkill) return "시전 중";
-        string manaReason = PrimordialManaRules.UnavailableReason(actor?.status, GetSkillLevel(skill, actor));
+        var splitLevel = GetSkillLevel(skill, actor);
+        var cultReason = WhisperCultRules.UnavailableReason(actor, splitLevel);
+        if (cultReason != null) return cultReason;
+        string manaReason = PrimordialManaRules.UnavailableReason(actor?.status, splitLevel);
         if (manaReason != null) return manaReason;
         string panicReason = GetPanicSkillUnavailableReason(actor, skill);
         if (panicReason != null) return panicReason;
-        if (!UsesDice) return IsFieldUsedUp(actor, skill) ? DiceReasonUsed : null;
+        if (!UsesDice) return NonDiceUnavailableReason(actor, skill);
         if (actor?.status == null || skill == null) return "사용 불가";
         if (actor.status.currentHp <= 0f) return "전투 불능";
+        if (splitLevel?.special == SkillSpecial.Masterpiece && MasterpieceDice >= MasterpieceLimit)
+            return "걸작 최대치 도달";
         if (IsSkillUsedUp(actor, skill)) return DiceReasonUsed;
-        var splitLevel = GetSkillLevel(skill, actor);
         if (splitLevel?.special == SkillSpecial.SplitDie && splitLevel.splitPoolLimit > 0
             && _dicePool.Dice.Count + 1 > splitLevel.splitPoolLimit)
             return $"분할 후 주사위 {splitLevel.splitPoolLimit}개 초과";
@@ -158,6 +164,7 @@ public partial class BattleManager : MonoBehaviour
             if (rule.AcceptsValue(GetDieInputValue(actor, die))) matching++;
         }
         int needed = Mathf.Max(1, rule.diceCount);
+        if (splitLevel?.special == SkillSpecial.ForgeDie && available < 2) return "단조 대상 부족";
         if (available < needed) return DiceReasonNotEnoughDice;
         if (matching < needed) return DiceReasonConditionMismatch;
         return null;
@@ -216,7 +223,8 @@ public partial class BattleManager : MonoBehaviour
         if (die == null || actor?.status == null) return null;
         if (PanicOf(actor) == PanicType.Depression)
             return $"우울  {die.Value} → {GetDieEffectValue(actor, die, GetDiceOnUseBonus(actor, null))}";
-        return GetFrost(actor) > 0 ? $"냉기  {die.Value} → {GetDieInputValue(actor, die)}" : null;
+        if (GetFrost(actor) > 0) return $"냉기  {die.Value} → {GetDieInputValue(actor, die)}";
+        return die.IsForged ? $"단조  +{die.Forger.status.GetPassiveEntry(PassiveTrait.MastersBrand)?.value:0}%" : null;
     }
 
     private List<ActionDie> SelectedDice()
@@ -244,6 +252,24 @@ public partial class BattleManager : MonoBehaviour
         return boost != null ? Mathf.FloorToInt(boost.damagePerTurn) : 0;
     }
 
+    // The boost belongs to the recipient, not a particular tray slot. Preview only the
+    // next die that will consume it, accounting for dice already placed into this skill.
+    internal bool WillUseHuntBoost(BattleCharacter actor, SkillInfo skill)
+    {
+        if (actor?.status == null || skill == null) return false;
+        var special = GetSkillLevel(skill, actor)?.special;
+        if (special == SkillSpecial.ForgeDie || special == SkillSpecial.SplitDie || special == SkillSpecial.SoulAltar) return false;
+        int skip = actor == _pendingDiceActor && skill == _pendingDiceSkill ? _selectedDiceIds.Count : 0;
+        foreach (var buff in actor.status.activeStatusEffects)
+        {
+            if (buff == null || buff.effectType != EffectType.DiceBoost || !buff.IsActive || buff.remainingCharges <= 0) continue;
+            if (skip < buff.remainingCharges)
+                return buff.source && buff.source.status?.origin?.passiveSkill?.passiveTrait == PassiveTrait.HuntingMark;
+            skip -= buff.remainingCharges;
+        }
+        return false;
+    }
+
     /// <summary>Uses one die's worth of the oldest on-use bonus; returns the bonus (0 when none).</summary>
     private int ConsumeDiceBoost(BattleCharacter actor)
     {
@@ -262,15 +288,24 @@ public partial class BattleManager : MonoBehaviour
     }
 
     public SkillLevelData GetSkillLevel(SkillInfo skill, BattleCharacter actor)
-        => PrimordialManaRules.Resolve(SkillStageRules.Resolve(AuthoredLevel(skill, actor), UsesOf(actor, skill)), actor?.status);
+        => WhisperCultRules.ResolveAltar(PrimordialManaRules.Resolve(
+            SkillStageRules.Resolve(AuthoredLevel(skill, actor), UsesOf(actor, skill)), actor?.status), TurnNumber);
 
-    private bool IsFieldUsedUp(BattleCharacter actor, SkillInfo skill)
-        => AuthoredLevel(skill, actor)?.special == SkillSpecial.ElectromagneticField && IsSkillUsedUp(actor, skill);
+    private string NonDiceUnavailableReason(BattleCharacter actor, SkillInfo skill)
+    {
+        var special = AuthoredLevel(skill, actor)?.special;
+        if (special == SkillSpecial.ForgeDie || special == SkillSpecial.Masterpiece || special == SkillSpecial.SoulAltar) return "주사위 전투 전용";
+        var reason = WhisperCultRules.UnavailableReason(actor, AuthoredLevel(skill, actor));
+        if (reason != null) return reason;
+        return (special == SkillSpecial.ElectromagneticField || special == SkillSpecial.Tackle)
+            && IsSkillUsedUp(actor, skill) ? DiceReasonUsed : null;
+    }
 
     private int UsesOf(BattleCharacter actor, SkillInfo skill) => _diceSkillUses.TryGetValue((actor, skill), out int uses) ? uses : 0;
     public int GetSkillUsesThisTurn(BattleCharacter actor, SkillInfo skill) => Mathf.Min(UsesOf(actor, skill), GetSkillUsesPerTurn(actor, skill));
     public int GetSkillUsesPerTurn(BattleCharacter actor, SkillInfo skill)
-        => Mathf.Max(Mathf.Max(1, GetSkillLevel(skill, actor)?.usesPerTurn ?? 1), EndlessCleaveUses(actor, skill));
+        => AuthoredLevel(skill, actor)?.special == SkillSpecial.Execution ? int.MaxValue
+            : Mathf.Max(Mathf.Max(1, GetSkillLevel(skill, actor)?.usesPerTurn ?? 1), EndlessCleaveUses(actor, skill));
     private bool IsSkillUsedUp(BattleCharacter actor, SkillInfo skill) => UsesOf(actor, skill) >= GetSkillUsesPerTurn(actor, skill);
     private void MarkSkillUsed(BattleCharacter actor, SkillInfo skill) => _diceSkillUses[(actor, skill)] = UsesOf(actor, skill) + 1;
 
@@ -307,6 +342,7 @@ public partial class BattleManager : MonoBehaviour
         foreach (ActionDie die in dice)
         {
             cast.InputValues.Add(GetDieInputValue(actor, die));
+            if (die.IsForged) cast.Forger = die.Forger;
             int effectValue = GetDieEffectValue(actor, die, ConsumeDiceBoost(actor), maxValue);
             cast.EffectValues.Add(effectValue);
             if (die.Kind == DieKind.North) cast.NorthValues.Add(effectValue);
@@ -358,23 +394,17 @@ public partial class BattleManager : MonoBehaviour
         if (die == null || !die.IsAvailable || !GetDiceRule(skill, actor).AcceptsValue(GetDieInputValue(actor, die))) return false;
         var halves = die.Halves;
         if (!_dicePool.TrySplit(dieId, new[] { halves.low, halves.high }, modifierIndex)) return false;
-        MarkSkillUsed(actor, skill);
-        CountActualSkillUse(actor);
-        LockCompulsion(actor, skill);
-        actor.status.lastUsedSkill = skill;
-        actor.ResolveActionStatusEffects();
-        _selectedDiceIds.Clear();
-        _pendingDiceSkill = null;
-        _pendingDiceActor = null;
-        RefreshDiceUI();
-        RefreshSkillSlots();
+        if (!BattleEffectLayer.ShowMist(actor, skill, level, halves.low, halves.high))
+            BattlePortraitReaction.Support(actor.view?.displayImage, EffectType.Evasion);
+        GrantBrandShield(actor, die.Forger);
+        FinishStoredDieSkill(actor, skill);
         return true;
     }
 
     private void SplitSelectedDie(BattleCharacter actor, SkillInfo skill, ActionDie die)
     {
         var halves = die.Halves;
-        if (halves.low != halves.high && (die.Modifier != 0 || die.Kind != DieKind.Normal))
+        if (halves.low != halves.high && (die.Modifier != 0 || die.Kind != DieKind.Normal || die.IsForged))
         {
             EnsureDiceUI();
             _diceUI?.ShowSplitDialog(die, index => TrySplitDie(actor, skill, die.Id, index));
@@ -413,7 +443,19 @@ public partial class BattleManager : MonoBehaviour
             if (ally?.status == null || ally.status.currentHp <= 0f || ally.status.GetPassiveEntry(PassiveTrait.HuntingMark) == null) continue;
             _huntMarks.TryGetValue(ally, out var marks);
             var candidates = enemyParty.FindAll(e => e != null && e.status != null && e.status.currentHp > 0f && (marks == null || !marks.Contains(e)));
-            if (candidates.Count > 0) ApplyHuntMark(ally, candidates[UnityEngine.Random.Range(0, candidates.Count)]);
+            if (candidates.Count > 0)
+            {
+                var chosen = candidates[UnityEngine.Random.Range(0, candidates.Count)];
+                ApplyHuntMark(ally, chosen);
+                BattleEffectLayer.Show(CombatStamp.HuntTarget, chosen, Color.white, false);
+            }
+            else if (marks != null)
+            {
+                // Reaffirm existing marks in solo/bloom encounters without applying them twice.
+                foreach (var marked in marks)
+                    if (marked && marked.status.currentHp > 0f && marked.status.GetStatus(EffectType.HuntMark) != null)
+                        BattleEffectLayer.Show(CombatStamp.HuntTarget, marked, Color.white, false);
+            }
         }
     }
 
@@ -421,6 +463,8 @@ public partial class BattleManager : MonoBehaviour
     private void AfterActualSkillFire(BattleCharacter actor, SkillInfo skill, SkillLevelData level, SkillCast cast)
     {
         LockCompulsion(actor, skill);
+        GrantBrandShield(actor, cast?.Forger);
+        CompleteMasterpiece(actor, level);
         AfterSynergySkillFire(actor, skill, level, cast);
         bool isAttack = IsAttackLevel(level);
         if (!isAttack || actor?.status == null) return;
@@ -480,6 +524,11 @@ public partial class BattleManager : MonoBehaviour
 
         if (skill.levels == null || skill.levels.Length == 0) return;
         SkillLevelData level = GetSkillLevel(skill, actor);
+        if (level?.special == SkillSpecial.ForgeDie)
+        {
+            ChooseForgeTarget(actor, skill, die);
+            return;
+        }
         if (level != null && level.special == SkillSpecial.SplitDie)
         {
             SplitSelectedDie(actor, skill, die);
@@ -573,9 +622,19 @@ public partial class BattleManager : MonoBehaviour
         // Sum-type charge uses effect values (on-use bonuses consumed per die); count-type counts dice only.
         var chargeCast = new SkillCast();
         foreach (ActionDie die in inserted)
+        {
+            if (die.IsForged) chargedForgers[(actor, skill)] = die.Forger;
             chargeCast.EffectValues.Add(GetDieEffectValue(actor, die, ConsumeDiceBoost(actor), actor == _arcadiaMaxActor));
+        }
         int contribution = rule.chargeByDiceCount ? values.Count : chargeCast.DiceSum;
-        if (chargeCast.EffectValues.Count > 0) _lastChargeDie[(actor, skill)] = chargeCast.EffectValues[chargeCast.EffectValues.Count - 1];
+        // The serpent carries every contribution, including excess above the charge cap.
+        if (GetSkillLevel(skill, actor)?.special == SkillSpecial.CrawlingSerpent)
+        {
+            _lastChargeDie.TryGetValue((actor, skill), out int runningSum);
+            _lastChargeDie[(actor, skill)] = runningSum + chargeCast.DiceSum;
+        }
+        else if (chargeCast.EffectValues.Count > 0)
+            _lastChargeDie[(actor, skill)] = chargeCast.EffectValues[chargeCast.EffectValues.Count - 1];
         PrimordialManaRules.AfterSkill(actor.status, chargeCast);
         actor.view?.UpdateVisual(actor.status);
         var northValues = new List<int>();
@@ -588,7 +647,8 @@ public partial class BattleManager : MonoBehaviour
         _selectedDiceIds.Clear();
         if (nextCharge >= rule.chargeTarget)
         {
-            var target = targetHandler?.target?.GetComponent<BattleCharacter>();
+            var target = GetSkillLevel(skill, actor)?.special == SkillSpecial.Masterpiece
+                ? actor : targetHandler?.target?.GetComponent<BattleCharacter>();
             if (target != null && FireReadyChargeAt(actor, skill, target)) return true;
         }
         RefreshDiceUI();
@@ -709,7 +769,7 @@ public partial class BattleManager : MonoBehaviour
         int baseNormal = TheLastArk.Managers.TrainManager.OriginNormalDiceRequest(car, balance, _parasiticStacks);
         int archiumExtra = SynergyExtraNormalDice();
         int bannerDice = RelicRules.Has(RelicEffectType.UnityBanner) && SynergyEffects.ActiveSynergyCount() == 0 ? UnityBannerDice : 0;
-        _dicePool.BeginTurn(baseNormal + archiumExtra + bannerDice + ArkDice.ExtraDiceForTurn(_turnCount), ActionDicePool.DefaultFaces, SynergySpecialDice(), TakeCarriedDice());
+        _dicePool.BeginTurn(baseNormal + archiumExtra + bannerDice + MasterpieceDice + ArkDice.ExtraDiceForTurn(_turnCount), ActionDicePool.DefaultFaces, SynergySpecialDice(), TakeCarriedDice());
         if (_dicePool.GeneratedThisTurn > 0) TheLastArk.Battle.BattleSound.Play("dice_roll");
         ApplyArchiumTopBonus();
         int placedNormal = 0;
@@ -750,7 +810,10 @@ public partial class BattleManager : MonoBehaviour
     {
         if (skill?.levels == null || skill.levels.Length == 0) return new DiceInputRule();
         int index = Mathf.Clamp(actor.status.SkillLevelIndex, 0, skill.levels.Length - 1);
-        return SkillStageRules.DiceRule(skill.levels[index], actor.status);
+        var level = skill.levels[index];
+        if (level?.special == SkillSpecial.Execution || level?.special == SkillSpecial.SoulAltar)
+            return GetSkillLevel(skill, actor).diceInput;
+        return SkillStageRules.DiceRule(level, actor.status);
     }
 
     private bool TryGetSelectedDice(BattleCharacter actor, DiceInputRule rule, out List<int> values)
@@ -798,12 +861,16 @@ public partial class BattleManager : MonoBehaviour
     private bool TryCommitDiceSkill(BattleCharacter actor, SkillInfo skill)
     {
         if (!CanUseDiceSkill(actor, skill)) return false;
+        var special = GetSkillLevel(skill, actor)?.special;
+        if (special == SkillSpecial.ForgeDie || special == SkillSpecial.SoulAltar) return false;
         DiceInputRule rule = GetDiceRule(skill, actor);
         if (rule.IsCharge)
         {
             if (!IsChargeReady(actor, skill)) return false;
             // Each charged fire counts toward its authored per-turn limit.
             _pendingCast = BuildCast(actor, skill, new List<ActionDie>());
+            if (chargedForgers.TryGetValue((actor, skill), out var forger)) _pendingCast.Forger = forger;
+            chargedForgers.Remove((actor, skill));
             _diceCharge.Remove((actor, skill));
             if (GetSkillLevel(skill, actor).chargeUsesLastDie && _lastChargeDie.TryGetValue((actor, skill), out int lastDie))
                 _pendingCast.EffectValues.Add(lastDie);
@@ -893,6 +960,7 @@ public partial class BattleManager : MonoBehaviour
     public void InitializeAP()
     {
         Debug.Log("[Battle] InitializeAP() 호출 - 전투 시작.");
+        EnemyGoldEarned = 0;
         if (UsesDice)
         {
             currentAP = 0;
@@ -1008,6 +1076,13 @@ public partial class BattleManager : MonoBehaviour
 
         OnBattleStartRelics();
         OnBattleStartEquipment();
+        foreach (var ally in playerParty)
+        {
+            if (!ally) continue;
+            ally.EternityUsed = false;
+            ally.LedgerTriggers = 0;
+            GladiatorRules.StartDuel(ally, enemyParty);
+        }
 
         // [적응형 보호막 생성기] 전투 시작 시 모든 아군이 잃은 체력의 20%만큼 1턴간 보호막 생성
         if (TheLastArk.Managers.TrainManager.IsInitialized &&
@@ -1127,6 +1202,8 @@ public partial class BattleManager : MonoBehaviour
             _turnClock?.SetPhase(next == BattlePhase.PlayerTurn);
         UpdateTurnEndButtonState();
         if (_diceUI != null) _diceUI.Refresh(_dicePool, _selectedDiceIds, DicePreviewHint());
+        if (next == BattlePhase.PlayerTurn) TheLastArk.Battle.BattleSound.Play("turn_player");
+        else if (next == BattlePhase.EnemyTurn) TheLastArk.Battle.BattleSound.Play("turn_enemy");
 
         switch (next)
         {
@@ -1156,6 +1233,11 @@ public partial class BattleManager : MonoBehaviour
     public void SelectSkill(SkillInfo skill, BattleCharacter actor)
     {
         if (!IsPlayerTurn) return;
+        if (!UsesDice && NonDiceUnavailableReason(actor, skill) is string reason)
+        {
+            Notify(reason, Color.yellow);
+            return;
+        }
         string panicReason = GetPanicSkillUnavailableReason(actor, skill);
         if (panicReason != null)
         {
@@ -1191,6 +1273,16 @@ public partial class BattleManager : MonoBehaviour
             if (!TryGetSelectedDice(actor, rule, out _))
             {
                 Notify($"주사위를 선택하세요: {rule.Describe()}", Color.yellow);
+                return;
+            }
+            else if (GetSkillLevel(skill, actor)?.special == SkillSpecial.SoulAltar)
+            {
+                ChooseAltar(actor, skill, SelectedDice());
+                return;
+            }
+            else if (GetSkillLevel(skill, actor)?.special == SkillSpecial.ForgeDie)
+            {
+                ChooseForgeTarget(actor, skill, _dicePool.Find(_selectedDiceIds[0]));
                 return;
             }
             else if (GetSkillLevel(skill, actor)?.special == SkillSpecial.SplitDie)
@@ -1297,9 +1389,9 @@ public partial class BattleManager : MonoBehaviour
             Notify("[피로] 같은 스킬을 연속으로 사용할 수 없습니다.", Color.red);
             return;
         }
-        if (!UsesDice && IsFieldUsedUp(actor, skill))
+        if (!UsesDice && NonDiceUnavailableReason(actor, skill) is string reason)
         {
-            Notify(DiceReasonUsed, Color.yellow);
+            Notify(reason, Color.yellow);
             return;
         }
         SkillLevelData levelData = GetSkillLevel(skill, actor);
@@ -1328,7 +1420,7 @@ public partial class BattleManager : MonoBehaviour
         // [색욕] 매혹된 캐릭터 직접 조종 제한
         if (_sinState.charmedCharacters != null && _sinState.charmedCharacters.Contains(actor))
         {
-            Notify($"[매혹] {actor.characterName}(은)는 매혹되어 이번 턴에 직접 조종할 수 없습니다!", Color.magenta);
+            Notify($"[매혹] {TheLastArk.UI.KoreanTextUtility.EunNeun(actor.characterName)} 매혹되어 이번 턴 직접 조종할 수 없습니다.", Color.magenta);
             if (!SkillFirstTargeting) _selection.Clear();
             return;
         }
@@ -1432,7 +1524,7 @@ public partial class BattleManager : MonoBehaviour
                 _nextTurnLockedAP = needed;
                 _overloadedThisTurn = true;
                 currentAP += needed;
-                Notify($"[과부하 모듈] 다음 턴 행동력 {needed}를 미리 사용합니다! (다음 턴 {needed} 잠김)", Color.yellow);
+                Notify($"[과부하 모듈] 다음 턴 행동력 {TheLastArk.UI.KoreanTextUtility.EulReul(needed.ToString())} 미리 사용합니다. (다음 턴 {needed} 잠김)", Color.yellow);
             }
             else
             {
@@ -1442,7 +1534,8 @@ public partial class BattleManager : MonoBehaviour
         }
 
         currentAP -= cost;
-        if (AuthoredLevel(skill, actor)?.special == SkillSpecial.ElectromagneticField) MarkSkillUsed(actor, skill);
+        if (AuthoredLevel(skill, actor)?.special == SkillSpecial.ElectromagneticField
+            || AuthoredLevel(skill, actor)?.special == SkillSpecial.Tackle) MarkSkillUsed(actor, skill);
         UpdateAPUI();
         }
 
@@ -1458,7 +1551,7 @@ public partial class BattleManager : MonoBehaviour
                 var victim = livingAllies[UnityEngine.Random.Range(0, livingAllies.Count)];
                 victim.TakeMentalDamage(6f);
                 if (victim.view != null) victim.view.UpdateVisual(victim.status);
-                Notify($"[오만의 죄] 스킬 사용으로 {victim.characterName} 정신력 -6 감소!", Color.magenta);
+                Notify($"[오만의 죄] 스킬 사용으로 {victim.characterName} 정신력 6 감소", Color.magenta);
             }
         }
 
@@ -1743,6 +1836,7 @@ public partial class BattleManager : MonoBehaviour
         }
         if (UsesDice)
         {
+            _diceUI?.CloseSplitDialog();
             _selectedDiceIds.Clear();
             _pendingDiceSkill = null;
             _pendingDiceActor = null;
@@ -1783,7 +1877,7 @@ public partial class BattleManager : MonoBehaviour
                     if (a.view != null) a.view.UpdateVisual(a.status);
                 }
             }
-            Notify("[죽음] 턴 종료로 모든 아군 체력/정신력 -4 감소", Color.black);
+            Notify("[죽음] 턴 종료로 모든 아군 체력·정신력 4 감소", new Color(0.85f, 0.45f, 0.9f));
         }
 
         // [악마 계약] 턴 종료 시 지속 효과 처리
@@ -1797,7 +1891,7 @@ public partial class BattleManager : MonoBehaviour
                     if (a.view != null) a.view.UpdateVisual(a.status);
                 }
             }
-            Notify("[악마 계약] 턴 종료로 모든 아군 정신력 -6 감소", Color.red);
+            Notify("[악마 계약] 턴 종료로 모든 아군 정신력 6 감소", Color.red);
         }
         else if (_arcanaState.activeDevilContract == TheLastArk.Battle.DevilContractType.Option3_EveryTurnAP_GainDebuffs)
         {
@@ -1808,7 +1902,7 @@ public partial class BattleManager : MonoBehaviour
                     a.status.ApplyStatusEffect(EffectType.Bleed, 1f, 2);
                 }
             }
-            Notify("[악마 계약] 턴 종료로 모든 아군 약화/취약 획득", Color.red);
+            Notify("[악마 계약] 턴 종료로 모든 아군 출혈 1 부여", Color.red);
         }
 
         // [황제] 다음 턴 스킬 밴 목록 갱신 및 턴 플래그 리셋
@@ -1823,7 +1917,7 @@ public partial class BattleManager : MonoBehaviour
                 bool hasMartyr = TheLastArk.Managers.TrainManager.IsInitialized && TheLastArk.Managers.TrainManager.Instance.nexusCar != null && TheLastArk.Managers.TrainManager.Instance.nexusCar.HasPartEffect(TrainPartEffectType.SinMartyrVow);
                 bool hasGevil = TheLastArk.Managers.TrainManager.IsInitialized && TheLastArk.Managers.TrainManager.Instance.nexusCar != null && TheLastArk.Managers.TrainManager.Instance.nexusCar.HasPartEffect(TrainPartEffectType.SinGreaterEvil);
                 _sinState.pendingGluttonyPenaltyNextTurn = hasMartyr ? 9 : (hasGevil ? 6 : 3);
-                Notify($"[식탐의 죄] 적 미처치로 다음 턴 행동력 -{_sinState.pendingGluttonyPenaltyNextTurn} 감소 예정", Color.red);
+                Notify($"[식탐의 죄] 적 미처치로 다음 턴 행동력 {_sinState.pendingGluttonyPenaltyNextTurn} 감소 예정", Color.red);
             }
         }
 
@@ -1883,6 +1977,7 @@ public partial class BattleManager : MonoBehaviour
     private void OnEnterPlayerTurn()
     {
         RemoveOwnerPhaseEffects(playerParty);
+        foreach (var ally in playerParty) GladiatorRules.StartTurn(ally, _turnCount - 1);
         CapacitorRules.OnTurnStart(playerParty);
         ResetSynergyTurnState();
         ResetRelicTurnState();
@@ -2058,7 +2153,7 @@ public partial class BattleManager : MonoBehaviour
                 {
                     a.status.ApplyStatusEffect(EffectType.Shield, 1f, 1);
                 }
-                Notify("[여사제] 모든 아군에게 보호(방어막) 1 부여!", Color.cyan);
+                Notify("[여사제] 모든 아군에게 보호막 1 부여", Color.cyan);
                 break;
 
             case TarotCardType.Lovers:
@@ -2095,12 +2190,12 @@ public partial class BattleManager : MonoBehaviour
                 {
                     e.status.ApplyStatusEffect(EffectType.Bleed, 3f, 3);
                 }
-                Notify("[정의] 모든 적에게 약화 3 / 취약 3(출혈) 부여!", Color.cyan);
+                Notify("[정의] 모든 적에게 출혈 3 부여", Color.cyan);
                 break;
 
             case TarotCardType.Hierophant:
                 _arcanaState.isHierophantActiveThisTurn = true;
-                Notify("[교황] 비용 3 이상인 스킬들의 비용이 -1 감소합니다!", Color.yellow);
+                Notify("[교황] 비용 3 이상 스킬의 비용이 1 감소합니다.", Color.yellow);
                 break;
 
             case TarotCardType.HangedMan:
@@ -2135,7 +2230,7 @@ public partial class BattleManager : MonoBehaviour
 
             case TarotCardType.Death:
                 _arcanaState.isDeathPendingThisTurn = true;
-                Notify("[죽음] 막대한 AP 획득! (턴 종료 시 모든 아군 체력/정신력 -4 감소)", Color.black);
+                Notify("[죽음] 행동력 획득 · 턴 종료 시 모든 아군 체력·정신력 4 감소", new Color(0.85f, 0.45f, 0.9f));
                 break;
 
             case TarotCardType.Devil:
@@ -2222,7 +2317,7 @@ public partial class BattleManager : MonoBehaviour
         {
             currentAP = Mathf.Max(1, currentAP - _sinState.pendingGluttonyPenaltyNextTurn);
             UpdateAPUI();
-            Notify($"<color=#FF5555>[식탐 페널티] 이전 턴 적 미처치로 행동력 -{_sinState.pendingGluttonyPenaltyNextTurn} 감소</color>", Color.red);
+            Notify($"<color=#FF5555>[식탐 페널티] 이전 턴 적 미처치로 행동력 {_sinState.pendingGluttonyPenaltyNextTurn} 감소</color>", Color.red);
             _sinState.pendingGluttonyPenaltyNextTurn = 0;
         }
 
@@ -2272,7 +2367,7 @@ public partial class BattleManager : MonoBehaviour
                     e.status.ApplyStatusEffect(EffectType.Bleed, wrathBuff, 2);
                     if (e.view != null) e.view.UpdateVisual(e.status);
                 }
-                Notify($"[분노의 죄] 모든 아군과 적에게 힘 +{wrathBuff}, 취약 +{wrathBuff} 동시 부여!", Color.red);
+                Notify($"[분노의 죄] 모든 아군과 적에게 공격력 +{wrathBuff}, 출혈 +{wrathBuff} 부여", Color.red);
                 break;
 
             case SinType.Envy:
@@ -2308,6 +2403,8 @@ public partial class BattleManager : MonoBehaviour
     private void CastAutomaticPartySkill(BattleCharacter actor, SkillInfo skill, BattleCharacter target)
     {
         var level = AuthoredLevel(skill, actor);
+        if (level?.special == SkillSpecial.ForgeDie || level?.special == SkillSpecial.Masterpiece || level?.special == SkillSpecial.SoulAltar
+            || WhisperCultRules.UnavailableReason(actor, level) != null) return;
         if (level?.special == SkillSpecial.ElectromagneticField)
         {
             if (IsSkillUsedUp(actor, skill)) return;
@@ -2406,7 +2503,7 @@ public partial class BattleManager : MonoBehaviour
         float actualDrain = highestEnemy.ReceiveDamage(drainAmount, lowestAlly, DamageType.True);
         lowestAlly.ReceiveHeal(actualDrain, lowestAlly);
 
-        Notify($"[순교자 질투] {lowestAlly.characterName}이(가) {highestEnemy.characterName}의 체력 {actualDrain:F0} 강탈!", Color.green);
+        Notify($"[순교자 질투] {TheLastArk.UI.KoreanTextUtility.IGa(lowestAlly.characterName)} {highestEnemy.characterName}의 체력 {actualDrain:F0} 강탈", Color.green);
     }
 
     private void ExecuteEnvyBuffCopy(List<BattleCharacter> livingAllies, List<BattleCharacter> livingEnemies, bool greaterEvil)
@@ -2514,6 +2611,7 @@ public partial class BattleManager : MonoBehaviour
     private void ApplyPlayerTurnStartAP()
     {
         _diceSkillUses.Clear();
+        foreach (var ally in playerParty) if (ally) ally.LedgerTriggers = 0;
         if (UsesDice)
         {
             BeginOriginDiceTurn();
@@ -2709,6 +2807,8 @@ public partial class BattleManager : MonoBehaviour
     {
         _diceCharge.Clear();
         _lastChargeDie.Clear();
+        chargedForgers.Clear();
+        MasterpieceDice = 0;
         _parasiticStacks = 0;
         _carriedDice.Clear();
         _blueTowerSkills.Clear();
@@ -2742,10 +2842,13 @@ public partial class BattleManager : MonoBehaviour
         {
             if (playerWin)
             {
-                BattleResultUIManager.Instance.ShowVictoryScreen(
+                // The boss node ends the run: rewards first, then the run-clear summary instead of the map.
+                bool runClear = Application.isPlaying && RunManager.Instance.CurrentNode != null
+                    && RunManager.Instance.CurrentNode.nodeType == NodeType.Boss;
+                SceneFader.Transition(() => BattleResultUIManager.Instance?.ShowVictoryScreen(
                     RunManager.Instance.CurrentEncounterPool,
                     VictoryGold,
-                    LoadMapScene);
+                    runClear ? (System.Action)ShowRunClearScreen : LoadMapScene));
             }
             else
                 BattleResultUIManager.Instance.ShowDefeatScreen(LoadMapScene);
@@ -2771,9 +2874,27 @@ public partial class BattleManager : MonoBehaviour
     private void ShowRunClearScreen()
     {
         MapNode node = RunManager.Instance.CurrentNode;
-        int gold = ResourceManager.Instance != null ? ResourceManager.Instance.Gold : 0;
-        int memory = TheLastArk.Run.ArkProgression.SettleRun();
-        BattleResultUIManager.Instance.ShowRunClearScreen(node != null ? node.floor : 0, gold, memory, LoadMainMenuAfterRun);
+        var progress = TheLastArk.Run.ArkProgression.Data;
+        var config = ArkProgressionConfig.Load();
+        var summary = new RunClearSummary
+        {
+            floor = node != null ? node.floor : 0,
+            gold = ResourceManager.Instance != null ? ResourceManager.Instance.Gold : 0,
+            normalWins = progress.normalWins,
+            eliteWins = progress.eliteWins,
+            bossWins = progress.bossWins,
+            // Same per-line formula as ArkProgressData.Settle; the total below is the settled amount.
+            floorMemory = Mathf.Max(0, progress.furthestFloor - 1) * Mathf.Max(0, config.memoryPerFloor),
+            normalMemory = progress.normalWins * Mathf.Max(0, config.memoryPerBattle),
+            eliteMemory = progress.eliteWins * Mathf.Max(0, config.memoryPerElite),
+            bossMemory = progress.bossWins * Mathf.Max(0, config.memoryPerBoss),
+            bonusMemory = (progress.normalWins + progress.eliteWins + progress.bossWins) * Mathf.Max(0, progress.victoryMemoryBonus),
+            memoryBefore = progress.memory,
+        };
+        foreach (BattleCharacter ally in playerParty)
+            if (ally?.status != null) summary.crew.Add(ally.status);
+        summary.memoryEarned = TheLastArk.Run.ArkProgression.SettleRun();
+        BattleResultUIManager.Instance.ShowRunClearScreen(summary, LoadMainMenuAfterRun);
     }
 
     private void LoadMainMenuAfterRun()
@@ -2781,13 +2902,13 @@ public partial class BattleManager : MonoBehaviour
         // Drop the finished map so nothing resumes it; a new game resets the rest of the run state.
         RunManager.Instance.CurrentMap = null;
         RunManager.Instance.CurrentNode = null;
-        UnityEngine.SceneManagement.SceneManager.LoadScene(MainMenuSceneName);
+        SceneFader.LoadScene(MainMenuSceneName);
     }
 
     private void LoadMapScene()
     {
         Debug.Log($"[Battle] {MapSceneName}으로 이동합니다.");
-        UnityEngine.SceneManagement.SceneManager.LoadScene(MapSceneName);
+        SceneFader.LoadScene(MapSceneName);
     }
 
     public void UpdateAPUI()

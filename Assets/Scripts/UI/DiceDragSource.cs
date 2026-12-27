@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
@@ -10,6 +10,9 @@ namespace TheLastArk.UI
         private RectTransform _ghost;
         private CanvasGroup _group;
         private Image _image;
+        private RawImage _fang;
+        private GameObject _hover;
+        private static Texture2D fangMark;
 
         public int DieId { get; private set; }
         public static int HeldDieId { get; private set; } = -1;
@@ -54,6 +57,7 @@ namespace TheLastArk.UI
         {
             if (!enabled || _canvas == null || _image == null) return;
             OnPointerDown(eventData);
+            TheLastArk.Battle.BattleSound.Play("dice_pick");
             var preview = new GameObject("DraggedDie", typeof(RectTransform), typeof(Image), typeof(Canvas));
             preview.transform.SetParent(_canvas, false);
             var overlay = preview.GetComponent<Canvas>();
@@ -75,22 +79,39 @@ namespace TheLastArk.UI
             if (RectTransformUtility.ScreenPointToLocalPointInRectangle(
                 _canvas, eventData.position, eventData.pressEventCamera, out Vector2 position))
                 _ghost.anchoredPosition = position;
+            var hit = eventData.pointerCurrentRaycast.gameObject;
+            if (_hover == hit) return;
+            _hover = hit;
+            bool show = hit && hit.GetComponentInParent<global::UI.SkillSlotUI>()?.HasFangPreview == true;
+            if (show && !_fang)
+            {
+                if (!fangMark) fangMark = Resources.Load<Texture2D>("Effects/CeresFangs");
+                var badge = new GameObject("Ceres fang", typeof(RectTransform), typeof(RawImage));
+                _fang = badge.GetComponent<RawImage>();
+                _fang.raycastTarget = false;
+                _fang.rectTransform.SetParent(_ghost, false);
+                _fang.rectTransform.anchoredPosition = new Vector2(28f, 28f);
+                _fang.rectTransform.sizeDelta = Vector2.one * 58f;
+                _fang.texture = fangMark;
+            }
+            if (_fang) _fang.enabled = show && fangMark;
         }
 
         public void OnEndDrag(PointerEventData eventData)
         {
+            ClearDrag();
+        }
+
+        private void ClearDrag()
+        {
+            _hover = null;
+            _fang = null;
             Release();
             if (_group != null) _group.blocksRaycasts = true;
             if (_ghost != null) Destroy(_ghost.gameObject);
             _ghost = null;
         }
 
-        private void OnDisable()
-        {
-            Release();
-            if (_group != null) _group.blocksRaycasts = true;
-            if (_ghost != null) Destroy(_ghost.gameObject);
-            _ghost = null;
-        }
+        private void OnDisable() => ClearDrag();
     }
 }

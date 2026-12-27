@@ -15,6 +15,7 @@ namespace TheLastArk.UI
         private RectTransform canvas;
         private RectTransform commandTray;
         private RectTransform commandCanvas;
+        private RectTransform synergyColumn;
         private int previousHash;
         private readonly List<CharacterView> visible = new List<CharacterView>(4);
         public IReadOnlyList<EnemyBattleCharacter> Slots => slots;
@@ -32,6 +33,7 @@ namespace TheLastArk.UI
                 if (controls != null) controls.sortingOrder = Mathf.Max(controls.sortingOrder, order + 30);
                 commandTray = battleTray;
                 commandCanvas = battleTray != null ? battleTray.GetComponentInParent<Canvas>()?.rootCanvas.transform as RectTransform : null;
+                synergyColumn = commandCanvas != null ? commandCanvas.Find("ExplorationHUD/SynergyUIBar") as RectTransform : null;
             }
             Refresh();
         }
@@ -57,6 +59,9 @@ namespace TheLastArk.UI
                 }
             }
             if (hash == previousHash) return;
+            // A hit can add debuffs during a camera push. Fit only after normal field scale
+            // is restored, otherwise the zoom is baked into the enemy's resting size.
+            if (canvas.TryGetComponent<TheLastArk.Skills.AegisChargeCamera>(out var push) && push.isActiveAndEnabled) return;
             previousHash = hash;
             Refresh();
         }
@@ -105,6 +110,12 @@ namespace TheLastArk.UI
                 ? Mathf.Max(FrontBaseline, (commandTray.anchoredPosition.y + commandTray.rect.height * commandTray.localScale.y + 68f) / commandCanvas.rect.height)
                 : FrontBaseline;
             float floorOffset = front - FrontBaseline;
+            float rightEdge = canvas.rect.xMin + canvas.rect.width * RightBoundary;
+            if (synergyColumn != null && commandCanvas.rect.width > 0)
+            {
+                float reserved = synergyColumn.rect.width - synergyColumn.anchoredPosition.x + 10f;
+                rightEdge = canvas.rect.xMax - canvas.rect.width * reserved / commandCanvas.rect.width;
+            }
             for (int i = 0; i < visible.Count; i++)
             {
                 var view = visible[i];
@@ -141,8 +152,10 @@ namespace TheLastArk.UI
                 float y = canvas.rect.yMin + canvas.rect.height * baseline - view.IllustrationBaseline * sy;
                 // Authored sprite offsets must not move artwork into the combat controls.
                 bounds = view.IllustrationBounds;
+                float rightExtent = synergyColumn != null
+                    ? Mathf.Max(bounds.xMax, bounds.center.x + EnemyIntentUI.PanelWidth * .5f) : bounds.xMax;
                 x = Mathf.Clamp(x, canvas.rect.xMin + canvas.rect.width * LeftBoundary - bounds.xMin * sx,
-                    canvas.rect.xMin + canvas.rect.width * RightBoundary - bounds.xMax * sx);
+                    rightEdge - rightExtent * sx);
                 y = Mathf.Clamp(y, canvas.rect.yMin + canvas.rect.height * front - bounds.yMin * sy,
                     canvas.rect.yMin + canvas.rect.height * HudCeiling - (bounds.yMax + view.EnemyHUDHeight) * sy);
                 view.transform.position = canvas.TransformPoint(new Vector3(x, y, 0f));

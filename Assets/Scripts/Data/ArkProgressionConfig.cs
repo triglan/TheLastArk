@@ -76,7 +76,7 @@ namespace TheLastArk.Data
             Node("relic_trace", "유물의 단서", "전투 승리마다 정산할 기억 +1.\n일반·정예·보스 전투에 모두 적용됩니다.", ArkNodeKind.VictoryMemory, .76f,.44f, new[]{60}, "유산의 별자리", "provisions"),
             Node(RelicNode, "잊힌 유물", "캐릭터 선택 화면의 유물 소환을 해금합니다.\n소환한 유물 하나와 함께 여정을 시작할 수 있습니다.", ArkNodeKind.RelicSummon, .90f,.50f, new[]{100}, "유산의 별자리", "relic_trace", true),
             Node("train_trace", "잃어버린 도면", "전투 승리마다 정산할 기억 +1.\n유물의 단서와 중첩됩니다.", ArkNodeKind.VictoryMemory, .73f,.28f, new[]{60}, "유산의 별자리", "provisions"),
-            Node(TrainNode, "방주의 설계", "캐릭터 선택 화면에 열차 편성·커스텀 메뉴가 나타납니다.", ArkNodeKind.TrainCustomization, .89f,.20f, new[]{120}, "유산의 별자리", "train_trace", true),
+            Node(TrainNode, "방주의 설계", "승무원 선택 화면에 기차 편성·커스텀 메뉴가 나타납니다.", ArkNodeKind.TrainCustomization, .89f,.20f, new[]{120}, "유산의 별자리", "train_trace", true),
 
             Node("crew_signal", "먼 곳의 신호", "단계마다 시작 골드 +5, 최대 +25.\n준비를 마치면 세 인연의 항로가 열립니다.", ArkNodeKind.StartingGold, .37f,.35f, new[]{30,50,75,105,140}, "인연의 별자리", amount:5),
             Node("crew_path_1", "개척자의 항로", "단계마다 리더의 공격력 +1, 최대 +3.\n길을 직접 열어 나가는 이들의 기억입니다.", ArkNodeKind.LeaderAttack, .24f,.34f, new[]{120,200,300}, "인연의 별자리", "crew_signal"),

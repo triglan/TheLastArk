@@ -79,8 +79,9 @@ public class DoomsayerSkillTests
     {
         var skill = numen.status.origin.activeSkills[0];
         var describe = typeof(TheLastArk.UI.SkillTooltipUI).GetMethod("DescribeLevel", BindingFlags.Static | BindingFlags.NonPublic);
-        string Describe(BattleCharacter actor) => (string)describe.Invoke(null, new object[] { Level(0), skill, actor });
-        StringAssert.Contains("(주문력 80% + 눈금)", Describe(null));
+        string Describe(BattleCharacter actor) => System.Text.RegularExpressions.Regex.Replace(
+            (string)describe.Invoke(null, new object[] { Level(0), skill, actor }), "<[^>]+>", "");
+        StringAssert.Contains("80%", Describe(null));
 
         var rolls = new Queue<int>(new[] { 2, 4 });
         var pool = new ActionDicePool(faces => rolls.Dequeue());
@@ -90,7 +91,8 @@ public class DoomsayerSkillTests
         var range = battle.PreviewSkillDice(numen, skill);
         Assert.AreEqual(new Vector2Int(2, 4), range);
         int low = Mathf.FloorToInt(numen.status.FinalSpellPower * .8f + 2.0001f);
-        StringAssert.Contains(low + "~" + (low + 2) + "의 정신 피해", Describe(numen));
+        StringAssert.Contains("80%", Describe(numen));
+        StringAssert.DoesNotContain("~", Describe(numen));
         typeof(BattleManager).GetField("_pendingDiceActor", flags).SetValue(battle, numen);
         typeof(BattleManager).GetField("_pendingDiceSkill", flags).SetValue(battle, skill);
         ((List<int>)typeof(BattleManager).GetField("_selectedDiceIds", flags).GetValue(battle)).Add(pool.Dice[1].Id);
@@ -100,6 +102,7 @@ public class DoomsayerSkillTests
         float before = first.status.currentMental;
         Use(0, 4);
         StringAssert.Contains((before - first.status.currentMental) + "의 정신 피해", preview);
+        StringAssert.Contains("계수", preview);
     }
 
     [Test]

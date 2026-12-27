@@ -215,7 +215,13 @@ namespace TheLastArk.Battle
                 bool keepsModifier = i == modifierIndex;
                 var part = new ActionDie(nextId++, die.Faces, keepsModifier ? values[i] - die.Modifier : values[i], die.IsSpecial);
                 // The chosen result inherits the modifier and the die type (e.g. 북방); the others are plain.
-                if (keepsModifier) { part.Modifier = die.Modifier; part.Kind = die.Kind; part.HasFixedRoll = die.HasFixedRoll; }
+                if (keepsModifier)
+                {
+                    part.Modifier = die.Modifier;
+                    part.Kind = die.Kind;
+                    part.HasFixedRoll = die.HasFixedRoll;
+                    part.Forger = die.Forger;
+                }
                 dice.Insert(index + i, part);
             }
             GeneratedThisTurn += values.Count;

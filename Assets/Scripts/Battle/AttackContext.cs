@@ -56,6 +56,11 @@ namespace TheLastArk.Battle
             return context;
         }
 
+        // Keep the same guard, taunt and response records for both strikes without
+        // exposing this attack to unrelated damage while the animation advances.
+        internal void Suspend() => Active.Pop();
+        internal void Resume() => Active.Push(this);
+
         /// <summary>Inside a pattern scope, each action sets its own primary target; the taunt lock restarts.</summary>
         public void Retarget(BattleCharacter primary, TargetType targetType)
         {

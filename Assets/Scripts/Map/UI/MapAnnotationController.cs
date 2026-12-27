@@ -57,12 +57,12 @@ public class MapAnnotationController : MonoBehaviour
         }
     }
 
-    public void Initialize(ScrollRect mapScroll, MapData mapData)
+    public void Initialize(ScrollRect mapScroll, MapData mapData, bool readOnly = false)
     {
         EndGesture();
         scroll = mapScroll;
         data = mapData;
-        if (data.annotations == null) data.annotations = new List<MapAnnotationStroke>();
+        if (!readOnly && data.annotations == null) data.annotations = new List<MapAnnotationStroke>();
         if (layer != null) { layer.gameObject.SetActive(false); MapManager.SafeDestroy(layer.gameObject); }
         graphics.Clear();
         var obj = new GameObject("MapAnnotations", typeof(RectTransform));
@@ -71,8 +71,12 @@ public class MapAnnotationController : MonoBehaviour
         layer.anchorMin = Vector2.zero;
         layer.anchorMax = Vector2.one;
         layer.offsetMin = layer.offsetMax = Vector2.zero;
-        foreach (var stroke in data.annotations)
-            if (IsValid(stroke) && !graphics.ContainsKey(stroke.id)) CreateGraphic(stroke);
+        if (data.annotations != null)
+            foreach (var stroke in data.annotations)
+                if (IsValid(stroke) && !graphics.ContainsKey(stroke.id)) CreateGraphic(stroke);
+        enabled = !readOnly;
+        if (toolbar != null) toolbar.gameObject.SetActive(!readOnly);
+        if (readOnly) return;
         if (toolbar == null)
         {
             var tools = new GameObject("MapDrawingTools", typeof(RectTransform));

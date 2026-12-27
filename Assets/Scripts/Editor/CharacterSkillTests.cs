@@ -7,8 +7,8 @@ using TheLastArk.Managers;
 using TheLastArk.Skills;
 using UnityEngine;
 
-/// <summary>Stage-4 character skills, driven by the real 알렉스·이지스·카에데·세레스 assets.</summary>
-public class CharacterSkillTests
+/// <summary>Player skills exercised with the same character assets used by battles.</summary>
+public partial class CharacterSkillTests
 {
     private const BindingFlags Private = BindingFlags.NonPublic | BindingFlags.Instance;
     private const string Alex = "Temp_Data", Aegis = "Guardian_Data", Kaede = "Assassin_Data", Ceres = "Pathfinder_Data";
@@ -112,6 +112,251 @@ public class CharacterSkillTests
     }
 
     private bool Accepts(BattleCharacter hero, string skillName, int value) => Level(hero, skillName).diceInput.AcceptsValue(value);
+
+    private const string Smith = "Forgemaster_Data", Gladiator = "Gladiator_Data";
+
+    [Test]
+    public void ForgeRequiresTwoAvailableDiceAndOnlySpendsTheMaterial()
+    {
+        var smith = Hero(Smith);
+        var forge = Skill(smith, "단조");
+        var pool = Dice(1, 6);
+        pool.SetLocked(1, true);
+        Assert.IsFalse(_battle.CanUseDiceSkill(smith, forge));
+        Assert.IsFalse(_battle.TryForgeDie(smith, forge, 0, 1));
+        pool.SetLocked(1, false);
+        Assert.IsFalse(_battle.TryForgeDie(smith, forge, 1, 1));
+        Assert.AreEqual(2, pool.Dice.Count);
+        Assert.IsTrue(_battle.TryForgeDie(smith, forge, 0, 1));
+        Assert.AreEqual(1, pool.Dice.Count);
+        Assert.AreEqual(12, pool.Find(1).Value);
+        Assert.IsTrue(pool.Find(1).IsForged);
+        Assert.IsFalse(Accepts(smith, "불씨 두드리기", 12));
+        Assert.IsTrue(new DiceInputRule { condition = DiceCondition.AtLeast, value = 6 }.AcceptsValue(12));
+        Assert.IsFalse(new DiceInputRule { condition = DiceCondition.Exact, value = 6 }.AcceptsValue(12));
+        pool.AddFixedDie(6, 1);
+        Assert.IsFalse(_battle.TryForgeDie(smith, forge, 2, 1));
+    }
+
+    [TestCase(false, 23f, 0f)]
+    [TestCase(true, 26f, 3f)]
+    public void ForgedDieEnhancesAlliedDamageHealingAndShields(bool bloom, float result, float bonusShield)
+    {
+        var smith = Hero(Smith, 2, bloom);
+        var ally = Hero(Alex);
+        var enemy = Enemy(1000);
+        var pool = Dice(1, 1, 3);
+        var forge = Skill(smith, "단조");
+        Assert.IsTrue(_battle.TryForgeDie(smith, forge, 0, 2));
+        Assert.AreEqual(7, pool.Find(2).Value);
+        Assert.IsTrue(_battle.TryForgeDie(smith, forge, 1, 2));
+        Assert.AreEqual(17, pool.Find(2).Value);
+        var attack = Level(ally, "가르기");
+        attack.diceInput = new DiceInputRule();
+        attack.effects = new List<EffectEntry> {
+            new EffectEntry { type = EffectType.Damage, fixedValue = 20, multiplier = 0 },
+            new EffectEntry { type = EffectType.Heal, fixedValue = 20, multiplier = 0, targetScope = EffectTargetScope.Self },
+            new EffectEntry { type = EffectType.Shield, fixedValue = 20, multiplier = 0, targetScope = EffectTargetScope.Self }
+        };
+        ally.status.origin.passiveSkill.passiveTrait = PassiveTrait.None;
+        ally.status.currentHp = 1;
+        Fire(ally, "가르기", enemy, 2);
+        Assert.AreEqual(1000 - result, enemy.status.currentHp);
+        Assert.AreEqual(1 + result, ally.status.currentHp);
+        Assert.AreEqual(result + bonusShield, ally.status.GetStatusValue(EffectType.Shield));
+    }
+
+    [Test]
+    public void ForgemasterUpgradesScaleEmbersAndSharpenEvenUnderLethargy()
+    {
+        var smith = Hero(Smith, 2);
+        var enemy = Enemy();
+        var pool = Dice(1, 2, 6, 3);
+        smith.status.panic.Begin(PanicType.Lethargy);
+        var forge = Skill(smith, "단조");
+        Assert.IsTrue(_battle.TryForgeDie(smith, forge, 0, 2));
+        Assert.IsTrue(_battle.TryForgeDie(smith, forge, 1, 2));
+        Assert.AreEqual(18, pool.Find(2).Value);
+        Assert.IsFalse(_battle.CanUseDiceSkill(smith, Skill(smith, "불씨 두드리기")));
+        Assert.IsTrue(_battle.CanUseDiceSkill(smith, Skill(smith, "걸작")));
+        Fire(smith, "날 벼리기", smith, 2);
+        Assert.AreEqual(11, smith.status.GetStatusValue(EffectType.Strength));
+        Assert.AreEqual(11, smith.status.GetStatusValue(EffectType.Amplification));
+        NewTurn();
+        Dice(3);
+        smith.status.panic.Clear();
+        Fire(smith, "불씨 두드리기", enemy, 0);
+        Assert.AreEqual(88, enemy.status.currentHp);
+        Assert.AreEqual(1, enemy.status.GetStatusValue(EffectType.Vulnerable));
+    }
+
+    [Test]
+    public void MaximumForgeKeepsAllEighteenPipsOnUpgradedCleave()
+    {
+        var smith = Hero(Smith, 2, true);
+        var alex = Hero(Alex, 2);
+        var enemy = Enemy();
+        var pool = Dice(1, 2, 6);
+        var forge = Skill(smith, "단조");
+        Assert.IsTrue(_battle.TryForgeDie(smith, forge, 0, 2));
+        Assert.IsTrue(_battle.TryForgeDie(smith, forge, 1, 2));
+        Assert.AreEqual(18, pool.Find(2).Value);
+        Fire(alex, "가르기", enemy, 2);
+        Assert.AreEqual(73, enemy.status.currentHp, "5 × (0.7 + 18 × 0.2) × 1.3");
+        Assert.AreEqual(16, alex.status.GetStatusValue(EffectType.Shield), "공방일체 13 + 명장의 낙인 3");
+    }
+
+    [Test]
+    public void ChargedSkillKeepsOneBrandThroughNextTurnAndConsumesItOnFire()
+    {
+        var smith = Hero(Smith, 0, true);
+        var alex = Hero(Alex);
+        Enemy();
+        alex.status.currentHp = 10f;
+        Dice(1, 6, 3);
+        Assert.IsTrue(_battle.TryForgeDie(smith, Skill(smith, "단조"), 0, 1));
+        Insert(alex, "재정비", 1);
+        Assert.AreEqual(0, alex.status.GetStatusValue(EffectType.Shield));
+        NewTurn();
+        Dice(3, 6, 6, 6);
+        Insert(alex, "재정비", 0);
+        Fire(alex, "재정비", alex);
+        Assert.AreEqual(15, alex.status.currentHp);
+        Assert.AreEqual(8, alex.status.GetStatusValue(EffectType.Shield));
+        NewTurn();
+        Dice(6, 6, 6);
+        for (int i = 0; i < 3; i++) Insert(alex, "재정비", i);
+        Fire(alex, "재정비", alex);
+        Assert.AreEqual(19, alex.status.currentHp);
+    }
+
+    [Test]
+    public void MasterpieceAddsStartDiceAtMostTwiceAndStopsTakingCharge()
+    {
+        var smith = Hero(Smith, 2);
+        Enemy();
+        var pool = Dice(6);
+        var skill = Skill(smith, "걸작");
+        NewTurn();
+        int initial = pool.GeneratedThisTurn;
+        pool = Dice(6, 6, 6, 6, 6);
+        Insert(smith, "걸작", 0);
+        Assert.AreEqual(6, _battle.GetDiceCharge(smith, skill));
+        Insert(smith, "걸작", 1);
+        Assert.AreEqual(4, pool.Dice.Count);
+        Assert.AreEqual(1, _battle.MasterpieceDice);
+        Insert(smith, "걸작", 2);
+        Insert(smith, "걸작", 3);
+        Assert.AreEqual(2, _battle.MasterpieceDice);
+        NewTurn();
+        Assert.AreEqual(initial + 2, pool.GeneratedThisTurn);
+        Assert.IsFalse(_battle.CanUseDiceSkill(smith, skill));
+        Insert(smith, "걸작", pool.Dice[0].Id);
+        Assert.AreEqual(0, _battle.GetDiceCharge(smith, skill));
+    }
+
+    [TestCase(false, 13, 3, 1)]
+    [TestCase(true, 11, 5, 2)]
+    public void DuelOnlyAffectsChosenEnemyAndGainsStagesAfterCompletedTurns(bool bloom, int taken, int heal, int power)
+    {
+        var actor = Hero(Gladiator, 0, bloom);
+        var other = Enemy(99);
+        var target = Enemy(100);
+        GladiatorRules.StartDuel(actor, _battle.enemyParty);
+        Assert.AreSame(target, actor.DuelTarget);
+        Assert.IsNotNull(target.status.GetStatus(EffectType.DuelTarget));
+        Assert.AreEqual(10, other.ReceiveDamage(10, actor, DamageType.True));
+        Assert.AreEqual(taken, actor.ReceiveDamage(10, target, DamageType.True));
+        Assert.AreEqual(13, target.ReceiveDamage(10, actor, DamageType.True));
+        Assert.AreEqual(40 - taken, actor.status.currentHp);
+        GladiatorRules.StartTurn(actor, 2);
+        Assert.AreEqual(26, target.ReceiveDamage(20, actor, DamageType.True));
+        Assert.AreEqual(40 - taken + heal, actor.status.currentHp);
+        Assert.AreEqual(0, actor.status.AttackStatusModifier);
+        GladiatorRules.StartTurn(actor, 4);
+        target.status.currentHp = 0;
+        GladiatorRules.StartTurn(actor, 5);
+        Assert.AreEqual(power * 2, actor.status.AttackStatusModifier);
+    }
+
+    [TestCase(0, 80f, 0f, true)]
+    [TestCase(0, 79f, 0f, false)]
+    [TestCase(2, 50f, 100f, true)]
+    public void SwingChecksHealthAndRewardsNaturalCriticalHits(int rank, float hp, float crit, bool guaranteed)
+    {
+        var actor = Hero(Gladiator, rank);
+        actor.status.origin.critRate = crit;
+        var enemy = Enemy();
+        enemy.status.currentHp = hp;
+        Dice(4);
+        float raw = 6 * (rank == 0 ? .6f : .9f) + 4;
+        if (guaranteed) raw *= TheLastArk.Character.SynergyEffects.CritDamagePercent(actor.status) * .01f;
+        if (crit == 100) raw *= 1.2f;
+        Fire(actor, "휘두르기", enemy, 0);
+        Assert.AreEqual(hp - ValueModifier.Floor(raw), enemy.status.currentHp);
+    }
+
+    [TestCase(40, 38)]
+    [TestCase(100, 36)]
+    public void CleavePaysBeforeMissingHealthAndRefundsOnlyOnLargeHit(int maxHp, int remaining)
+    {
+        var actor = Hero(Gladiator, 2);
+        var target = Enemy(maxHp);
+        Dice(3);
+        Fire(actor, "내려가르기", target, 0);
+        Assert.AreEqual(maxHp - 15, target.status.currentHp);
+        Assert.AreEqual(remaining, actor.status.currentHp);
+    }
+
+    [TestCase(EnemyIntentVisualType.Attack, 2, 6)]
+    [TestCase(EnemyIntentVisualType.Defend, 0, 0)]
+    public void TackleReadsIntentAndOnlyScalesStrengthNextTurn(EnemyIntentVisualType intent, int weakness, int shield)
+    {
+        var actor = Hero(Gladiator, 2);
+        actor.status.currentHp = 20;
+        var enemy = Enemy();
+        var ai = enemy.gameObject.AddComponent<EnemyAI>();
+        typeof(EnemyAI).GetField("_preparedIntent", Private).SetValue(ai, new EnemyIntentData { VisualType = intent });
+        Dice(3, 4, 5);
+        Fire(actor, "태클", enemy, 0);
+        Assert.AreEqual(95, enemy.status.currentHp);
+        Assert.AreEqual(weakness, enemy.status.GetStatusValue(EffectType.Weakness));
+        Assert.AreEqual(shield, actor.status.GetStatusValue(EffectType.Shield));
+        Fire(actor, "태클", actor, 1);
+        Assert.IsFalse(_battle.CanUseDiceSkill(actor, Skill(actor, "태클")));
+        actor.status.ApplyStatusEffect(EffectType.Strength, 2, 0, StatusDurationType.Permanent);
+        Assert.AreEqual(2, actor.status.AttackStatusModifier);
+        NewTurn();
+        GladiatorRules.StartTurn(actor, 1);
+        Assert.AreEqual(5, actor.status.AttackStatusModifier);
+        NewTurn();
+        Assert.AreEqual(2, actor.status.AttackStatusModifier);
+    }
+
+    [Test]
+    public void ExecutionRequiresAscendingInputsAndResetsEveryTurn()
+    {
+        var actor = Hero(Gladiator);
+        var enemy = Enemy(1000);
+        var pool = Dice(1, 2, 3, 4, 5, 6, 7);
+        var skill = Skill(actor, "참수");
+        Fire(actor, "참수", enemy, 1);
+        Assert.AreEqual(7, pool.Dice.Count);
+        for (int i = 0; i < 7; i++)
+        {
+            Assert.AreEqual(i + 1, _battle.GetDiceRule(skill, actor).value);
+            float cost = ValueModifier.Floor(actor.status.currentHp * .15f);
+            float paidHp = actor.status.currentHp - cost;
+            float expected = 6 * 1.2f + i + 1 + (40 - paidHp) * .4f;
+            if (i >= 3) expected *= TheLastArk.Character.SynergyEffects.CritDamagePercent(actor.status) * .01f;
+            float before = enemy.status.currentHp;
+            Fire(actor, "참수", enemy, i);
+            Assert.AreEqual(ValueModifier.Floor(expected), before - enemy.status.currentHp);
+            Assert.AreEqual(paidHp + (i >= 5 ? ValueModifier.Floor(expected * .3f) : 0), actor.status.currentHp);
+        }
+        NewTurn();
+        Assert.AreEqual(1, _battle.GetDiceRule(skill, actor).value);
+    }
 
     // ── 알렉스 ──────────────────────────────────────────────────────────────
 
@@ -499,6 +744,37 @@ public class CharacterSkillTests
             Assert.AreEqual(2f, hero.status.GetStatusValue(EffectType.Protection));
             Assert.AreEqual(2f, hero.status.GetStatusValue(EffectType.MagicGuard));
         }
+    }
+
+    [Test]
+    public void HuntMarkRefreshOnASingleEnemyDoesNotStack()
+    {
+        Hero(Ceres);
+        var target = Enemy();
+        var refresh = typeof(BattleManager).GetMethod("RefreshHuntMarks", Private);
+        refresh.Invoke(_battle, null);
+        refresh.Invoke(_battle, null);
+        Assert.AreEqual(20, target.status.GetStatusValue(EffectType.HuntMark));
+        Assert.AreEqual(1, target.status.activeStatusEffects.FindAll(e => e.effectType == EffectType.HuntMark).Count);
+    }
+
+    [Test]
+    public void FangPreviewFollowsBoostedAllyAndDoesNotConsumeACharge()
+    {
+        var ceres = Hero(Ceres);
+        var ally = Hero(Kaede);
+        var foe = Enemy();
+        Dice(2, 1, 2);
+        Fire(ceres, "저쪽을 공격해!", ally, 0);
+        var preview = typeof(BattleManager).GetMethod("WillUseHuntBoost", Private);
+        bool Marked(BattleCharacter member, int slot) =>
+            (bool)preview.Invoke(_battle, new object[] { member, member.status.origin.activeSkills[slot] });
+        Assert.IsFalse(Marked(ceres, 0));
+        Assert.IsFalse(Marked(ally, 1), "Split does not spend on-use boosts.");
+        Assert.IsTrue(Marked(ally, 0));
+        Assert.AreEqual(1, ally.status.GetStatus(EffectType.DiceBoost).remainingCharges);
+        Fire(ally, "단검 찌르기", foe, 1);
+        Assert.IsFalse(Marked(ally, 0));
     }
 
     [Test]

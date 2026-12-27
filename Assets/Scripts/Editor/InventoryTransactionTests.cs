@@ -52,6 +52,49 @@ public class InventoryTransactionTests
         return status;
     }
 
+    [TestCase(false)]
+    [TestCase(true)]
+    public void BattleRewardCanBeDeferredOrSkippedWithoutDuplicatingPayout(bool choose)
+    {
+        var host = Own(new GameObject("Reward test"));
+        host.SetActive(false);
+        var screen = host.AddComponent<UI.BattleResultUIManager>();
+        var pool = Own(ScriptableObject.CreateInstance<EnemyEncounterPool>());
+        int exits = 0, before = resources.Gold;
+        screen.ShowVictoryScreen(pool, 0, () => exits++);
+        screen.ShowVictoryScreen(pool, 0, () => exits++);
+        var canvas = (Canvas)typeof(UI.BattleResultUIManager).GetField("_targetCanvas",
+            BindingFlags.Instance | BindingFlags.NonPublic).GetValue(screen);
+        Own(canvas.gameObject);
+        var buttons = canvas.GetComponentsInChildren<UnityEngine.UI.Button>(true);
+        var open = buttons.Single(b => b.name == "CrewReward");
+        var skip = buttons.Single(b => b.name == "SkipCrew");
+        var exit = buttons.Single(b => b.name == "ExitButton");
+        var cards = buttons.Where(b => b.name.StartsWith("Choice_")).ToArray();
+        Assert.AreEqual(3, cards.Length);
+        Assert.IsFalse(cards[0].gameObject.activeInHierarchy);
+        open.onClick.Invoke();
+        Assert.IsTrue(skip.gameObject.activeInHierarchy);
+        exit.onClick.Invoke();
+        Assert.AreEqual(0, exits);
+        skip.onClick.Invoke();
+        Assert.IsTrue(open.gameObject.activeInHierarchy);
+        Assert.AreEqual(0, resources.characterCards.Values.Sum());
+        if (choose)
+        {
+            open.onClick.Invoke();
+            cards[1].onClick.Invoke();
+            cards[0].onClick.Invoke();
+            Assert.IsFalse(open.interactable);
+            Assert.AreEqual(pool.ActiveReward.cardAmount, resources.GetCardCount(cards[1].name.Substring(7)));
+        }
+        exit.onClick.Invoke();
+        exit.onClick.Invoke();
+        Assert.AreEqual(1, exits);
+        Assert.AreEqual(before + pool.ActiveReward.goldAmount, resources.Gold);
+        Assert.AreEqual(choose ? pool.ActiveReward.cardAmount : 0, resources.characterCards.Values.Sum());
+    }
+
     [Test]
     public void FullConsumablePurchaseDoesNotChargeOrPublishEvents()
     {

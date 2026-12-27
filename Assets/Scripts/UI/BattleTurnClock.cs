@@ -62,7 +62,7 @@ namespace TheLastArk.UI
             caption.enableAutoSizing = false;
             caption.fontSize = 10f;
             caption.characterSpacing = 2f;
-            caption.text = "CYCLE";
+            caption.text = "턴";
             caption.color = new Color(0.65f, 0.72f, 0.78f);
             caption.rectTransform.anchoredPosition = new Vector2(0f, -23f);
             caption.rectTransform.sizeDelta = new Vector2(64f, 18f);
@@ -80,13 +80,13 @@ namespace TheLastArk.UI
             var rect = (RectTransform)transform;
             rect.SetParent(tray, false);
             rect.anchorMin = rect.anchorMax = new Vector2(1f, 0f);
-            rect.anchoredPosition = new Vector2(-70f, 184f);
+            rect.anchoredPosition = new Vector2(-70f, 222f);
             rect.localScale = Vector3.one * 0.76f;
         }
 
         public void SetPhase(bool playerTurn)
         {
-            if (phaseLabel != null) phaseLabel.text = playerTurn ? "아군 턴" : "적군 턴";
+            if (phaseLabel != null) phaseLabel.text = playerTurn ? "아군 턴" : "적 턴";
         }
 
         private RectTransform MakeGear(string name, float size, Color tint, bool face)

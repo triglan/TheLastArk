@@ -17,7 +17,7 @@ namespace TheLastArk.UI
             if (selectedIndex1 >= inventory.Count || loadouts.IsReserved(inventory, selectedIndex1)) selectedIndex1 = -1;
             if (selectedIndex2 >= inventory.Count || loadouts.IsReserved(inventory, selectedIndex2)) selectedIndex2 = -1;
             var root = ManagementTheme.Rect("ProtectedSynthesis", contentArea);
-            var tip = ManagementTheme.Label(root, "같은 등급·계열의 미장착 장비 2개 → 상위 장비 1개", 21, ManagementTheme.Muted);
+            var tip = ManagementTheme.Label(root, "같은 미장착 1~2성 장비 2개 → 상위 장비 1개", 21, ManagementTheme.Muted);
             ManagementTheme.Top(tip.rectTransform, 0, 44, 2, 240);
             int selectedCount = (selectedIndex1 >= 0 ? 1 : 0) + (selectedIndex2 >= 0 ? 1 : 0);
             var count = ManagementTheme.Label(root, $"선택한 재료   {selectedCount} / 2", 21, ManagementTheme.Gold, TextAlignmentOptions.MidlineRight);
@@ -74,15 +74,15 @@ namespace TheLastArk.UI
             var selectedText = ManagementTheme.Label(summary, $"{(first != null ? first.equipmentName : "첫 번째 장비 선택")}   +   {(second != null ? second.equipmentName : "두 번째 장비 선택")}", 23, ManagementTheme.Gold);
             ManagementTheme.Top(selectedText.rectTransform, 14, 36, 20, 250);
             var candidates = EquipmentDatabase.GetSynthesisCandidates(first, second);
-            string result = candidates.Count > 0 ? "결과 후보  ·  " + string.Join(" / ", candidates.Select(c => c.equipmentName)) : "같은 등급·계열의 1~2성 장비를 선택하세요.";
+            string result = candidates.Count > 0 ? "결과 후보 · " + string.Join(" / ", candidates.Select(c => c.equipmentName)) : "같은 1~2성 일반 장비 2개를 선택하세요.";
             var results = ManagementTheme.Label(summary, result, 20, ManagementTheme.Text);
             ManagementTheme.Top(results.rectTransform, 56, 40, 20, 250);
             results.raycastTarget = true;
             results.gameObject.AddComponent<BattleHoverTooltip>().SetContent(result);
             bool allowed = resources.CanSynthesize(selectedIndex1, selectedIndex2, out string reason);
-            var note = ManagementTheme.Label(summary, allowed ? "합성은 성공하며, 결과 후보 중 하나를 무작위로 획득합니다." : reason, 18, ManagementTheme.Muted);
+            var note = ManagementTheme.Label(summary, allowed ? "결과 후보 중 1개를 무작위로 획득합니다." : reason, 18, ManagementTheme.Muted);
             ManagementTheme.Top(note.rectTransform, 105, 40, 20, 250);
-            var confirm = CommonMenuSkin.CommandButton(summary, "DoSynthButton", "합성 · 50 G", ExecuteSynthesis, true);
+            var confirm = CommonMenuSkin.CommandButton(summary, "DoSynthButton", "합성 · 50G", ExecuteSynthesis, true);
             ManagementTheme.Place((RectTransform)confirm.transform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-230, -28), new Vector2(-20, 28));
             confirm.interactable = allowed;
         }

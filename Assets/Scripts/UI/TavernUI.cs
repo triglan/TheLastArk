@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using System.Collections.Generic;
@@ -128,10 +128,10 @@ namespace TheLastArk.UI
         private string HireUnavailable(CharacterData data, bool hired, int price)
         {
             if (hired) return "영입 완료";
-            if (RunManager.Instance.State.partyDataIDs.Contains(data.DataId)) return "이미 편성 중인 승무원입니다.";
-            if (TrainManager.Instance.IsCrewAtMaxCapacity()) return "승무원실 수용 인원이 가득 찼습니다.";
-            if (!RunManager.Instance.CanAddPartyMember(data)) return "파티 편성 인원이 가득 찼습니다.";
-            return ResourceManager.Instance.CanAfford(price) ? "" : "골드가 부족합니다.";
+            if (RunManager.Instance.State.partyDataIDs.Contains(data.DataId)) return "편성 중";
+            if (TrainManager.Instance.IsCrewAtMaxCapacity()) return "수용 인원 가득";
+            if (!RunManager.Instance.CanAddPartyMember(data)) return "파티 편성 가득";
+            return ResourceManager.Instance.CanAfford(price) ? "" : "골드 부족";
         }
 
         private void Hire(int index)
@@ -189,7 +189,7 @@ namespace TheLastArk.UI
                 AddStat(stats, CrewStat.SpellPower, data.spellPower, 4);
                 AddStat(stats, CrewStat.MagicResist, data.magicResist, 5);
                 string unavailable = HireUnavailable(data, hired, price);
-                var state = ManagementTheme.Label(card, unavailable, 17, ManagementTheme.Gold);
+                var state = ManagementTheme.Label(card, hired ? "" : unavailable, 17, ManagementTheme.Gold);
                 ManagementTheme.Top(state.rectTransform, 438, 40, 20, 20);
                 var cost = ManagementTheme.Rect("Price", card);
                 ManagementDialog.GoldValue(cost, price.ToString("N0"), 24);
@@ -273,10 +273,10 @@ namespace TheLastArk.UI
             }
             var footer = ManagementTheme.Panel("SkillChangeSummary", contentArea, ManagementTheme.Surface, true);
             ManagementTheme.Place(footer, Vector2.zero, new Vector2(1, 0), Vector2.zero, new Vector2(0, 82));
-            string message = validSkills.Count < 2 ? "변경할 수 있는 스킬이 부족합니다." : !ResourceManager.Instance.CanAfford(50) ? "변경 비용 50 G가 부족합니다." : "스킬에 마우스를 올리면 상세 효과를 볼 수 있습니다.";
+            string message = validSkills.Count < 2 ? "변경할 스킬이 부족합니다." : !ResourceManager.Instance.CanAfford(50) ? "골드가 부족합니다. (50G 필요)" : "";
             var note = ManagementTheme.Label(footer, message, 19, ManagementTheme.Muted);
             ManagementTheme.Place(note.rectTransform, Vector2.zero, Vector2.one, new Vector2(20, 0), new Vector2(-360, 0));
-            var reroll = CommonMenuSkin.CommandButton(footer, "RerollSkillsButton", "2종 무작위 변경 · 50 G", () =>
+            var reroll = CommonMenuSkin.CommandButton(footer, "RerollSkillsButton", "2종 무작위 변경 · 50G", () =>
             {
                 if (validSkills.Count < 2 || !ResourceManager.Instance.TrySpendGold(50)) return;
                 var pool = new List<int>(validSkills);

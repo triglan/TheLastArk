@@ -86,9 +86,11 @@ namespace TheLastArk.UI
                 var scaler = go.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
                 scaler.referenceResolution = new Vector2(1920, 1080);
             }
-            var main = CommonMenuSkin.FramedPanel("ManagementPopupPanel", canvas.transform, ManagementTheme.Background);
+            var layer = ManagementTheme.Rect("ManagementLayer", canvas.transform);
+            popupPanel = layer.gameObject;
+            var main = CommonMenuSkin.FramedPanel("ManagementPopupPanel", layer, ManagementTheme.Background);
             ManagementPanelLayout.DockRight(main);
-            popupPanel = main.gameObject;
+            managementDock = main.gameObject;
             // A solid inner surface prevents the battle portraits from bleeding through the text.
             var header = ManagementTheme.Panel("Header", main, ManagementTheme.Surface);
             ManagementTheme.Top(header, 7, 64, 7, 7);
@@ -101,7 +103,7 @@ namespace TheLastArk.UI
             ManagementTheme.Place(tabs, new Vector2(.23f, 0), Vector2.one, new Vector2(0, 9), new Vector2(-100, -9));
             ManagementTheme.RowLayout(tabs, 8);
             tabButtonsContainer = tabs;
-            CreateTabButton(tabs, TabType.Train, "열차");
+            CreateTabButton(tabs, TabType.Train, "기차");
             CreateTabButton(tabs, TabType.Character, "승무원");
             CreateTabButton(tabs, TabType.Inventory, "가방");
             var content = ManagementTheme.Rect("ContentArea", main);
@@ -270,8 +272,10 @@ namespace TheLastArk.UI
             {
                 detail.gameObject.SetActive(false);
                 ManagementTheme.Place(scroll, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -108));
-                string label = inventoryCategory == InventoryCategory.All ? "보관함이 비어 있습니다" : $"보유한 {ManagementInventory.CategoryName(inventoryCategory)}이 없습니다";
-                EmptyState(scroll, label, "획득한 아이템은 이곳에 자동으로 보관됩니다.");
+                string label = inventoryCategory == InventoryCategory.All
+                    ? "보관함이 비어 있습니다."
+                    : $"보유한 {KoreanTextUtility.IGa(ManagementInventory.CategoryName(inventoryCategory))} 없습니다.";
+                EmptyState(scroll, label, "");
             }
         }
 
@@ -383,46 +387,68 @@ namespace TheLastArk.UI
 
         private void BuildDetailShell()
         {
-            var root = CommonMenuSkin.FramedPanel("CharDetailPopup", popupPanel.transform, ManagementTheme.Background);
-            ManagementPanelLayout.FillTabBody(root);
+            var root = ManagementTheme.Panel("CharDetailPopup", popupPanel.transform, ManagementTheme.Background);
             charDetailPopupPanel = root.gameObject;
-            var close = CommonMenuSkin.CommandButton(root, "CloseDetail", "", () => charDetailPopupPanel.SetActive(false));
-            ManagementTheme.Place((RectTransform)close.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -38), new Vector2(52, 0));
-            var arrow = ManagementTheme.Rect("BackArrow", close.transform).gameObject.AddComponent<Image>();
-            arrow.sprite = Resources.Load<Sprite>("UI/BattleMarkers/SelectionArrow");
-            arrow.preserveAspect = true;
-            arrow.raycastTarget = false;
-            arrow.rectTransform.anchorMin = arrow.rectTransform.anchorMax = Vector2.one * .5f;
-            arrow.rectTransform.sizeDelta = Vector2.one * 32;
-            arrow.rectTransform.anchoredPosition = Vector2.zero;
-            arrow.rectTransform.localRotation = Quaternion.Euler(0, 0, -90);
-            close.gameObject.AddComponent<BattleHoverTooltip>().SetContent("명부로 돌아가기");
-            var portrait = CommonMenuSkin.SlotPanel("IllustrationFrame", root);
-            ManagementTheme.Place(portrait, new Vector2(0, 0.51f), new Vector2(0.35f, 1), new Vector2(0, 12), new Vector2(0, -55));
-            detailStandingImage = ManagementTheme.Rect("Illustration", portrait).gameObject.AddComponent<UnityEngine.UI.Image>();
-            detailStandingImage.preserveAspect = true; detailStandingImage.raycastTarget = false;
-            detailTitleText = ManagementTheme.Label(root, "", 28, ManagementTheme.Gold);
-            ManagementTheme.Place(detailTitleText.rectTransform, new Vector2(.39f, .85f), Vector2.one, Vector2.zero, new Vector2(0, -16));
-            detailSynergiesArea = DetailIconRow(root, "Synergies", new Vector2(.39f, .78f), new Vector2(1, .85f));
-            var stats = ManagementTheme.Rect("Stats", root);
-            ManagementTheme.Place(stats, new Vector2(.39f, .51f), new Vector2(.98f, .77f));
+            var backdrop = ManagementTheme.Rect("CrewBlurredBackdrop", root);
+            detailBackdrop = backdrop.gameObject.AddComponent<CrewSelectionBackdrop>();
+            var portrait = ManagementTheme.Rect("IllustrationFrame", root);
+            ManagementTheme.Place(portrait, new Vector2(.02f, .205f), new Vector2(.65f, .98f));
+            portrait.gameObject.AddComponent<RectMask2D>().softness = new Vector2Int(72, 32);
+            var art = ManagementTheme.Rect("Illustration", portrait).gameObject.AddComponent<Image>();
+            art.raycastTarget = false;
+            detailIllustration = art.gameObject.AddComponent<CharacterAliveIllustration>();
+            detailIllustration.parallaxStrength = new Vector2(10, 4);
+            detailIllustration.floatAmplitude = 2;
+            detailIllustration.swayAmplitude = 2;
+            detailIllustration.breatheScaleAmount = .004f;
+            detailIllustration.tiltAngle = .06f;
+
+            var close = CommonMenuSkin.CommandButton(root, "CloseDetail", "명부로 돌아가기", CloseCharacterDetail);
+            ManagementTheme.Place((RectTransform)close.transform, Vector2.up, Vector2.up, new Vector2(24, -70), new Vector2(202, -22));
+
+            var rail = ManagementTheme.Panel("CrewInformation", root, new Color(.047f, .078f, .096f, .94f));
+            ManagementTheme.Place(rail, new Vector2(.65f, .205f), new Vector2(.986f, .98f));
+            var info = ManagementTheme.Rect("Information", rail);
+            info.offsetMin = new Vector2(26, 18);
+            info.offsetMax = new Vector2(-26, -18);
+            detailTitleText = ManagementTheme.Label(info, "", 44, ManagementTheme.Text);
+            ManagementTheme.Place(detailTitleText.rectTransform, new Vector2(0, .907f), Vector2.one);
+            detailRankText = ManagementTheme.Label(info, "", 21, ManagementTheme.Gold);
+            ManagementTheme.Place(detailRankText.rectTransform, new Vector2(0, .843f), new Vector2(1, .907f));
+            detailSynergiesArea = DetailIconRow(info, "Synergies", new Vector2(0, .725f), new Vector2(1, .84f));
+
+            var statsHeader = ManagementTheme.Label(info, "능력치", 22, ManagementTheme.Cyan);
+            ManagementTheme.Place(statsHeader.rectTransform, new Vector2(0, .64f), new Vector2(1, .71f));
+            var stats = ManagementTheme.Rect("Stats", info);
+            ManagementTheme.Place(stats, new Vector2(0, .355f), new Vector2(1, .64f));
             for (int i = 0; i < detailStatValues.Length; i++)
             {
+                var stat = (CrewStat)i;
                 int column = i % 2, line = i / 2;
-                var cell = ManagementTheme.Rect(((CrewStat)i).ToString(), stats);
+                var cell = ManagementTheme.Rect(stat.ToString(), stats);
                 ManagementTheme.Place(cell, new Vector2(column * .5f, 1 - (line + 1) * .25f),
-                    new Vector2((column + 1) * .5f, 1 - line * .25f));
-                detailStatValues[i] = ManagementTheme.StatValue(cell, (CrewStat)i, "", 23);
+                    new Vector2((column + 1) * .5f, 1 - line * .25f), new Vector2(column * 12, 0), new Vector2(-12, 0));
+                var value = ManagementTheme.StatValue(cell, stat, "", 21);
+                value.alignment = TextAlignmentOptions.MidlineRight;
+                detailStatValues[i] = value;
+                var label = ManagementTheme.Label(cell, CrewStatIcons.NameOf(stat), 17, ManagementTheme.Muted);
+                label.rectTransform.offsetMin = new Vector2(40, 0);
+                label.rectTransform.anchorMax = new Vector2(.62f, 1);
             }
-            var skillsHeader = ManagementTheme.Label(root, "전투 스킬", 21, ManagementTheme.Cyan);
-            ManagementTheme.Place(skillsHeader.rectTransform, new Vector2(0, 0.46f), new Vector2(1, 0.51f));
-            detailSkillsArea = DetailIconRow(root, "SkillsArea", new Vector2(0, .29f), new Vector2(1, .45f));
-            var equipmentHeader = ManagementTheme.Label(root, "장착 장비", 21, ManagementTheme.Cyan);
-            ManagementTheme.Place(equipmentHeader.rectTransform, new Vector2(0, 0.23f), new Vector2(1, 0.28f));
-            detailEquipmentsArea = DetailIconRow(root, "EquipArea", new Vector2(0, .10f), new Vector2(1, .22f));
-            detailDeckButton = CommonMenuSkin.CommandButton(root, "DeckButton", "", null);
-            ManagementTheme.Place((RectTransform)detailDeckButton.transform, Vector2.zero, new Vector2(1, 0.075f));
+            var equipmentHeader = ManagementTheme.Label(info, "장착 장비", 22, ManagementTheme.Cyan);
+            ManagementTheme.Place(equipmentHeader.rectTransform, new Vector2(0, .269f), new Vector2(1, .337f));
+            detailEquipmentsArea = DetailIconRow(info, "EquipArea", new Vector2(0, .142f), new Vector2(1, .267f));
+            detailDeckButton = CommonMenuSkin.CommandButton(info, "DeckButton", "", null);
+            ManagementTheme.Place((RectTransform)detailDeckButton.transform, Vector2.zero, new Vector2(1, .093f));
             detailDeckButtonText = detailDeckButton.GetComponentInChildren<TextMeshProUGUI>();
+
+            var footer = ManagementTheme.Panel("SkillTray", root, new Color(.041f, .067f, .082f, .96f));
+            ManagementTheme.Place(footer, new Vector2(.014f, .018f), new Vector2(.986f, .188f));
+            var skillsHeader = ManagementTheme.Label(footer, "전투 스킬", 22, ManagementTheme.Cyan);
+            ManagementTheme.Place(skillsHeader.rectTransform, new Vector2(0, .67f), Vector2.one, new Vector2(24, 0), new Vector2(-24, -4));
+            detailSkillsArea = DetailIconRow(footer, "SkillsArea", Vector2.zero, new Vector2(1, .665f));
+            detailSkillsArea.GetComponent<RectTransform>().offsetMin = new Vector2(24, 14);
+            detailSkillsArea.GetComponent<RectTransform>().offsetMax = new Vector2(-24, 0);
             root.gameObject.SetActive(false);
         }
     }

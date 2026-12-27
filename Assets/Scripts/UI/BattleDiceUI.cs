@@ -46,7 +46,6 @@ namespace TheLastArk.UI
         private readonly StringBuilder _logBuilder = new StringBuilder();
         private Sprite _pipSprite;
         private Texture2D _pipTexture;
-        private string _defaultHint;
         private ActionDicePool _pool;
         private readonly HashSet<int> _focused = new HashSet<int>();
         private readonly List<int> _focusBuffer = new List<int>();
@@ -96,7 +95,7 @@ namespace TheLastArk.UI
             _root = panel.GetComponent<RectTransform>();
             _root.anchorMin = _root.anchorMax = _tray != null ? Vector2.zero : new Vector2(0.5f, 0f);
             _root.pivot = new Vector2(0.5f, 0.5f);
-            _root.anchoredPosition = _tray != null ? new Vector2(594f, 252f) : new Vector2(0f, 90f);
+            _root.anchoredPosition = _tray != null ? new Vector2(594f, 310f) : new Vector2(0f, 90f);
             _root.sizeDelta = new Vector2(740f, 72f);
             panel.GetComponent<Image>().color = new Color(0.04f, 0.09f, 0.16f, 0.82f);
             panel.GetComponent<Image>().raycastTarget = false;
@@ -116,8 +115,7 @@ namespace TheLastArk.UI
 
             _hint = CreateLabel("DiceHint", new Vector2(0f, 16f), 18f, new Color(0.7f, 0.82f, 0.86f));
             _hint.rectTransform.anchorMin = _hint.rectTransform.anchorMax = new Vector2(0.5f, 1f);
-            _defaultHint = "대상 선택 후 주사위를 스킬로";
-            _hint.text = _defaultHint;
+            _hint.text = "";
             _usageLog = CreateLabel("DiceUsageLog", new Vector2(0f, -14f), 15f, new Color(0.6f, 0.68f, 0.74f));
             _usageLog.rectTransform.anchorMin = _usageLog.rectTransform.anchorMax = new Vector2(0.5f, 0f);
             if (_tray != null)
@@ -184,7 +182,7 @@ namespace TheLastArk.UI
             _manipulateLabel = CreateControlLabel(row.transform);
             _minusButton = CreateControlButton(row.transform, "-1", () => Manipulate(-1));
             _plusButton = CreateControlButton(row.transform, "+1", () => Manipulate(1));
-            _rerollButton = CreateControlButton(row.transform, "리롤", Reroll, 120f);
+            _rerollButton = CreateControlButton(row.transform, "재굴림", Reroll, 120f);
             _rerollLabel = _rerollButton.GetComponentInChildren<TextMeshProUGUI>();
             _goldButton = CreateControlButton(row.transform, "골드 주사위", () => { _battle?.TryBuyGoldDie(); }, 110f);
             _carryButton = CreateControlButton(row.transform, "이월 지정", () => { _carryMode = !_carryMode; Refresh(_pool, null, null); }, 90f);
@@ -192,8 +190,8 @@ namespace TheLastArk.UI
             _arkRerollButton = CreateControlButton(row.transform, "기억 재굴림", () => UseArkDie(true), 145f);
             _arkEnhanceLabel = _arkEnhanceButton.GetComponentInChildren<TextMeshProUGUI>();
             _arkRerollLabel = _arkRerollButton.GetComponentInChildren<TextMeshProUGUI>();
-            _arkEnhanceButton.gameObject.AddComponent<BattleHoverTooltip>().SetContent("주사위 하나를 클릭해 선택한 뒤 눈금을 +1 합니다. 전투마다 사용 횟수가 초기화됩니다.");
-            _arkRerollButton.gameObject.AddComponent<BattleHoverTooltip>().SetContent("주사위 하나를 클릭해 선택한 뒤 다시 굴립니다. 고정 주사위에는 사용할 수 없습니다. 전투마다 사용 횟수가 초기화됩니다.");
+            _arkEnhanceButton.gameObject.AddComponent<BattleHoverTooltip>().SetContent("기억 +1\n선택한 주사위 눈금을 +1 합니다.\n전투마다 사용 횟수가 초기화됩니다.");
+            _arkRerollButton.gameObject.AddComponent<BattleHoverTooltip>().SetContent("기억 재굴림\n선택한 주사위를 다시 굴립니다. (고정 주사위 제외)\n전투마다 사용 횟수가 초기화됩니다.");
         }
 
         private TextMeshProUGUI CreateControlLabel(Transform parent)
@@ -233,32 +231,111 @@ namespace TheLastArk.UI
             return button;
         }
 
+        private GameObject _choiceBackdrop;
         private GameObject _splitPanel;
         public bool IsSplitDialogOpen => _splitPanel != null && _splitPanel.activeInHierarchy;
+
+        public void ShowForgeDialog(ActionDie material, SkillLevelData level, IReadOnlyList<ActionDie> dice,
+            System.Func<int, bool> confirm, int page = 0)
+        {
+            if (_root == null) return;
+            var targets = new List<ActionDie>();
+            foreach (var die in dice)
+                if (die != material && die.IsAvailable) targets.Add(die);
+            if (targets.Count == 0) return;
+            const int pageSize = 6;
+            int first = page * pageSize;
+            int end = Mathf.Min(first + pageSize, targets.Count);
+            CreateDieChoicePanel("ForgePanel", new Vector2(430f, 106f + 38f * (end - first)));
+            var title = CreatePanelText(_splitPanel.transform, $"단조할 주사위 선택  ·  재료 눈금 {material.Value}", 19f);
+            title.color = new Color(1f, .82f, .48f);
+            for (int i = first; i < end; i++)
+            {
+                var die = targets[i];
+                int shown = die.Value;
+                string kind = die.Kind == DieKind.North ? "북방" : die.Kind == DieKind.Cloud ? "구름" : "일반";
+                if (die.IsForged) kind = die.Kind == DieKind.Normal ? "단조" : "단조 · " + kind;
+                string label = $"{kind} 주사위   {shown}  →  {BattleManager.ForgedValue(shown, level)}";
+                CreateControlButton(_splitPanel.transform, label, () =>
+                {
+                    if (die.Value == shown) confirm(die.Id);
+                    CloseSplitDialog();
+                }).GetComponent<LayoutElement>().preferredHeight = 32f;
+            }
+            var row = ChoiceRow();
+            if (page > 0) CreateControlButton(row, "이전", () => ShowForgeDialog(material, level, dice, confirm, page - 1), 86f);
+            CreateControlButton(row, "취소", CloseSplitDialog, 86f);
+            if (end < targets.Count) CreateControlButton(row, "다음", () => ShowForgeDialog(material, level, dice, confirm, page + 1), 86f);
+        }
 
         /// <summary>
         /// Choose which half inherits a modified or special die's properties.
         /// </summary>
+        public void ShowAltarDialog(ActionDie die, System.Func<int, bool> onConfirm)
+        {
+            if (_root == null || die == null) return;
+            int value = die.Value;
+            CreateDieChoicePanel("SoulAltarPanel", new Vector2(370f, 116f));
+            CreatePanelText(_splitPanel.transform, $"영혼 제단  ·  눈금 {value}을 조정합니다.", 17f);
+            var row = ChoiceRow();
+            void Confirm(int delta)
+            {
+                if (die.Value == value) onConfirm(delta);
+                CloseSplitDialog();
+            }
+            if (value > 0) CreateControlButton(row, $"-1  →  {value - 1}", () => Confirm(-1), 100f);
+            CreateControlButton(row, $"+1  →  {value + 1}", () => Confirm(1), 100f);
+            CreateControlButton(row, "취소", CloseSplitDialog, 80f);
+        }
+
         public void ShowSplitDialog(ActionDie die, System.Func<int, bool> onConfirm)
         {
             if (_root == null || die == null) return;
-            if (_splitPanel != null) Destroy(_splitPanel);
             var halves = die.Halves;
+            CreateDieChoicePanel("DiceSplitPanel", new Vector2(360f, 110f));
+            CreatePanelText(_splitPanel.transform, "기존 주사위의 특성을 이어받을 눈금을 선택하세요.", 16f);
+            var row = ChoiceRow();
+            void Confirm(int index)
+            {
+                if (die.Halves == halves) onConfirm(index);
+                CloseSplitDialog();
+            }
+            CreateControlButton(row, halves.low.ToString(), () => Confirm(0), 70f);
+            CreateControlButton(row, halves.high.ToString(), () => Confirm(1), 70f);
+            CreateControlButton(row, "취소", CloseSplitDialog, 70f);
+        }
 
-            _splitPanel = new GameObject("DiceSplitPanel", typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup), typeof(LayoutElement));
-            _splitPanel.transform.SetParent(_dragCanvas != null ? _dragCanvas : _root, false);
+        private void CreateDieChoicePanel(string panelName, Vector2 size)
+        {
+            CloseSplitDialog();
+            // Prevent another drag, reroll or turn change behind a pending die choice.
+            _choiceBackdrop = new GameObject("DiceChoiceBackdrop", typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
+            var backdrop = _choiceBackdrop.GetComponent<RectTransform>();
+            backdrop.SetParent(_dragCanvas != null ? _dragCanvas : _root, false);
+            backdrop.anchorMin = Vector2.zero;
+            backdrop.anchorMax = Vector2.one;
+            backdrop.offsetMin = backdrop.offsetMax = Vector2.zero;
+            _choiceBackdrop.GetComponent<LayoutElement>().ignoreLayout = true;
+            _choiceBackdrop.GetComponent<Image>().color = new Color(.01f, .025f, .05f, .35f);
+            var cancel = _choiceBackdrop.GetComponent<Button>();
+            cancel.transition = Selectable.Transition.None;
+            cancel.onClick.AddListener(CloseSplitDialog);
+            _splitPanel = new GameObject(panelName, typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup), typeof(LayoutElement));
+            _splitPanel.transform.SetParent(backdrop, false);
             _splitPanel.GetComponent<LayoutElement>().ignoreLayout = true;
             var rect = _splitPanel.GetComponent<RectTransform>();
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = new Vector2(360f, 110f);
+            rect.sizeDelta = size;
             _splitPanel.GetComponent<Image>().color = new Color(0.04f, 0.09f, 0.16f, 0.96f);
             var layout = _splitPanel.GetComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(12, 12, 10, 10);
             layout.spacing = 6f;
             layout.childControlWidth = layout.childControlHeight = true;
             layout.childForceExpandHeight = false;
+        }
 
-            CreatePanelText(_splitPanel.transform, "기존 주사위의 특성을 이어받을 눈금을 선택하세요.", 16f);
+        private Transform ChoiceRow()
+        {
             var actions = new GameObject("SplitActions", typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
             actions.transform.SetParent(_splitPanel.transform, false);
             actions.GetComponent<LayoutElement>().preferredHeight = 30f;
@@ -266,19 +343,13 @@ namespace TheLastArk.UI
             actionLayout.spacing = 10f; actionLayout.childAlignment = TextAnchor.MiddleCenter;
             actionLayout.childControlWidth = actionLayout.childControlHeight = true;
             actionLayout.childForceExpandWidth = false;
-            void Confirm(int index)
-            {
-                if (die.Halves == halves) onConfirm(index);
-                CloseSplitDialog();
-            }
-            CreateControlButton(actions.transform, halves.low.ToString(), () => Confirm(0), 70f);
-            CreateControlButton(actions.transform, halves.high.ToString(), () => Confirm(1), 70f);
-            CreateControlButton(actions.transform, "취소", CloseSplitDialog, 70f);
+            return actions.transform;
         }
 
         public void CloseSplitDialog()
         {
-            if (_splitPanel != null) Destroy(_splitPanel);
+            if (_choiceBackdrop != null) Destroy(_choiceBackdrop);
+            _choiceBackdrop = null;
             _splitPanel = null;
         }
 
@@ -347,8 +418,8 @@ namespace TheLastArk.UI
             _controls.gameObject.SetActive(manipulate || reroll || gold || carry || arkEnhance || arkReroll);
             _arkEnhanceButton.gameObject.SetActive(arkEnhance);
             _arkRerollButton.gameObject.SetActive(arkReroll);
-            _arkEnhanceLabel.text = $"기억 +1  {_battle.ArkEnhancesLeft}";
-            _arkRerollLabel.text = $"기억 재굴림  {_battle.ArkRerollsLeft}";
+            _arkEnhanceLabel.text = $"기억 +1 ({_battle.ArkEnhancesLeft})";
+            _arkRerollLabel.text = $"기억 재굴림 ({_battle.ArkRerollsLeft})";
             _arkEnhanceButton.interactable = turn && _battle.ArkEnhancesLeft > 0 && _focused.Count == 1;
             _arkRerollButton.interactable = turn && _battle.ArkRerollsLeft > 0 && _focused.Count == 1;
             _goldButton.gameObject.SetActive(gold);
@@ -373,7 +444,7 @@ namespace TheLastArk.UI
             if (reroll)
             {
                 bool all = _battle.RerollTargetsAll;
-                _rerollLabel.text = all ? $"전체 리롤 {_battle.RerollUsesLeft}" : $"선택 리롤 {_battle.RerollUsesLeft}";
+                _rerollLabel.text = all ? $"전체 재굴림 ({_battle.RerollUsesLeft})" : $"선택 재굴림 ({_battle.RerollUsesLeft})";
                 _rerollButton.interactable = turn && _battle.RerollUsesLeft > 0 && (all || _focused.Count > 0);
             }
         }
@@ -547,7 +618,7 @@ namespace TheLastArk.UI
             if (!CanFocusDice) _focused.Clear();
             RefreshControls();
 
-            _hint.text = string.IsNullOrEmpty(previewHint) ? (_diceScrollbar.gameObject.activeSelf ? "휠로 주사위 이동\n대상 선택 후 주사위를 스킬로" : _defaultHint) : previewHint;
+            _hint.text = string.IsNullOrEmpty(previewHint) ? (_diceScrollbar.gameObject.activeSelf ? "휠로 주사위 이동" : "") : previewHint;
             _usageLog.text = BuildUsageLog(pool?.UsedThisTurn);
         }
 
@@ -595,6 +666,7 @@ namespace TheLastArk.UI
             view.Face.color = die.IsLocked ? new Color(0.5f, 0.18f, 0.18f)
                 : isSelected ? new Color(1f, 0.82f, 0.42f)
                 : isFocused ? FocusColor
+                : die.IsForged ? new Color(1f, .67f, .29f)
                 : die.Kind == DieKind.North ? NorthColor
                 : die.Kind == DieKind.Cloud ? CloudColor
                 : Color.white;
@@ -611,8 +683,13 @@ namespace TheLastArk.UI
             view.Label.color = new Color(0.1f, 0.19f, 0.23f);
 
             int modifier = die.Modifier;
-            view.BadgeBack.gameObject.SetActive(modifier != 0);
-            if (modifier != 0)
+            view.BadgeBack.gameObject.SetActive(modifier != 0 || die.IsForged);
+            if (die.IsForged && modifier == 0)
+            {
+                view.Badge.text = "단조";
+                view.BadgeBack.color = new Color(.62f, .26f, .08f);
+            }
+            else if (modifier != 0)
             {
                 view.Badge.text = modifier.ToString("+0;-0");
                 view.BadgeBack.color = modifier > 0 ? PlusBadgeColor : MinusBadgeColor;

@@ -246,17 +246,17 @@ public class EventPopupUI : MonoBehaviour
                 {
                     case EventRewardType.GainGold: text = $"골드 +{r.rewardValue}"; isGood = true; break;
                     case EventRewardType.LoseGold: text = $"골드 -{r.rewardValue}"; isGood = false; break;
-                    case EventRewardType.HealHP: text = $"HP 회복"; isGood = true; break;
-                    case EventRewardType.TakeDamage: text = $"HP 감소"; isGood = false; break;
-                    case EventRewardType.TakeMentalDamage: text = $"정신력 감소"; isGood = false; break;
-                    case EventRewardType.GainCard: text = $"카드 획득"; isGood = true; break;
-                    case EventRewardType.GainRelic: text = $"유물 획득"; isGood = true; break;
-                    case EventRewardType.LoseRelic: text = $"유물 소실"; isGood = false; break;
-                    case EventRewardType.GainConsumable: text = $"소모품 획득"; isGood = true; break;
-                    case EventRewardType.UpgradeTrainCar: text = $"기차 강화"; isGood = true; break;
-                    case EventRewardType.DamageTrainCar: text = $"기차 파손"; isGood = false; break;
-                    case EventRewardType.UpgradeNextBattles: text = $"강적 조우"; isGood = false; break;
-                    case EventRewardType.GainActionPoints: text = $"행동력 증가"; isGood = true; break;
+                    case EventRewardType.HealHP: text = "체력 회복"; isGood = true; break;
+                    case EventRewardType.TakeDamage: text = "체력 피해"; isGood = false; break;
+                    case EventRewardType.TakeMentalDamage: text = "정신력 감소"; isGood = false; break;
+                    case EventRewardType.GainCard: text = "카드 획득"; isGood = true; break;
+                    case EventRewardType.GainRelic: text = "유물 획득"; isGood = true; break;
+                    case EventRewardType.LoseRelic: text = "유물 소실"; isGood = false; break;
+                    case EventRewardType.GainConsumable: text = "소모품 획득"; isGood = true; break;
+                    case EventRewardType.UpgradeTrainCar: text = "기차 강화"; isGood = true; break;
+                    case EventRewardType.DamageTrainCar: text = "기차 손상"; isGood = false; break;
+                    case EventRewardType.UpgradeNextBattles: text = "강적 조우"; isGood = false; break;
+                    case EventRewardType.GainActionPoints: text = "주사위 보너스"; isGood = true; break;
                 }
                 
                 if (!string.IsNullOrEmpty(text))
@@ -287,22 +287,29 @@ public class EventPopupUI : MonoBehaviour
         {
             switch (r.rewardType)
             {
-                case EventRewardType.HealHP:           sb.Append($"<color=#A6D4B6>모든 아군 HP +{r.rewardValue}</color>\n"); break;
-                case EventRewardType.TakeDamage:       sb.Append($"<color=#F2ACA0>모든 아군 HP -{r.rewardValue}</color>\n"); break;
+                case EventRewardType.HealHP:           sb.Append($"<color=#A6D4B6>모든 아군 체력 +{r.rewardValue}</color>\n"); break;
+                case EventRewardType.TakeDamage:       sb.Append($"<color=#F2ACA0>모든 아군 체력 -{r.rewardValue}</color>\n"); break;
                 case EventRewardType.GainGold:         sb.Append($"<color=#E5C78A>골드 +{r.rewardValue}</color>\n"); break;
                 case EventRewardType.LoseGold:         sb.Append($"<color=#F2ACA0>골드 -{r.rewardValue}</color>\n"); break;
-                case EventRewardType.GainRelic:        sb.Append($"<color=#C9BAE4>유물 획득: {r.rewardDataID}</color>\n"); break;
-                case EventRewardType.GainCard:         sb.Append($"<color=#ABD6DB>카드 획득: {r.rewardDataID}</color>\n"); break;
-                case EventRewardType.GainConsumable:   sb.Append($"<color=#ABD6DB>소모품 획득: {r.rewardDataID}</color>\n"); break;
-                case EventRewardType.UpgradeTrainCar:  sb.Append($"<color=#E5C78A>기차 칸 강화!</color>\n"); break;
+                case EventRewardType.GainRelic:        sb.Append($"<color=#C9BAE4>{FormatNamedReward("유물 획득", r.rewardDataID, r.rewardValue, "개")}</color>\n"); break;
+                case EventRewardType.GainCard:         sb.Append($"<color=#ABD6DB>{FormatNamedReward("카드 획득", r.rewardDataID, r.rewardValue, "장")}</color>\n"); break;
+                case EventRewardType.GainConsumable:   sb.Append($"<color=#ABD6DB>{FormatNamedReward("소모품 획득", r.rewardDataID, r.rewardValue, "개")}</color>\n"); break;
+                case EventRewardType.UpgradeTrainCar:  sb.Append("<color=#E5C78A>기차 칸 강화</color>\n"); break;
                 case EventRewardType.TakeMentalDamage: sb.Append($"<color=#E4AECD>모든 아군 정신력 -{r.rewardValue}</color>\n"); break;
-                case EventRewardType.UpgradeNextBattles:sb.Append($"<color=#F2ACA0>다음 {r.rewardValue}회 전투가 강적 전투로 대체!</color>\n"); break;
-                case EventRewardType.LoseRelic:        sb.Append($"<color=#F2ACA0>유물 소실: {r.rewardDataID}</color>\n"); break;
-                case EventRewardType.DamageTrainCar:   sb.Append($"<color=#F2ACA0>기차 칸 파손!</color>\n"); break;
-                case EventRewardType.GainActionPoints: sb.Append($"<color=#ABD6DB>다음 {r.rewardValue}회 전투 행동력 +2</color>\n"); break;
+                case EventRewardType.UpgradeNextBattles:sb.Append($"<color=#F2ACA0>다음 {r.rewardValue}회 전투 강적 조우</color>\n"); break;
+                case EventRewardType.LoseRelic:        sb.Append($"<color=#F2ACA0>{FormatNamedReward("유물 소실", r.rewardDataID, 0, "")}</color>\n"); break;
+                case EventRewardType.DamageTrainCar:   sb.Append("<color=#F2ACA0>기차 칸 손상</color>\n"); break;
+                case EventRewardType.GainActionPoints: sb.Append($"<color=#ABD6DB>다음 {r.rewardValue}회 전투 보너스</color>\n"); break;
             }
         }
         return sb.ToString().TrimEnd();
+    }
+
+    private static string FormatNamedReward(string label, string dataId, int count, string unit)
+    {
+        if (string.IsNullOrWhiteSpace(dataId)) return count > 0 ? $"{label} +{count}{unit}" : label;
+        bool hasCount = count > 1 && !dataId.Contains(count.ToString());
+        return hasCount ? $"{label} · {dataId} ×{count}" : $"{label} · {dataId}";
     }
 
 #if UNITY_EDITOR

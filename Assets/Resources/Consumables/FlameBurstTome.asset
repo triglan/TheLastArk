@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   consumableID: FlameBurstTome
   consumableName: "\uBD88\uAF43 \uD3ED\uBC1C\uC758 \uB9C8\uBC95\uC11C"
-  description: "\uB300\uC0C1 \uC801 \uD558\uB098\uC5D0\uAC8C \uD53C\uD574\uB97C 20
-    \uC90D\uB2C8\uB2E4."
+  description: "\uC801 1\uBA85\uC5D0\uAC8C 20\uC758 \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4."
   icon: {fileID: 0}
   effectType: 0
   effectValue: 20

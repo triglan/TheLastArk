@@ -41,7 +41,8 @@ namespace TheLastArk.Battle
         private UnityEngine.UI.Button panicToggle, applyPanicButton, randomPanicButton, clearPanicButton;
         private TextMeshProUGUI panicStatusText, panicDescriptionText;
         private TextMeshProUGUI launcherText, stateText, pageText, selectionText, patternText, detailText, messageText;
-        private UnityEngine.UI.Button practiceButton;
+        private UnityEngine.UI.Button practiceButton, runClearButton, galleryToggle;
+        private TextMeshProUGUI practiceHint;
         private TMP_InputField search;
 
         public IReadOnlyList<EnemyBattleCharacter> Slots => slots;
@@ -75,8 +76,12 @@ namespace TheLastArk.Battle
         private void Update()
         {
             if (manager == null) return;
+            bool showDebug = !ManagementUIManager.IsCharacterDetailOpen;
+            if (canvasRoot.gameObject.activeSelf != showDebug) canvasRoot.gameObject.SetActive(showDebug);
+            if (!showDebug) return;
             // Let the actual panic illustration and its input blocker cover the debug panel.
             debugCanvas.sortingOrder = manager.DebugPanicPresenting ? 450 : 2000;
+            if (TheLastArk.UI.BattleMapPopupUI.BlocksBattleInput) return;
             if (Input.GetKeyDown(KeyCode.F8)) TogglePanel();
             if (Time.unscaledTime < nextRefresh) return;
             nextRefresh = Time.unscaledTime + RefreshInterval;
@@ -93,6 +98,7 @@ namespace TheLastArk.Battle
         private void OnDestroy()
         {
             if (canvasRoot != null) Destroy(canvasRoot.gameObject);
+            if (previewCaster != null) Destroy(previewCaster.gameObject);
         }
 
         public void TogglePanel()
@@ -307,6 +313,11 @@ namespace TheLastArk.Battle
             foreach (var button in commands) button.interactable = canEdit;
             RefreshPanicView(canEdit);
             RefreshSkillView();
+            if (galleryContent.gameObject.activeSelf)
+            {
+                stateText.text = "연출 미리보기 · 체력과 전투 자원은 소모되지 않습니다.";
+                RefreshGallery();
+            }
             practiceButton.GetComponentInChildren<TextMeshProUGUI>().text = manager.DebugHoldsBattleOpen ? "연습 모드: ON  ·  전멸해도 계속" : "연습 모드: OFF  ·  일반 승패 판정";
             for (int i = 0; i < slotButtons.Count; i++)
             {
@@ -362,14 +373,15 @@ namespace TheLastArk.Battle
             launcherText = launcher.GetComponentInChildren<TextMeshProUGUI>();
             panel = Rect("DebugPanel", canvasRoot, 16, 190, 610, 850);
             panel.gameObject.AddComponent<UnityEngine.UI.Image>().color = Surface;
-            Label(panel, "전투 디버그", 18, 12, 190, 32, 23);
-            Button("EnemyTests", panel, "적 관리", 220, 12, 88, 32, () => ShowDebugPage(0), false);
-            panicToggle = Button("PanicTests", panel, "패닉", 316, 12, 88, 32, () => ShowDebugPage(1), false);
-            Button("SkillTests", panel, "스킬", 412, 12, 88, 32, () => ShowDebugPage(2), false);
+            Label(panel, "전투 디버그", 18, 12, 156, 32, 23);
+            Button("EnemyTests", panel, "적 관리", 179, 12, 78, 32, () => ShowDebugPage(0), false);
+            panicToggle = Button("PanicTests", panel, "패닉", 263, 12, 72, 32, () => ShowDebugPage(1), false);
+            Button("SkillTests", panel, "스킬", 341, 12, 72, 32, () => ShowDebugPage(2), false);
+            galleryToggle = Button("EffectGallery", panel, "이펙트", 419, 12, 91, 32, () => ShowDebugPage(3), false);
             Button("CloseDebug", panel, "닫기", 520, 12, 72, 32, TogglePanel, false);
             stateText = Label(panel, "", 18, 48, 570, 24, 18);
             practiceButton = Button("PracticeMode", panel, "", 18, 78, 380, 36, () => { manager.DebugSetPracticeMode(!manager.DebugHoldsBattleOpen); RefreshView(); });
-            Button("ShowRunClear", panel, "엔딩 바로 보기", 406, 78, 186, 36, ShowRunClear, false);
+            runClearButton = Button("ShowRunClear", panel, "엔딩 바로 보기", 406, 78, 186, 36, ShowRunClear, false);
             enemyContent = Rect("EnemyControls", panel, 0, 0, 610, 780);
             Label(enemyContent, "01  소환 위치 선택", 18, 120, 570, 24, 19);
             float width = (574f - Mathf.Max(0, slots.Length - 1) * 6f) / Mathf.Max(1, slots.Length);
@@ -406,8 +418,9 @@ namespace TheLastArk.Battle
             Button("RestoreParty", enemyContent, "아군 완전 회복", 406, 736, 186, 36, RestoreParty);
             BuildPanicView();
             BuildSkillView();
+            BuildGallery();
             messageText = Label(panel, "1회 실행은 턴/상태이상 시간을 진행하지 않습니다.", 18, 781, 574, 28, 16);
-            Label(panel, "전멸 후에도 테스트하려면 연습 모드 ON · 피해/보상 실제 적용", 18, 813, 574, 25, 16);
+            practiceHint = Label(panel, "전멸 후에도 테스트하려면 연습 모드 ON · 피해/보상 실제 적용", 18, 813, 574, 25, 16);
         }
 
         private void BuildPanicView()

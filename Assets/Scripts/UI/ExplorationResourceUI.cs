@@ -49,7 +49,7 @@ namespace TheLastArk.UI
             trainHpText = trainHpObj.AddComponent<TextMeshProUGUI>();
             trainHpText.fontSize = 28;
             trainHpText.color = Color.green;
-            trainHpText.text = "기차 HP: 100/100";
+            trainHpText.text = "기차 100/100";
             trainHpText.alignment = TextAlignmentOptions.Left;
             if (mainFont != null) trainHpText.font = mainFont;
 
@@ -214,8 +214,8 @@ namespace TheLastArk.UI
 
             if (isBattleScene)
             {
-                // 0) 지도 아이콘 (배틀 씬 전용, 기차 버튼 왼쪽)
-                CreateTopBarIconButton(mgmtIconsContainer.transform, "MAP", "지도",
+                // 0) 지도 아이콘 (배틀 씬 전용, 열차 버튼 왼쪽)
+                CreateTopBarIconButton(mgmtIconsContainer.transform, "", "지도",
                     new Color(0.35f, 0.3f, 0.5f, 1f), mainFont, () =>
                     {
                         BattleMapPopupUI.Show();
@@ -223,28 +223,28 @@ namespace TheLastArk.UI
             }
 
             // 1) 기차 아이콘
-            CreateTopBarIconButton(mgmtIconsContainer.transform, "TRAIN", "기차",
+            CreateTopBarIconButton(mgmtIconsContainer.transform, "", "기차",
                 new Color(0.2f, 0.35f, 0.55f, 1f), mainFont, () =>
                 {
                     ManagementUIManager.Instance.Toggle(ManagementUIManager.TabType.Train);
                 });
 
-            // 2) 캐릭터 아이콘
-            CreateTopBarIconButton(mgmtIconsContainer.transform, "HERO", "캐릭터",
+            // 2) 승무원 아이콘
+            CreateTopBarIconButton(mgmtIconsContainer.transform, "", "승무원",
                 new Color(0.25f, 0.45f, 0.3f, 1f), mainFont, () =>
                 {
                     ManagementUIManager.Instance.Toggle(ManagementUIManager.TabType.Character);
                 });
 
             // 3) 가방 아이콘
-            CreateTopBarIconButton(mgmtIconsContainer.transform, "BAG", "가방",
+            CreateTopBarIconButton(mgmtIconsContainer.transform, "", "가방",
                 new Color(0.5f, 0.35f, 0.2f, 1f), mainFont, () =>
                 {
                     ManagementUIManager.Instance.Toggle(ManagementUIManager.TabType.Inventory);
                 });
 
             // 4) 환경설정 아이콘 (단독 팝업 호출)
-            CreateTopBarIconButton(mgmtIconsContainer.transform, "SET", "설정",
+            CreateTopBarIconButton(mgmtIconsContainer.transform, "", "설정",
                 new Color(0.35f, 0.35f, 0.35f, 1f), mainFont, () =>
                 {
                     ManagementUIManager.Instance.ShowSettingsPopup();
@@ -300,36 +300,38 @@ namespace TheLastArk.UI
             Button btn = btnObj.AddComponent<Button>();
             btn.onClick.AddListener(onClick);
 
-            // 아이콘 이모지 (상단)
-            GameObject iconObj = new GameObject("Icon");
-            iconObj.transform.SetParent(btnObj.transform, false);
-            RectTransform iconRect = iconObj.AddComponent<RectTransform>();
-            iconRect.anchorMin = new Vector2(0, 0.35f);
-            iconRect.anchorMax = new Vector2(1, 1f);
-            iconRect.offsetMin = Vector2.zero;
-            iconRect.offsetMax = Vector2.zero;
+            if (!string.IsNullOrEmpty(icon))
+            {
+                GameObject iconObj = new GameObject("Icon");
+                iconObj.transform.SetParent(btnObj.transform, false);
+                RectTransform iconRect = iconObj.AddComponent<RectTransform>();
+                iconRect.anchorMin = new Vector2(0, 0.35f);
+                iconRect.anchorMax = new Vector2(1, 1f);
+                iconRect.offsetMin = Vector2.zero;
+                iconRect.offsetMax = Vector2.zero;
 
-            TextMeshProUGUI iconTmp = iconObj.AddComponent<TextMeshProUGUI>();
-            iconTmp.text = icon;
-            iconTmp.enableAutoSizing = true;
-            iconTmp.fontSizeMin = 9;
-            iconTmp.fontSizeMax = 14;
-            iconTmp.color = Color.white;
-            iconTmp.alignment = TextAlignmentOptions.Center;
-            if (font != null) iconTmp.font = font;
+                TextMeshProUGUI iconTmp = iconObj.AddComponent<TextMeshProUGUI>();
+                iconTmp.text = icon;
+                iconTmp.enableAutoSizing = true;
+                iconTmp.fontSizeMin = 9;
+                iconTmp.fontSizeMax = 14;
+                iconTmp.color = Color.white;
+                iconTmp.alignment = TextAlignmentOptions.Center;
+                if (font != null) iconTmp.font = font;
+            }
 
-            // 라벨 텍스트 (하단)
+            // 라벨 텍스트
             GameObject labelObj = new GameObject("Label");
             labelObj.transform.SetParent(btnObj.transform, false);
             RectTransform labelRect = labelObj.AddComponent<RectTransform>();
-            labelRect.anchorMin = new Vector2(0, 0);
-            labelRect.anchorMax = new Vector2(1, 0.35f);
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = new Vector2(1, string.IsNullOrEmpty(icon) ? 1f : 0.35f);
             labelRect.offsetMin = Vector2.zero;
             labelRect.offsetMax = Vector2.zero;
 
             TextMeshProUGUI labelTmp = labelObj.AddComponent<TextMeshProUGUI>();
             labelTmp.text = label;
-            labelTmp.fontSize = 12;
+            labelTmp.fontSize = string.IsNullOrEmpty(icon) ? 16 : 12;
             labelTmp.color = Color.white;
             labelTmp.alignment = TextAlignmentOptions.Center;
             labelTmp.enableWordWrapping = false;
@@ -340,7 +342,7 @@ namespace TheLastArk.UI
         {
             if (trainHpText != null && TrainManager.Instance != null)
             {
-                trainHpText.text = $"기차 HP: {TrainManager.Instance.currentTrainDurability}/{TrainManager.Instance.maxTrainDurability}";
+                trainHpText.text = $"기차 {TrainManager.Instance.currentTrainDurability}/{TrainManager.Instance.maxTrainDurability}";
                 if (trainHpFill != null)
                 {
                     trainHpFill.fillAmount = TrainManager.Instance.maxTrainDurability > 0
@@ -370,7 +372,7 @@ namespace TheLastArk.UI
         {
             if (goldText != null && ResourceManager.Instance != null)
             {
-                goldText.text = $"{ResourceManager.Instance.Gold:N0} G";
+                goldText.text = $"{ResourceManager.Instance.Gold:N0}";
             }
         }
 
@@ -434,6 +436,10 @@ namespace TheLastArk.UI
                 Image img = iconObj.AddComponent<Image>();
                 if (relic.icon != null) img.sprite = relic.icon;
                 else img.color = Color.yellow; // 이미지가 없을 때의 대체 색상
+                var hover = iconObj.AddComponent<BattleHoverTooltip>();
+                hover.SetContent(string.IsNullOrEmpty(relic.description)
+                    ? relic.relicName
+                    : $"{relic.relicName}\n{relic.description}");
             }
         }
 

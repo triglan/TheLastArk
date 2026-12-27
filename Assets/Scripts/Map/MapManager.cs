@@ -27,6 +27,8 @@ public class MapManager : MonoBehaviour
     [Tooltip("노드가 배치될 부모 RectTransform (Canvas 하위)")]
     [SerializeField] private RectTransform mapContainer;
 
+    [SerializeField] private MapBoardAppearance boardAppearance;
+
     [Header("UI Settings")]
     [Tooltip("노드 아이콘 기본 크기 (과도한 크기를 줄여 정돈된 85px 적용)")]
     [SerializeField] private float nodeSize = 85f;
@@ -315,7 +317,7 @@ public class MapManager : MonoBehaviour
         Transform bgTransform = parentTransform.Find("StaticBackground");
         if (bgTransform == null)
         {
-            Sprite bgSprite = Resources.Load<Sprite>("Map/MapBackground");
+            Sprite bgSprite = boardAppearance != null ? boardAppearance.background : Resources.Load<Sprite>("Map/MapBackground");
             GameObject bgObj = new GameObject("StaticBackground");
             bgObj.transform.SetParent(parentTransform, false);
             bgObj.transform.SetAsFirstSibling();
@@ -383,14 +385,14 @@ public class MapManager : MonoBehaviour
 
         // 6. InfoPanel
         Transform infoTransform = parentTransform.Find("InfoPanel");
-        if (infoTransform == null)
+        if (!isReadOnly && infoTransform == null)
         {
             CreateInfoPanel(parentTransform);
         }
 
         // 7. ResourcePanel (상단 바)
         Transform resTransform = parentTransform.Find("ResourcePanel");
-        if (resTransform == null)
+        if (!isReadOnly && resTransform == null)
         {
             var resourceUI = gameObject.GetComponent<TheLastArk.UI.ExplorationResourceUI>();
             if (resourceUI == null) resourceUI = gameObject.AddComponent<TheLastArk.UI.ExplorationResourceUI>();
@@ -398,7 +400,7 @@ public class MapManager : MonoBehaviour
         }
 
         // 8. Buttons
-        if (parentTransform.Find("TrainManageButton") == null)
+        if (!isReadOnly && parentTransform.Find("TrainManageButton") == null)
         {
             CreateTrainManagementButton(parentTransform);
         }
@@ -524,7 +526,22 @@ public class MapManager : MonoBehaviour
         if (mainFont == null)
             Debug.LogWarning("[MapManager] Main_Fonts를 찾을 수 없습니다.");
 
+        if (isReadOnly) boardAppearance = Resources.Load<MapBoardAppearance>("Map/BoardAppearance");
         AutoBindSceneReferences();
+        if (boardAppearance != null)
+        {
+            nodeSize = boardAppearance.nodeSize;
+            mapSpacingX = boardAppearance.spacing.x;
+            mapSpacingY = boardAppearance.spacing.y;
+            combatNodeSprite = boardAppearance.combat;
+            eliteNodeSprite = boardAppearance.elite;
+            eventNodeSprite = boardAppearance.eventNode;
+            restNodeSprite = boardAppearance.rest;
+            startNodeSprite = boardAppearance.start;
+            bossNodeSprite = boardAppearance.boss;
+            var background = mapContainer != null ? mapContainer.GetComponentInParent<Canvas>()?.transform.Find("StaticBackground") : null;
+            if (background != null) background.GetComponent<Image>().sprite = boardAppearance.background;
+        }
 
         if (mapContainer == null)
         {
@@ -545,11 +562,19 @@ public class MapManager : MonoBehaviour
             shortcut.onClick.AddListener(ScrollToCurrentNode);
             var hint = floorInfoText.GetComponent<TheLastArk.UI.BattleHoverTooltip>() ??
                 floorInfoText.gameObject.AddComponent<TheLastArk.UI.BattleHoverTooltip>();
-            hint.SetContent("현재 열차 위치로");
+            hint.SetContent("현재 기차 위치로");
         }
 
         // RunManager 연동 (전역 데이터 로드)
         RunManager rm = RunManager.Instance;
+
+        if (isReadOnly)
+        {
+            mapData = rm.CurrentMap;
+            currentTurn = rm.CurrentTurn;
+            if (mapData?.currentNode != null) RenderMap();
+            return;
+        }
 
         var savedMap = rm.CurrentMap;
         // 층별 인덱스와 연결 참조는 직렬화되지 않으므로 복귀 후 조회 전에 복원한다.
@@ -610,30 +635,7 @@ public class MapManager : MonoBehaviour
             Debug.Log("[MapManager] 새 맵을 생성했습니다.");
         }
 
-        // 라인 렌더러 초기화
-        if (lineRenderer == null) lineRenderer = GetComponent<MapLineRenderer>();
-        if (lineRenderer == null) lineRenderer = gameObject.AddComponent<MapLineRenderer>();
-        lineRenderer.Initialize(mapContainer);
-
-        // UI 배치
-        LayoutNodes();
-        DrawConnections();
-        UpdateAllVisuals();
-        UpdateInfoPanel();
-        ScrollToCurrentNode();
-
-        var mapScroll = mapContainer.GetComponentInParent<ScrollRect>();
-        if (mapScroll != null)
-        {
-            mapScroll.horizontal = true;
-            mapScroll.vertical = false;
-            // ScrollRect maps vertical wheel input to X; negative sensitivity makes wheel-down advance right.
-            mapScroll.scrollSensitivity = -100f;
-            mapScroll.movementType = ScrollRect.MovementType.Clamped;
-            var annotations = mapScroll.GetComponent<MapAnnotationController>();
-            if (annotations == null) annotations = mapScroll.gameObject.AddComponent<MapAnnotationController>();
-            annotations.Initialize(mapScroll, mapData);
-        }
+        RenderMap();
 
         // 자원 UI 및 디버그 버튼 생성 (읽기 전용 모드에서는 생략)
         if (!isReadOnly)
@@ -656,6 +658,34 @@ public class MapManager : MonoBehaviour
                 CreateDebugShortcuts(customCanvasTransform != null ? customCanvasTransform : mapContainer.GetComponentInParent<Canvas>().transform);
 #endif
             }
+        }
+    }
+
+    private void RenderMap()
+    {
+        // 라인 렌더러 초기화
+        if (lineRenderer == null) lineRenderer = GetComponent<MapLineRenderer>();
+        if (lineRenderer == null) lineRenderer = gameObject.AddComponent<MapLineRenderer>();
+        lineRenderer.Initialize(mapContainer);
+
+        // UI 배치
+        LayoutNodes();
+        DrawConnections();
+        UpdateAllVisuals();
+        UpdateInfoPanel();
+        ScrollToCurrentNode();
+
+        var mapScroll = mapContainer.GetComponentInParent<ScrollRect>();
+        if (mapScroll != null)
+        {
+            mapScroll.horizontal = true;
+            mapScroll.vertical = false;
+            // ScrollRect maps vertical wheel input to X; negative sensitivity makes wheel-down advance right.
+            mapScroll.scrollSensitivity = -100f;
+            mapScroll.movementType = ScrollRect.MovementType.Clamped;
+            var annotations = mapScroll.GetComponent<MapAnnotationController>();
+            if (annotations == null) annotations = mapScroll.gameObject.AddComponent<MapAnnotationController>();
+            annotations.Initialize(mapScroll, mapData, isReadOnly);
         }
     }
 
@@ -754,11 +784,11 @@ public class MapManager : MonoBehaviour
         layout.childForceExpandHeight = true;
 
         // 턴 정보
-        turnInfoText = CreateInfoLabel(panelObj.transform, "Turn: 0");
+        turnInfoText = CreateInfoLabel(panelObj.transform, "0턴");
         turnInfoText.gameObject.name = "TurnLabel";
 
         // 층 정보
-        floorInfoText = CreateInfoLabel(panelObj.transform, "Floor: 1");
+        floorInfoText = CreateInfoLabel(panelObj.transform, "1층");
         floorInfoText.gameObject.name = "FloorLabel";
 
         // 경고 텍스트
@@ -1062,6 +1092,7 @@ tmp.color = Color.white;
         }
 
         // UI 갱신
+        TheLastArk.UI.SfxPlayer.Play(TheLastArk.UI.SfxPlayer.MapMove);
         UpdateAllVisuals();
         UpdateInfoPanel();
 
@@ -1115,7 +1146,7 @@ tmp.color = Color.white;
     {
         if (turnInfoText != null)
         {
-            turnInfoText.text = $"Turn: {currentTurn}";
+            turnInfoText.text = $"{currentTurn}턴";
         }
 
         if (floorInfoText != null && mapData != null && mapData.currentNode != null)

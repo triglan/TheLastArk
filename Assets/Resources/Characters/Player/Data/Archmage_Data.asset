@@ -15,7 +15,7 @@ MonoBehaviour:
   characterId: 05
   characterName: "\uBA40\uB9B0"
   jobName: Archmage
-  jobDisplayName: Archmage
+  jobDisplayName: "\uB300\uB9C8\uBC95\uC0AC"
   synergies: 030000000d000000
   isEnemy: 0
   regionId: temp
@@ -23,7 +23,7 @@ MonoBehaviour:
   portraitSprite: {fileID: 21300000, guid: af29191b649e32f4badd13b2f6b5bb11, type: 3}
   useStandingPortrait: 1
   portraitFocus: {x: 0.5, y: 0.761}
-  portraitZoom: 4.17
+  portraitZoom: 4.74
   closedEyesSprite: {fileID: 0}
   panicIllustrations:
   - {fileID: 21300000, guid: 43fcffa539d49c444ae1e10719c3cda7, type: 3}
@@ -56,7 +56,8 @@ MonoBehaviour:
     levels:
     - description: "\uC8FC\uC0AC\uC704\uB97C \uC0AC\uC6A9\uD558\uAC70\uB098 \uCDA9\uC804\uD55C
         \uB4A4, \uB208\uAE08\uB9CC\uD07C \uC6D0\uCD08 \uB9C8\uB825\uC744 \uC5BB\uC2B5\uB2C8\uB2E4.\n\n\uC6D0\uCD08
-        \uB9C8\uB825\uC740 30\uAE4C\uC9C0 \uBCF4\uC720\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.\n\uC804\uD22C\uAC00 \uB05D\uB098\uBA74 \uC6D0\uCD08 \uB9C8\uB825\uC774 0\uC73C\uB85C \uCD08\uAE30\uD654\uB429\uB2C8\uB2E4."
+        \uB9C8\uB825\uC740 30\uAE4C\uC9C0 \uBCF4\uC720\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.\n\uC804\uD22C\uAC00
+        \uB05D\uB098\uBA74 \uC6D0\uCD08 \uB9C8\uB825\uC774 0\uC73C\uB85C \uCD08\uAE30\uD654\uB429\uB2C8\uB2E4."
       overrideCost: -1
       diceInput:
         diceCount: 1
@@ -137,6 +138,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -161,7 +163,8 @@ MonoBehaviour:
         spentManaBonusIsFinalDamage: 0
     - description: "\uC8FC\uC0AC\uC704\uB97C \uC0AC\uC6A9\uD558\uAC70\uB098 \uCDA9\uC804\uD55C
         \uB4A4, \uB208\uAE08 +1 \uB9CC\uD07C \uC6D0\uCD08 \uB9C8\uB825\uC744 \uC5BB\uC2B5\uB2C8\uB2E4.\n\n\uC6D0\uCD08
-        \uB9C8\uB825\uC740 50\uAE4C\uC9C0 \uBCF4\uC720\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.\n\uC804\uD22C\uAC00 \uB05D\uB098\uBA74 \uC6D0\uCD08 \uB9C8\uB825\uC774 0\uC73C\uB85C \uCD08\uAE30\uD654\uB429\uB2C8\uB2E4."
+        \uB9C8\uB825\uC740 50\uAE4C\uC9C0 \uBCF4\uC720\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.\n\uC804\uD22C\uAC00
+        \uB05D\uB098\uBA74 \uC6D0\uCD08 \uB9C8\uB825\uC774 0\uC73C\uB85C \uCD08\uAE30\uD654\uB429\uB2C8\uB2E4."
       overrideCost: -1
       diceInput:
         diceCount: 1
@@ -242,6 +245,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -266,7 +270,8 @@ MonoBehaviour:
         spentManaBonusIsFinalDamage: 0
     - description: "\uC8FC\uC0AC\uC704\uB97C \uC0AC\uC6A9\uD558\uAC70\uB098 \uCDA9\uC804\uD55C
         \uB4A4, \uB208\uAE08 +1 \uB9CC\uD07C \uC6D0\uCD08 \uB9C8\uB825\uC744 \uC5BB\uC2B5\uB2C8\uB2E4.\n\n\uC6D0\uCD08
-        \uB9C8\uB825\uC740 50\uAE4C\uC9C0 \uBCF4\uC720\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.\n\uC804\uD22C\uAC00 \uB05D\uB098\uBA74 \uC6D0\uCD08 \uB9C8\uB825\uC774 0\uC73C\uB85C \uCD08\uAE30\uD654\uB429\uB2C8\uB2E4."
+        \uB9C8\uB825\uC740 50\uAE4C\uC9C0 \uBCF4\uC720\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.\n\uC804\uD22C\uAC00
+        \uB05D\uB098\uBA74 \uC6D0\uCD08 \uB9C8\uB825\uC774 0\uC73C\uB85C \uCD08\uAE30\uD654\uB429\uB2C8\uB2E4."
       overrideCost: -1
       diceInput:
         diceCount: 1
@@ -347,6 +352,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -376,7 +382,7 @@ MonoBehaviour:
     passiveTrait: 0
     levels:
     - description: "\uC801 1\uBA85\uC5D0\uAC8C {amount0}\uC758 \uB9C8\uBC95 \uD53C\uD574\uB97C
-        \uC900\uB2E4.\n\n\uC0AC\uC6A9 \uD6C4, \uC2AC\uB86F \uD074\uB9AD\uC73C\uB85C
+        \uC90D\uB2C8\uB2E4.\n\n\uC0AC\uC6A9 \uD6C4, \uC2AC\uB86F \uD074\uB9AD\uC73C\uB85C
         \uC6D0\uCD08 \uB9C8\uB825 7\uC744 \uC18C\uBAA8\uD574 \uCE78\uC744 \uC5F4
         \uC218 \uC788\uC2B5\uB2C8\uB2E4."
       overrideCost: -1
@@ -459,6 +465,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -482,7 +489,7 @@ MonoBehaviour:
         noAdjacentFinalDamageBonusPercent: 0
         spentManaBonusIsFinalDamage: 0
     - description: "\uC801 1\uBA85\uC5D0\uAC8C {amount0}\uC758 \uB9C8\uBC95 \uD53C\uD574\uB97C
-        \uC900\uB2E4.\n\n\uC0AC\uC6A9 \uD6C4, \uC2AC\uB86F \uD074\uB9AD\uC73C\uB85C
+        \uC90D\uB2C8\uB2E4.\n\n\uC0AC\uC6A9 \uD6C4, \uC2AC\uB86F \uD074\uB9AD\uC73C\uB85C
         \uC6D0\uCD08 \uB9C8\uB825 7\uC744 \uC18C\uBAA8\uD574 \uCE78\uC744 \uC5F4
         \uC218 \uC788\uC2B5\uB2C8\uB2E4."
       overrideCost: -1
@@ -565,6 +572,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -588,7 +596,7 @@ MonoBehaviour:
         noAdjacentFinalDamageBonusPercent: 0
         spentManaBonusIsFinalDamage: 0
     - description: "\uC801 1\uBA85\uC5D0\uAC8C {amount0}\uC758 \uB9C8\uBC95 \uD53C\uD574\uB97C
-        \uC900\uB2E4.\n\n\uC0AC\uC6A9 \uD6C4, \uC2AC\uB86F \uD074\uB9AD\uC73C\uB85C
+        \uC90D\uB2C8\uB2E4.\n\n\uC0AC\uC6A9 \uD6C4, \uC2AC\uB86F \uD074\uB9AD\uC73C\uB85C
         \uC6D0\uCD08 \uB9C8\uB825 4\uB97C \uC18C\uBAA8\uD574 \uCE78\uC744 \uC5F4
         \uC218 \uC788\uC2B5\uB2C8\uB2E4."
       overrideCost: -1
@@ -671,6 +679,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -780,6 +789,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -885,6 +895,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -991,6 +1002,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1104,6 +1116,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1162,6 +1175,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1270,6 +1284,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1328,6 +1343,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1437,6 +1453,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1495,6 +1512,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1522,12 +1540,11 @@ MonoBehaviour:
     baseCost: 0
     passiveTrait: 0
     levels:
-    - description: "\uC6D0\uCD08 \uB9C8\uB825 30 \uC774\uC0C1\uC77C \uB54C \uC0AC\uC6A9\uD560
-        \uC218 \uC788\uC2B5\uB2C8\uB2E4.\n\n\uC6D0\uCD08 \uB9C8\uB825\uC744 \uBAA8\uB450
-        \uC18C\uBAA8\uD574. \uC801 1\uBA85\uC5D0\uAC8C {amount0}\uC758 \uB9C8\uBC95
-        \uD53C\uD574\uB97C \uC8FC\uACE0, \uB2E4\uB978 \uBAA8\uB4E0 \uC801\uC5D0\uAC8C\uB294
-        \uC808\uBC18\uC758 \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4. \n\n\uC801\uC774
-        \uD558\uB098\uBA74 \uD53C\uD574\uAC00 50% \uC99D\uAC00\uD569\uB2C8\uB2E4."
+    - description: "\uC6D0\uCD08 \uB9C8\uB825\uC744 \uBAA8\uB450 \uC18C\uBAA8\uD574
+        \uC801 1\uBA85\uC5D0\uAC8C {amount0}\uC758 \uB9C8\uBC95 \uD53C\uD574\uB97C
+        \uC8FC\uACE0, \uB2E4\uB978 \uBAA8\uB4E0 \uC801\uC5D0\uAC8C\uB294 \uC808\uBC18\uC758
+        \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4. \n\n\uC801\uC774 \uD558\uB098\uBA74
+        \uD53C\uD574\uAC00 50% \uC99D\uAC00\uD569\uB2C8\uB2E4."
       overrideCost: -1
       diceInput:
         diceCount: 1
@@ -1608,6 +1625,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1630,12 +1648,11 @@ MonoBehaviour:
         belowQuarterHealthDamageBonusPercent: 0
         noAdjacentFinalDamageBonusPercent: 0
         spentManaBonusIsFinalDamage: 1
-    - description: "\uC6D0\uCD08 \uB9C8\uB825 30 \uC774\uC0C1\uC77C \uB54C \uC0AC\uC6A9\uD560
-        \uC218 \uC788\uC2B5\uB2C8\uB2E4.\n\n\uC6D0\uCD08 \uB9C8\uB825\uC744 \uBAA8\uB450
-        \uC18C\uBAA8\uD574. \uC801 1\uBA85\uC5D0\uAC8C {amount0}\uC758 \uB9C8\uBC95
-        \uD53C\uD574\uB97C \uC8FC\uACE0, \uB2E4\uB978 \uBAA8\uB4E0 \uC801\uC5D0\uAC8C\uB294
-        \uC808\uBC18\uC758 \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4. \n\n\uC801\uC774
-        \uD558\uB098\uBA74 \uD53C\uD574\uAC00 50% \uC99D\uAC00\uD569\uB2C8\uB2E4."
+    - description: "\uC6D0\uCD08 \uB9C8\uB825\uC744 \uBAA8\uB450 \uC18C\uBAA8\uD574
+        \uC801 1\uBA85\uC5D0\uAC8C {amount0}\uC758 \uB9C8\uBC95 \uD53C\uD574\uB97C
+        \uC8FC\uACE0, \uB2E4\uB978 \uBAA8\uB4E0 \uC801\uC5D0\uAC8C\uB294 \uC808\uBC18\uC758
+        \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4. \n\n\uC801\uC774 \uD558\uB098\uBA74
+        \uD53C\uD574\uAC00 50% \uC99D\uAC00\uD569\uB2C8\uB2E4."
       overrideCost: -1
       diceInput:
         diceCount: 1
@@ -1716,6 +1733,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1738,14 +1756,13 @@ MonoBehaviour:
         belowQuarterHealthDamageBonusPercent: 0
         noAdjacentFinalDamageBonusPercent: 0
         spentManaBonusIsFinalDamage: 1
-    - description: "\uC6D0\uCD08 \uB9C8\uB825 30 \uC774\uC0C1\uC77C \uB54C \uC0AC\uC6A9\uD560
-        \uC218 \uC788\uC2B5\uB2C8\uB2E4.\n\n\uC6D0\uCD08 \uB9C8\uB825\uC744 \uBAA8\uB450
-        \uC18C\uBAA8\uD574. \uC801 1\uBA85\uC5D0\uAC8C {amount0}\uC758 \uB9C8\uBC95
-        \uD53C\uD574\uB97C \uC8FC\uACE0, \uB2E4\uB978 \uBAA8\uB4E0 \uC801\uC5D0\uAC8C\uB294
-        \uC808\uBC18\uC758 \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4. \n\n\uC801\uC774
-        \uD558\uB098\uBA74 \uD53C\uD574\uAC00 50% \uC99D\uAC00\uD569\uB2C8\uB2E4.\n\n\uC6D0\uCD08
-        \uB9C8\uB825\uC744 50 \uC18C\uBAA8\uD558\uBA74, \uBAA8\uB4E0 \uCD5C\uC885
-        \uD53C\uD574\uB7C9\uC774 100% \uC99D\uAC00\uD569\uB2C8\uB2E4."
+    - description: "\uC6D0\uCD08 \uB9C8\uB825\uC744 \uBAA8\uB450 \uC18C\uBAA8\uD574
+        \uC801 1\uBA85\uC5D0\uAC8C {amount0}\uC758 \uB9C8\uBC95 \uD53C\uD574\uB97C
+        \uC8FC\uACE0, \uB2E4\uB978 \uBAA8\uB4E0 \uC801\uC5D0\uAC8C\uB294 \uC808\uBC18\uC758
+        \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4. \n\n\uC801\uC774 \uD558\uB098\uBA74
+        \uD53C\uD574\uAC00 50% \uC99D\uAC00\uD569\uB2C8\uB2E4.\n\n\uC6D0\uCD08 \uB9C8\uB825\uC744
+        50 \uC18C\uBAA8\uD558\uBA74, \uBAA8\uB4E0 \uCD5C\uC885 \uD53C\uD574\uB7C9\uC774
+        100% \uC99D\uAC00\uD569\uB2C8\uB2E4."
       overrideCost: -1
       diceInput:
         diceCount: 1
@@ -1826,6 +1843,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0

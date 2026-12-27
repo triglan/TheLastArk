@@ -2,16 +2,19 @@ using UnityEngine;
 
 namespace TheLastArk.UI
 {
-    /// <summary>A short original bass impact and dry crack; no external sound asset required.</summary>
+    /// <summary>
+    /// 패닉 발생음. Resources/Sound/Battle/panic 이 있으면 그 파일을, 없으면 코드로 만든 저음 충격음을 냅니다.
+    /// </summary>
     public sealed class PanicImpactAudio : MonoBehaviour
     {
         private AudioSource source;
         private AudioClip impact;
 
+        public const string ClipPath = "Sound/Battle/panic";
+
         public void Play()
         {
-            float volume = Mathf.Clamp01(PlayerPrefs.GetFloat("Setting.SFXVolume", 1f))
-                * Mathf.Clamp01(PlayerPrefs.GetFloat("Setting.MasterVolume", 1f));
+            float volume = SoundLibrary.SfxVolume;
             if (volume <= 0f) return;
             if (source == null)
             {
@@ -21,6 +24,13 @@ namespace TheLastArk.UI
                 source.loop = false;
                 // Read the game's saved master setting directly, without applying listener volume twice.
                 source.ignoreListenerVolume = true;
+            }
+            if (SoundLibrary.IsMuted(ClipPath)) return;
+            AudioClip clip = SoundLibrary.Load(ClipPath);
+            if (clip != null)
+            {
+                source.PlayOneShot(clip, volume);
+                return;
             }
             if (impact == null) impact = CreateImpact();
             source.PlayOneShot(impact, volume * .65f);

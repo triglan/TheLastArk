@@ -15,21 +15,21 @@ MonoBehaviour:
   characterId: 07
   characterName: "\uC2DC\uC548 \uD398\uB8F8"
   jobName: Bulwark
-  jobDisplayName: Bulwark
+  jobDisplayName: "\uBC29\uBCBD \uC218\uD638\uC790"
   synergies: 0000000009000000
   isEnemy: 0
   regionId: temp
-  standingSprite: {fileID: 21300000, guid: ab4a436558b20584fa6047a797a63ead, type: 3}
+  standingSprite: {fileID: 21300000, guid: 4a22fd40e91054e4ba5f11a735b5335f, type: 3}
   portraitSprite: {fileID: 0}
   useStandingPortrait: 1
-  portraitFocus: {x: 0.52, y: 0.817}
-  portraitZoom: 3.5
+  portraitFocus: {x: 0.468, y: 0.839}
+  portraitZoom: 4.18
   closedEyesSprite: {fileID: 0}
   panicIllustrations:
-  - {fileID: 21300000, guid: ac90211a74fa66a4491a7ec548787479, type: 3}
-  - {fileID: 21300000, guid: 187346a3d49bd034b98025c1cde7b7fa, type: 3}
-  - {fileID: 21300000, guid: 2867381abe11b054795fca8f98480905, type: 3}
-  - {fileID: 21300000, guid: 129b374dda7eb7c44850c19062d3de91, type: 3}
+  - {fileID: 21300000, guid: 874f4b4c13682104589c907b0ffd0087, type: 3}
+  - {fileID: 21300000, guid: e18ad0b4f2892a3489acaaeb85f7de89, type: 3}
+  - {fileID: 21300000, guid: d5688ec518efc994794ab886df5879a6, type: 3}
+  - {fileID: 21300000, guid: 3755216bb02820346ace4bd82e91a301, type: 3}
   enemyFormationType: 0
   enemyIllustrationScale: 1
   enemyIllustrationHeight: 180
@@ -138,6 +138,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -245,6 +246,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -352,6 +354,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -464,6 +467,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -522,6 +526,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -628,6 +633,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -686,6 +692,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -792,6 +799,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -850,6 +858,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -961,6 +970,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1019,6 +1029,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1077,6 +1088,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1183,6 +1195,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1241,6 +1254,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1299,6 +1313,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1405,6 +1420,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1463,6 +1479,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1521,6 +1538,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1632,6 +1650,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1739,6 +1758,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1797,6 +1817,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1855,6 +1876,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1962,6 +1984,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -2020,6 +2043,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -2078,6 +2102,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -2188,6 +2213,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -2293,6 +2319,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -2399,6 +2426,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0

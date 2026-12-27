@@ -57,7 +57,11 @@ namespace TheLastArk.Run
             int level = Level(node.id);
             if (level >= node.MaxLevel) { message = "최대 단계에 도달했습니다."; return false; }
             if (!PrerequisitesMet(config, node, out string missing))
-            { message = $"‘{config.Find(missing)?.title ?? missing}’을 먼저 완성해야 합니다."; return false; }
+            {
+                string requiredTitle = config.Find(missing)?.title ?? missing;
+                message = $"{TheLastArk.UI.KoreanTextUtility.EulReul("‘" + requiredTitle + "’")} 먼저 완성해야 합니다.";
+                return false;
+            }
             int cost = node.CostAt(level);
             if (memory < cost) { message = $"기억이 {cost - memory} 더 필요합니다."; return false; }
             if (levels == null) levels = new List<ArkNodeLevel>();

@@ -15,6 +15,8 @@ namespace TheLastArk.UI
         private BattleHoverTooltip tooltip;
         private string currentSummary;
         private string currentDetail;
+        public string Summary => currentSummary;
+        public string Detail => currentDetail;
         public float LayoutHeight => panel != null && panel.gameObject.activeSelf ? 36f : 0f;
 
         private void LateUpdate() => Refresh();
@@ -23,15 +25,25 @@ namespace TheLastArk.UI
         {
             if (enemyAI == null) enemyAI = GetComponent<EnemyAI>();
             if (enemyAI == null || enemyAI.RuntimeState.Source == null) return;
+            if (BattleEnemyInspection.Available)
+            {
+                if (panel != null) panel.gameObject.SetActive(false);
+                if (!BattleEnemyInspection.IsSelected(GetComponent<EnemyBattleCharacter>())) return;
+            }
             BuildText(enemyAI.RuntimeState, out string summary, out string detail, out List<Sprite> displayIcons);
             if (summary == currentSummary && detail == currentDetail) return;
-            EnsureView();
             currentSummary = summary;
             currentDetail = detail;
+            if (BattleEnemyInspection.Available)
+            {
+                BattleEnemyInspection.Refresh(GetComponent<EnemyBattleCharacter>().CurrentStatus);
+                return;
+            }
+            EnsureView();
             label.text = "강화";
             icon.sprite = displayIcons.Count > 0 ? displayIcons[0] : null;
             icon.gameObject.SetActive(icon.sprite != null);
-            tooltip.SetContent(summary + "\n" + detail);
+            tooltip.SetContent(string.IsNullOrEmpty(detail) || detail == summary ? summary : summary + "\n" + detail);
             panel.gameObject.SetActive(!string.IsNullOrEmpty(summary));
             GetComponent<CharacterView>()?.RefreshEnemyHUDLayout();
         }
@@ -40,6 +52,12 @@ namespace TheLastArk.UI
         {
             if (panel != null) panel.anchoredPosition = position;
         }
+
+        private static bool IsFlagVariable(string id)
+            => id == "eyes_closed" || id == "mounted" || id == "summoned" || id == "hired";
+
+        private static bool IsHiddenInternalFlag(string id)
+            => id == "summoned" || id == "hired";
 
         private void BuildText(EnemyRuntimeState state, out string summary, out string detail, out List<Sprite> displayIcons)
         {
@@ -53,14 +71,16 @@ namespace TheLastArk.UI
                 foreach (EnemyRuntimeVariableDefinition definition in source.enemyRuntimeVariables)
                 {
                     if (definition == null || !definition.showInUi || string.IsNullOrWhiteSpace(definition.id)) continue;
+                    if (IsHiddenInternalFlag(definition.id)) continue;
                     int value = state.Get(definition.id);
                     if (value == 0) continue;
 
                     string name = string.IsNullOrWhiteSpace(definition.displayName) ? definition.id : definition.displayName;
-                    labels.Add($"{name} {value:+#;-#;0}");
-                    details.Add(string.IsNullOrWhiteSpace(definition.displayDescription)
-                        ? $"{name} {value:+#;-#;0}"
-                        : $"{definition.displayDescription} ({value:+#;-#;0})");
+                    bool isFlag = IsFlagVariable(definition.id);
+                    string shortLabel = isFlag ? name : $"{name} {value}";
+                    labels.Add(shortLabel);
+                    if (!string.IsNullOrWhiteSpace(definition.displayDescription))
+                        details.Add(isFlag ? definition.displayDescription : $"{definition.displayDescription} ({value})");
                     Sprite icon = definition.displayIcon != null ? definition.displayIcon
                         : source.enemyEnhancementIcon != null ? source.enemyEnhancementIcon
                         : IconLibrary.FindEnhancementIcon();

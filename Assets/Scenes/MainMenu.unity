@@ -293,35 +293,6 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 7aad8177f7dae2047b1b46d4644cff2b, type: 3}
   - {fileID: 21300000, guid: 8c1db96e3fa283c42866bed6d9146430, type: 3}
   crewCostCircle: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
-  crewBackgroundFrames:
-  - character: {fileID: 11400000, guid: dabbcc4e72245b843bd3e3af30f5496c, type: 2}
-    illustration: {fileID: 21300000, guid: 9c353a28158c41f40bf4682866e35175, type: 3}
-    faceFocus: {x: 0.58, y: 0.76}
-    zoom: 1
-  - character: {fileID: 11400000, guid: 385c21e5e8308e947b24b3ca2d5cfa3a, type: 2}
-    illustration: {fileID: 21300000, guid: 80482e14cc95413469a526609b49ec81, type: 3}
-    faceFocus: {x: 0.51, y: 0.72}
-    zoom: 1
-  - character: {fileID: 11400000, guid: 8163d8104e869154580d6fd7bbfa615c, type: 2}
-    illustration: {fileID: 21300000, guid: 847bb2959902a13449cdfddc7c3d3de9, type: 3}
-    faceFocus: {x: 0.43, y: 0.65}
-    zoom: 1
-  - character: {fileID: 11400000, guid: 09d2ce0d0429e0441bff213d838af9fb, type: 2}
-    illustration: {fileID: 21300000, guid: 0a39c1d4da99a744c91f72295b2bfef3, type: 3}
-    faceFocus: {x: 0.46, y: 0.65}
-    zoom: 1
-  - character: {fileID: 11400000, guid: f05b897832f1f8745989ace13274de70, type: 2}
-    illustration: {fileID: 21300000, guid: faa22c811bc63e14093559aa60740af9, type: 3}
-    faceFocus: {x: 0.55, y: 0.79}
-    zoom: 1
-  - character: {fileID: 11400000, guid: d40357b02ac8dc245a95fd5434d4201d, type: 2}
-    illustration: {fileID: 21300000, guid: 617d1be2e82ebeb48b465d31c42d1230, type: 3}
-    faceFocus: {x: 0.416, y: 0.85}
-    zoom: 1
-  - character: {fileID: 11400000, guid: 543f0087a18bced4aa8605623b154a72, type: 2}
-    illustration: {fileID: 21300000, guid: ac8833cf3625cee42b9e2994f37bd862, type: 3}
-    faceFocus: {x: 0.43, y: 0.84}
-    zoom: 1
   titleSprite: {fileID: 21300000, guid: 81770dd1419e4b7489b875e6d62edfe7, type: 3}
   backgroundSprite: {fileID: 21300000, guid: 847f63d52a54e834b8322f5960bc7af1, type: 3}
   enableParallax: 1

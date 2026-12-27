@@ -121,7 +121,7 @@ public class PortraitAndPanicPresentationTests
         var panel = Own(GameObject.Find("Battle Tooltip Canvas")).transform.Find("Battle Detail Tooltip");
         string text = panel.GetComponentInChildren<TextMeshProUGUI>().text;
         StringAssert.Contains(PanicState.Name(type), text);
-        StringAssert.Contains(PanicState.Description(type), text);
+        StringAssert.Contains(PanicState.Description(type, true), text);
         Assert.Greater(enemy.BattleCharacterComponent.ReceiveMentalHeal(1), 0);
         Assert.IsFalse(status.panic.IsActive);
         Assert.IsFalse(icon.gameObject.activeInHierarchy);

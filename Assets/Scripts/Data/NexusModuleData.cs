@@ -44,7 +44,7 @@ namespace TheLastArk.Data
             Register(new NexusModuleData(
                 OriginId,
                 "오리진",
-                "기본 AP 공급 메커니즘.\n넥서스 칸 강화 시마다 매 턴 기본 행동력이 +1 증가합니다. (기본 파츠 슬롯 3개)",
+                "매 턴 행동 주사위를 공급합니다.\n넥서스 칸을 강화하면 기본 주사위 수와 효율이 증가합니다.",
                 maxLevel: 4,
                 upgradeCost: 140,
                 partSlots: 3
@@ -54,7 +54,7 @@ namespace TheLastArk.Data
             Register(new NexusModuleData(
                 GambleId,
                 "갬블",
-                "매 턴 주사위를 굴려 나온 눈금 수의 합만큼 행동력을 획득합니다.\n확정 전 1회 재시도가 가능합니다. (기본 파츠 슬롯 2개)",
+                "매 턴 주사위를 굴려 나온 눈금 합만큼 행동력을 획득합니다.\n확정 전 1회 재굴림이 가능합니다.",
                 maxLevel: 6,
                 upgradeCost: 100,
                 partSlots: 2
@@ -64,7 +64,7 @@ namespace TheLastArk.Data
             Register(new NexusModuleData(
                 LimitId,
                 "리미트",
-                "매 턴 1~10의 숫자 카드를 뽑아 나온 숫자의 합의 일정 비율만큼 행동력을 증가시킵니다. (반올림)\n21 초과 시 카드 뽑기가 중단되고 행동력을 1만 얻습니다. (기본 파츠 슬롯 2개)",
+                "매 턴 1~10 숫자 카드를 뽑아 합계에 비례해 행동력을 얻습니다.\n21을 넘으면 카드 뽑기가 중단되고 행동력 1만 얻습니다.",
                 maxLevel: 4,
                 upgradeCost: 150,
                 partSlots: 2
@@ -74,7 +74,7 @@ namespace TheLastArk.Data
             Register(new NexusModuleData(
                 ClusterId,
                 "클러스터",
-                "매 턴 4문양, 1~10의 카드 중 5장을 뽑아 포커 덱을 완성합니다.\n완성된 족보에 따라 행동력을 얻고, 각 카드의 문양에 따라 고유 전투 효과가 발동합니다. (기본 파츠 슬롯 2개)",
+                "매 턴 5장의 카드로 포커 족보를 완성해 행동력을 얻습니다.\n각 카드 문양에 따라 추가 전투 효과가 발동합니다.",
                 maxLevel: 3,
                 upgradeCost: 200,
                 partSlots: 2
@@ -84,7 +84,7 @@ namespace TheLastArk.Data
             Register(new NexusModuleData(
                 ArcanaId,
                 "아르카나",
-                "매 턴 타로 카드를 뽑아 신비로운 효과와 행동력을 얻습니다.\n강화 수치(AC)에 따라 새로운 타로 카드가 해금되며, 1회 재시도가 가능합니다. (기본 파츠 슬롯 2개)",
+                "매 턴 타로 카드를 뽑아 특수 효과와 행동력을 얻습니다.\n강화 단계에 따라 새 카드가 해금되며, 1회 다시 뽑을 수 있습니다.",
                 maxLevel: 3,
                 upgradeCost: 200,
                 partSlots: 2
@@ -94,7 +94,7 @@ namespace TheLastArk.Data
             Register(new NexusModuleData(
                 SinId,
                 "씬",
-                "1턴에 한 번, 이후 3턴마다 무작위 7대 죄악이 발동되어 3턴간 유지됩니다.\n강력한 행동력과 혜택을 제공하지만 강제적인 패널티가 부여됩니다. (기본 파츠 슬롯 2개)",
+                "3턴마다 무작위 7대 죄악이 발동해 3턴간 유지됩니다.\n높은 보상을 얻는 대신 고유 패널티가 함께 적용됩니다.",
                 maxLevel: 4,
                 upgradeCost: 200,
                 partSlots: 2

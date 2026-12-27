@@ -15,7 +15,7 @@ MonoBehaviour:
   characterId: 02
   characterName: "\uC774\uC9C0\uC2A4"
   jobName: Guardian
-  jobDisplayName: 
+  jobDisplayName: "\uC218\uD638\uC790"
   synergies: 0100000009000000
   isEnemy: 0
   regionId: temp

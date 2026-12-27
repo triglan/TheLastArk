@@ -241,7 +241,7 @@ MonoBehaviour:
     branch: "\uC720\uC0B0\uC758 \uBCC4\uC790\uB9AC"
   - id: train_customization
     title: "\uBC29\uC8FC\uC758 \uC124\uACC4"
-    description: "\uCE90\uB9AD\uD130 \uC120\uD0DD \uD654\uBA74\uC5D0 \uC5F4\uCC28
+    description: "\uCE90\uB9AD\uD130 \uC120\uD0DD \uD654\uBA74\uC5D0 \uAE30\uCC28
       \uD3B8\uC131\xB7\uCEE4\uC2A4\uD140 \uBA54\uB274\uAC00 \uB098\uD0C0\uB0A9\uB2C8\uB2E4."
     kind: 6
     major: 1

@@ -688,6 +688,7 @@ namespace TheLastArk.UI
             else if (characterBackgroundImageComponent != null) characterBackgroundImageComponent.sprite = null;
 
             selectedCharacterData = null;
+            characterSelectionPanel?.transform.Find("CharacterDetailPanel")?.gameObject.SetActive(false);
         }
 
         [ContextMenu("Build Main Menu Scene UI (초기화 및 재생성)")]
@@ -1049,6 +1050,7 @@ namespace TheLastArk.UI
         public void ShowHoverTooltip(string title, string category, string description, Vector3 worldPos)
         {
             HoverTooltipPanel.Show(this, title, description);
+            HoverTooltipPanel.Show(this, title, description, category);
         }
 
         public void HideHoverTooltip()
@@ -1779,14 +1781,17 @@ namespace TheLastArk.UI
 
         private void OnNewGameClicked()
         {
-            if (titlePanel != null) titlePanel.SetActive(false);
-            if (characterSelectionPanel != null)
+            TheLastArk.UI.SceneFader.Transition(() =>
             {
-                characterSelectionPanel.SetActive(true);
-                characterSelectionPanel.transform.SetAsLastSibling();
-                PopulateCharacterList();
-                RefreshArkFeatureVisibility();
-            }
+                if (titlePanel != null) titlePanel.SetActive(false);
+                if (characterSelectionPanel != null)
+                {
+                    characterSelectionPanel.SetActive(true);
+                    characterSelectionPanel.transform.SetAsLastSibling();
+                    PopulateCharacterList();
+                    RefreshArkFeatureVisibility();
+                }
+            });
         }
 
         private void OnLoadGameClicked()
@@ -1817,7 +1822,7 @@ namespace TheLastArk.UI
         private void OnTrainCarClicked(string carName)
         {
             if (!TheLastArk.Run.ArkProgression.IsUnlocked(ArkProgressionConfig.TrainNode)) return;
-            ShowNotification($"🚆 {carName}\n\n[열차 파츠 커스텀]\n해당 기차 칸의 모듈과 무장을 커스텀할 수 있습니다.\n(기차 커스텀 그래픽 바인딩 준비 완료)");
+            ShowNotification($"{carName}\n기차 칸 커스텀 기능은 준비 중입니다.");
         }
 
         public void PopulateCharacterList()
@@ -1828,6 +1833,8 @@ namespace TheLastArk.UI
                 Resources.LoadAll<CharacterData>("Characters"), PlayerPrefs.GetInt("Setting.Language", 0));
             if (allCharacters.Count == 0)
             {
+                selectedCharacterData = null;
+                characterSelectionPanel?.transform.Find("CharacterDetailPanel")?.gameObject.SetActive(false);
                 Debug.LogWarning("[MainMenuUI] No CharacterData found in Resources/Characters!");
                 return;
             }
@@ -2246,10 +2253,16 @@ namespace TheLastArk.UI
                 tagTmp.text = isPassive ? "P" : $"{skill.baseCost}";
                 if (!isPassive && skill.levels != null && skill.levels.Length > 0 && !string.IsNullOrEmpty(skill.levels[0]?.description))
                 {
-                    var rule=skill.levels[0].diceInput;
-                    tagTmp.text=rule.IsCharge?rule.chargeTarget.ToString():rule.condition==TheLastArk.Skills.DiceCondition.Even?"짝":rule.condition==TheLastArk.Skills.DiceCondition.AtLeast?rule.value+"+"
-                        :rule.condition==TheLastArk.Skills.DiceCondition.Exact?rule.value.ToString()
-                        :rule.condition==TheLastArk.Skills.DiceCondition.Either?rule.value+"/"+rule.maxValue:"·";
+                    var rule = skill.levels[0].diceInput;
+                    tagTmp.text = rule.IsCharge ? rule.chargeTarget.ToString()
+                        : rule.condition == TheLastArk.Skills.DiceCondition.Even ? "짝"
+                        : rule.condition == TheLastArk.Skills.DiceCondition.Odd ? "홀"
+                        : rule.condition == TheLastArk.Skills.DiceCondition.AtLeast ? rule.value + "+"
+                        : rule.condition == TheLastArk.Skills.DiceCondition.AtMost ? rule.value + "-"
+                        : rule.condition == TheLastArk.Skills.DiceCondition.Range ? rule.value + "-" + rule.maxValue
+                        : rule.condition == TheLastArk.Skills.DiceCondition.Exact ? rule.value.ToString()
+                        : rule.condition == TheLastArk.Skills.DiceCondition.Either ? rule.value + "/" + rule.maxValue
+                        : "자유";
                 }
                 tagTmp.fontSize = 13;
                 tagTmp.fontStyle = FontStyles.Bold;
@@ -2261,8 +2274,11 @@ namespace TheLastArk.UI
 
             // Hover Trigger
             UIHoverTrigger trigger = slotObj.AddComponent<UIHoverTrigger>();
+            var previewLevel = skill.levels != null && skill.levels.Length > 0 ? skill.levels[0] : null;
             trigger.title = sName;
             trigger.description = SkillTooltipUI.DescribeLevel(skill.levels != null && skill.levels.Length > 0 ? skill.levels[0] : null, skill);
+            trigger.category = SkillTooltipUI.BuildHeaderMeta(previewLevel, skill);
+            trigger.description = SkillTooltipUI.DescribeBodyOnly(previewLevel, skill);
             trigger.onHoverEnter = ShowHoverTooltip;
             trigger.onHoverExit = HideHoverTooltip;
         }
@@ -2270,10 +2286,7 @@ namespace TheLastArk.UI
         public void UpdateCharacterBackground(CharacterData data)
         {
             if (data == null) return;
-            var frame = FindCrewBackgroundFrame(data);
-            Sprite bgSprite = frame != null && frame.illustration != null
-                ? frame.illustration : CharacterBackgroundLoader.LoadCharacterBackground(data);
-            if (bgSprite == null) bgSprite = data.standingSprite;
+            var bgSprite = CrewIllustrationCatalog.Resolve(data, out var focus, out float zoom);
 
             if (characterAliveEffect == null && characterSelectionPanel != null)
             {
@@ -2296,7 +2309,7 @@ namespace TheLastArk.UI
             if (characterAliveEffect != null)
             {
                 characterAliveEffect.SetIllustration(bgSprite);
-                characterAliveEffect.SetFraming(frame != null ? frame.faceFocus : new Vector2(.5f,.75f), frame != null ? frame.zoom : 1f);
+                characterAliveEffect.SetFraming(focus, zoom);
             }
             else if (characterBackgroundImageComponent != null)
             {
@@ -2332,7 +2345,7 @@ namespace TheLastArk.UI
                     TheLastArk.Managers.ResourceManager.Instance.AddCharacterCard(selectedCharacterData.DataId, 1);
                 }
 
-                SceneManager.LoadScene("MapScene");
+                TheLastArk.UI.SceneFader.LoadScene("MapScene");
             }
             else
             {
@@ -2405,11 +2418,11 @@ namespace TheLastArk.UI
             }
             if (gachaRouletteNameTextComponent != null)
             {
-                gachaRouletteNameTextComponent.text = $"✨ <b><color=#FFD700>[{selectedStartingRelic.relicName}] 당첨!</color></b>";
+                gachaRouletteNameTextComponent.text = $"<b><color=#FFD700>{selectedStartingRelic.relicName}</color></b>";
             }
             if (gachaRouletteDescTextComponent != null)
             {
-                gachaRouletteDescTextComponent.text = $"<color=#7FFFD4>{selectedStartingRelic.description}</color>\n\n(여정 시작 시 해당 유물을 보유하고 시작합니다)";
+                gachaRouletteDescTextComponent.text = $"<color=#7FFFD4>{selectedStartingRelic.description}</color>\n\n여정 시작 시 보유합니다.";
             }
 
             UpdateDrawnRelicUI();

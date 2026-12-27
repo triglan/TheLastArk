@@ -1,159 +1,82 @@
-using UnityEngine;
-using UnityEngine.UI;
 using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace TheLastArk.UI
 {
-    /// <summary>
-    /// 배틀 씬에서 상단바 지도 버튼을 클릭했을 때 표시되는 읽기 전용 맵 팝업 UI입니다.
-    /// 전투 진행 중에도 맵 진행 상황 및 현재 위치를 확인할 수 있으며, 노드 이동은 불가능합니다.
-    /// </summary>
-    public class BattleMapPopupUI : MonoBehaviour
+    public sealed class BattleMapPopupUI : MonoBehaviour
     {
         private static BattleMapPopupUI instance;
-        private GameObject popupPanel;
-        private MapManager mapManager;
+        private static int closedFrame = -1;
+        private MapManager map;
+        private GameObject previousFocus;
+
+        public static bool BlocksBattleInput => (instance != null && instance.isActiveAndEnabled)
+            || (instance != null && closedFrame == Time.frameCount);
 
         public static void Show()
         {
+            if (instance != null && instance.isActiveAndEnabled) return;
             if (instance == null)
             {
-                GameObject go = new GameObject("BattleMapPopupUI");
-                instance = go.AddComponent<BattleMapPopupUI>();
-                DontDestroyOnLoad(go);
+                var host = HudCanvasUtility.FindOverlayCanvas();
+                if (host == null) return;
+                var root = ManagementTheme.Panel("BattleMapPopupPanel", host.transform, ManagementTheme.Background);
+                var overlay = root.gameObject.AddComponent<Canvas>();
+                overlay.overrideSorting = true;
+                overlay.sortingOrder = 3000;
+                root.gameObject.AddComponent<GraphicRaycaster>();
+                instance = root.gameObject.AddComponent<BattleMapPopupUI>();
+                instance.Build(root);
+            }
+            instance.previousFocus = EventSystem.current?.currentSelectedGameObject;
+            instance.gameObject.SetActive(true);
+            Canvas.ForceUpdateCanvases();
+            instance.map?.ScrollToCurrentNode();
+            EventSystem.current?.SetSelectedGameObject(null);
+        }
+
+        private void Build(RectTransform root)
+        {
+            var run = RunManager.Instance;
+            if (run.CurrentMap?.currentNode != null)
+            {
+                var board = ManagementTheme.Rect("Route", root);
+                map = board.gameObject.AddComponent<MapManager>();
+                map.customCanvasTransform = board;
+                map.isReadOnly = true;
+            }
+            else
+            {
+                ManagementTheme.Label(root, "진행 중인 항로가 없습니다.", 26, ManagementTheme.Text, TextAlignmentOptions.Center);
             }
 
-            instance.OpenPopup();
+            var header = CommonMenuSkin.FramedPanel("RouteHeader", root, ManagementTheme.Background);
+            ManagementTheme.Top(header, 16, 84, 24, 24);
+            var title = ManagementTheme.Label(header, "항로 지도", 31, ManagementTheme.Text);
+            ManagementTheme.Top(title.rectTransform, 5, 47, 26, 230);
+            var node = run.CurrentMap?.currentNode;
+            string floor = node != null ? $"{node.floor} / {run.CurrentMap.totalFloors}층   ·   " : "";
+            var detail = ManagementTheme.Label(header, floor + "전투 중 열람", 19, ManagementTheme.Cyan);
+            ManagementTheme.Top(detail.rectTransform, 46, 30, 26, 230);
+            var close = CommonMenuSkin.CommandButton(header, "CloseButton", "전투로 돌아가기", Hide, true);
+            ManagementTheme.Place((RectTransform)close.transform, Vector2.one, Vector2.one,
+                new Vector2(-246, -66), new Vector2(-18, -16));
+        }
+
+        private void Update()
+        {
+            if (Input.GetKeyDown(KeyCode.Escape)) Hide();
         }
 
         public static void Hide()
         {
-            if (instance != null && instance.popupPanel != null)
-            {
-                instance.popupPanel.SetActive(false);
-            }
-        }
-
-        private void OpenPopup()
-        {
-            if (popupPanel == null)
-            {
-                CreatePopupUI();
-            }
-            else
-            {
-                popupPanel.SetActive(true);
-                popupPanel.transform.SetAsLastSibling();
-                if (mapManager != null)
-                {
-                    mapManager.ScrollToCurrentNode();
-                }
-            }
-        }
-
-        private void CreatePopupUI()
-        {
-            Canvas canvas = HudCanvasUtility.FindOverlayCanvas();
-            if (canvas == null)
-            {
-                Debug.LogWarning("[BattleMapPopupUI] Canvas를 찾을 수 없습니다.");
-                return;
-            }
-
-            // 1. 전체 화면 오버레이 루트
-            popupPanel = new GameObject("BattleMapPopupPanel");
-            popupPanel.transform.SetParent(canvas.transform, false);
-            popupPanel.transform.SetAsLastSibling();
-
-            RectTransform mainRect = popupPanel.AddComponent<RectTransform>();
-            mainRect.anchorMin = Vector2.zero;
-            mainRect.anchorMax = Vector2.one;
-            mainRect.offsetMin = Vector2.zero;
-            mainRect.offsetMax = Vector2.zero;
-
-            // 반투명 어두운 배경 (뒤쪽 배틀 UI 클릭 방지)
-            Image bg = popupPanel.AddComponent<Image>();
-            bg.color = new Color(0.05f, 0.05f, 0.08f, 0.92f);
-            bg.raycastTarget = true;
-
-            // 2. 맵 표시 컨테이너 (상단 헤더 아래 영역 차지)
-            GameObject mapContainerObj = new GameObject("MapContainer");
-            mapContainerObj.transform.SetParent(popupPanel.transform, false);
-
-            RectTransform mapContainerRect = mapContainerObj.AddComponent<RectTransform>();
-            mapContainerRect.anchorMin = Vector2.zero;
-            mapContainerRect.anchorMax = Vector2.one;
-            mapContainerRect.offsetMin = Vector2.zero;
-            mapContainerRect.offsetMax = new Vector2(0, -60); // 상단 60px은 헤더 패널용
-
-            // 3. MapManager 생성 및 읽기 전용 설정
-            mapManager = mapContainerObj.AddComponent<MapManager>();
-            mapManager.isReadOnly = true;
-            mapManager.customCanvasTransform = mapContainerObj.transform;
-
-            // 4. 상단 헤더 패널 (타이틀 & 닫기 버튼)
-            GameObject headerObj = new GameObject("PopupHeader");
-            headerObj.transform.SetParent(popupPanel.transform, false);
-            headerObj.transform.SetAsLastSibling();
-
-            RectTransform headerRect = headerObj.AddComponent<RectTransform>();
-            headerRect.anchorMin = new Vector2(0, 1);
-            headerRect.anchorMax = new Vector2(1, 1);
-            headerRect.pivot = new Vector2(0.5f, 1);
-            headerRect.anchoredPosition = Vector2.zero;
-            headerRect.sizeDelta = new Vector2(0, 60);
-
-            Image headerBg = headerObj.AddComponent<Image>();
-            headerBg.color = new Color(0.12f, 0.12f, 0.18f, 0.98f);
-
-            TMP_FontAsset mainFont = Resources.Load<TMP_FontAsset>("Fonts/Main_Fonts");
-
-            // 타이틀 텍스트
-            GameObject titleObj = new GameObject("TitleText");
-            titleObj.transform.SetParent(headerObj.transform, false);
-            RectTransform titleRect = titleObj.AddComponent<RectTransform>();
-            titleRect.anchorMin = new Vector2(0, 0);
-            titleRect.anchorMax = new Vector2(1, 1);
-            titleRect.offsetMin = new Vector2(25, 0);
-            titleRect.offsetMax = new Vector2(-80, 0);
-
-            TextMeshProUGUI titleTmp = titleObj.AddComponent<TextMeshProUGUI>();
-            titleTmp.text = "탐사 지도 현황 (전투 진행 중 - 이동 불가)";
-            titleTmp.fontSize = 22;
-            titleTmp.color = new Color(1f, 0.85f, 0.3f);
-            titleTmp.alignment = TextAlignmentOptions.Left;
-            if (mainFont != null) titleTmp.font = mainFont;
-
-            // 닫기 버튼 (X)
-            GameObject closeBtnObj = new GameObject("CloseButton");
-            closeBtnObj.transform.SetParent(headerObj.transform, false);
-            RectTransform closeRect = closeBtnObj.AddComponent<RectTransform>();
-            closeRect.anchorMin = new Vector2(1, 0.5f);
-            closeRect.anchorMax = new Vector2(1, 0.5f);
-            closeRect.pivot = new Vector2(1, 0.5f);
-            closeRect.anchoredPosition = new Vector2(-15, 0);
-            closeRect.sizeDelta = new Vector2(40, 40);
-
-            Image closeBg = closeBtnObj.AddComponent<Image>();
-            closeBg.color = new Color(0.75f, 0.2f, 0.2f, 1f);
-
-            Button closeBtn = closeBtnObj.AddComponent<Button>();
-            closeBtn.onClick.AddListener(() => Hide());
-
-            GameObject closeTextObj = new GameObject("CloseText");
-            closeTextObj.transform.SetParent(closeBtnObj.transform, false);
-            RectTransform closeTextRect = closeTextObj.AddComponent<RectTransform>();
-            closeTextRect.anchorMin = Vector2.zero;
-            closeTextRect.anchorMax = Vector2.one;
-            closeTextRect.offsetMin = Vector2.zero;
-            closeTextRect.offsetMax = Vector2.zero;
-
-            TextMeshProUGUI closeTmp = closeTextObj.AddComponent<TextMeshProUGUI>();
-            closeTmp.text = "X";
-            closeTmp.fontSize = 22;
-            closeTmp.color = Color.white;
-            closeTmp.alignment = TextAlignmentOptions.Center;
-            if (mainFont != null) closeTmp.font = mainFont;
+            if (instance == null || !instance.gameObject.activeSelf) return;
+            closedFrame = Time.frameCount;
+            instance.gameObject.SetActive(false);
+            var previous = instance.previousFocus;
+            EventSystem.current?.SetSelectedGameObject(previous != null && previous.activeInHierarchy ? previous : null);
         }
 
         private void OnDestroy()

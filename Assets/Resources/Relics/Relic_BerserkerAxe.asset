@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   relicID: Relic_BerserkerAxe
   relicName: "\uAD11\uC804\uC0AC\uC758 \uB3C4\uB07C"
-  description: "\uC804\uC0AC \uC18C\uC18D \uACF5\uACA9 \uC2A4\uD0AC\uC774 \uC900 \uC2E4\uC81C \uCCB4\uB825 \uD53C\uD574 \uD569\uC758 15%\uB9CC\uD07C \uC790\uC2E0 \uD68C\uBCF5."
+  description: "\uC804\uC0AC \uC18C\uC18D\uC774 \uACF5\uACA9 \uC2A4\uD0AC\uB85C \uC900 \uCCB4\uB825 \uD53C\uD574\uC758 15%\uB9CC\uD07C \uC790\uC2E0 \uCCB4\uB825 \uD68C\uBCF5."
   icon: {fileID: 21300000, guid: eb462441c6154862bc2f8b6baa30e599, type: 3}
   rarity: 1
   effectType: 51

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using System.Text;
@@ -38,6 +38,7 @@ public class CharacterView : MonoBehaviour
     private PanicIconGraphic panicSymbol;
     private BattleHoverTooltip panicTooltip;
     private Image primalManaIcon;
+    private string resourceArtKey;
     private TextMeshProUGUI primalManaText;
 
     private bool UpdatePrimalManaIcon(CharacterStatus status)
@@ -46,40 +47,32 @@ public class CharacterView : MonoBehaviour
         if (!active && primalManaIcon == null) return false;
         if (primalManaIcon == null)
         {
-            var root = new GameObject("Primal Mana", typeof(RectTransform), typeof(Image), typeof(BattleHoverTooltip));
-            root.transform.SetParent(statusIconRoot, false);
-            primalManaIcon = root.GetComponent<Image>();
-            primalManaIcon.color = new Color(.04f, .19f, .27f, .98f);
-            primalManaIcon.rectTransform.sizeDelta = Vector2.one * 34f;
-            primalManaIcon.rectTransform.anchorMin = primalManaIcon.rectTransform.anchorMax = Vector2.one * .5f;
-            var label = new GameObject("Mana Count", typeof(RectTransform), typeof(TextMeshProUGUI));
-            label.transform.SetParent(root.transform, false);
-            primalManaText = label.GetComponent<TextMeshProUGUI>();
-            primalManaText.fontSize = 12f;
-            primalManaText.fontStyle = FontStyles.Bold;
-            primalManaText.alignment = TextAlignmentOptions.Center;
-            primalManaText.color = new Color(.45f, .87f, 1f);
-            primalManaText.raycastTarget = false;
-            primalManaText.rectTransform.anchorMin = Vector2.zero;
-            primalManaText.rectTransform.anchorMax = Vector2.one;
-            primalManaText.rectTransform.offsetMin = primalManaText.rectTransform.offsetMax = Vector2.zero;
-            TMPFontManager.ApplyFont(primalManaText);
+            primalManaIcon = CreateStatusIcon("Crew Resource", out var bubble, out primalManaText);
+            bubble.gameObject.SetActive(true);
+            primalManaText.rectTransform.anchorMin = primalManaText.rectTransform.anchorMax = new Vector2(1, 0);
+            primalManaText.rectTransform.sizeDelta = new Vector2(24, 20);
         }
         primalManaIcon.gameObject.SetActive(active);
         if (!active) return false;
+        string key = status.UsesProphecyBook ? "ProphecyBook" : status.UsesCapacitor ? "Capacitor" : "PrimalMana";
+        if (key != resourceArtKey)
+        {
+            resourceArtKey = key;
+            primalManaIcon.sprite = Resources.Load<Sprite>("UI/CrewResources/" + key);
+        }
         if (status.UsesProphecyBook)
         {
-            primalManaText.color = new Color(.83f, .73f, 1f);
-            primalManaText.text = "예언\n" + status.ProphecyPage + "장";
+            primalManaText.text = status.ProphecyPage.ToString();
             primalManaIcon.GetComponent<BattleHoverTooltip>().SetContent(
                 $"예언서 {status.ProphecyPage} / {status.LastProphecyPage}장\n{TheLastArk.Skills.ProphecyBookRules.PageDescription(TheLastArk.Skills.ProphecyBookRules.Book(status), status.ProphecyPage)}");
             return true;
         }
-        primalManaText.color = status.UsesCapacitor ? new Color(1f, .83f, .35f) : new Color(.45f, .87f, 1f);
-        primalManaText.text = status.UsesCapacitor ? "축전\n" + status.CapacitorCharge : "마력\n" + status.PrimalMana;
+        primalManaText.text = status.UsesCapacitor ? status.CapacitorCharge.ToString() : status.PrimalMana.ToString();
+        var capPassive = status.UsesCapacitor ? status.GetPassiveEntry(PassiveTrait.IronCapacitor) : null;
+        float capThreshold = capPassive != null && capPassive.secondaryValue > 0f ? capPassive.secondaryValue : 5f;
         primalManaIcon.GetComponent<BattleHoverTooltip>().SetContent(status.UsesCapacitor
-            ? $"축전 {status.CapacitorCharge} / {status.MaxCapacitor}\n자기 턴 시작 시 +{status.GetPassiveEntry(PassiveTrait.IronCapacitor)?.value:0}\n{(status.IsTraitAwakened ? "자신을 포함한 아군이" : "자신이")} 보호막으로 한 번에 5 이상 흡수하면 +1\n전투마다 초기화"
-            : $"원초 마력 {status.PrimalMana} / {status.PrimalManaCapacity}\n주사위 사용 후 효과 눈금만큼 마력 획득 · 전투 종료 시 0으로 초기화\n20 이상: 마술의 땅 전체 공격 / 30 이상: 근원 사용 가능");
+            ? $"축전 {status.CapacitorCharge} / {status.MaxCapacitor}\n턴 시작 시 +{capPassive?.value:0} · {(status.IsTraitAwakened ? "아군이" : "자신이")} 보호막으로 {capThreshold:0} 이상 흡수 시 +1\n전투 종료 시 초기화"
+            : $"원초 마력 {status.PrimalMana} / {status.PrimalManaCapacity}\n주사위 사용 후 {(status.IsTraitAwakened ? "눈금+1만큼" : "눈금만큼")} 획득 · 전투 종료 시 초기화");
         return true;
     }
 
@@ -117,14 +110,24 @@ public class CharacterView : MonoBehaviour
             if (status.origin.isEnemy || isStandingIllust || illustrationRect != null) ApplyIllustrationLayout(status.origin);
         }
 
+        bool inspectedInHud = status.origin != null && status.origin.isEnemy && BattleEnemyInspection.Available;
         if (barUI != null && status.origin != null)
         {
             // 강화 배율이 적용된 최종 체력과 정신력을 바에 표시합니다.
-            barUI.UpdateAllBars(status.currentHp, status.FinalMaxHp,
-                               status.currentMental, status.FinalMaxMental);
-            UpdateDefense(status);
+            barUI.UpdateAllBars(status);
+            if (!inspectedInHud) UpdateDefense(status);
         }
 
+        if (inspectedInHud)
+        {
+            if (statusText != null) statusText.gameObject.SetActive(false);
+            if (defenseRoot != null) defenseRoot.gameObject.SetActive(false);
+            if (statusIconRoot != null) statusIconRoot.gameObject.SetActive(false);
+            if (thornCharges != null) thornCharges.gameObject.SetActive(false);
+            RefreshEnemyHUDLayout();
+            BattleEnemyInspection.Refresh(status);
+            return;
+        }
         UpdateStatusEffects(status);
         int thorns = status.GetStatus(EffectType.Reflect)?.remainingCharges ?? 0;
         if (thorns > 0 && thornCharges == null)
@@ -198,13 +201,21 @@ public class CharacterView : MonoBehaviour
         if (barRoot == null || barRoot == transform) return;
         barRoot.anchorMin = barRoot.anchorMax = new Vector2(0.5f, 0.5f);
         barRoot.localScale = Vector3.one;
-        barRoot.anchoredPosition = new Vector2(bounds.center.x, bounds.yMax + EnemyHeaderOffset);
+        barRoot.anchoredPosition = new Vector2(bounds.center.x, bounds.yMin + 5f);
+        if (BattleEnemyInspection.Available)
+        {
+            if (defenseRoot != null) defenseRoot.gameObject.SetActive(false);
+            if (statusIconRoot != null) statusIconRoot.gameObject.SetActive(false);
+            if (thornCharges != null) thornCharges.gameObject.SetActive(false);
+        }
         GetComponent<EnemyEnhancementUI>()?.SetPosition(new Vector2(bounds.center.x, bounds.yMin - 64f));
         var hpRect = barUI.hpSlider.GetComponent<RectTransform>();
         var mentalRect = barUI.mentalSlider.GetComponent<RectTransform>();
         SetCompactBarHeight(hpRect);
         SetCompactBarHeight(mentalRect);
-        mentalRect.anchoredPosition = new Vector2(0f, -18f);
+        mentalRect.anchoredPosition = new Vector2(0f, -21f);
+        StyleEnemyBarValue(barUI.hpText);
+        StyleEnemyBarValue(barUI.mentalText);
         if (defenseRoot != null)
         {
             defenseRoot.anchoredPosition = new Vector2(0f, -40f);
@@ -216,13 +227,21 @@ public class CharacterView : MonoBehaviour
             statusIconRoot.anchorMin = statusIconRoot.anchorMax = statusIconRoot.pivot = Vector2.one * 0.5f;
             statusIconRoot.anchoredPosition = new Vector2(bounds.center.x, bounds.yMin - 26f);
         }
-        GetComponent<EnemyIntentUI>()?.SetPosition(barRoot.anchoredPosition + new Vector2(0f, 32f));
-        GetComponent<EnemyNameHoverUI>()?.SetLabelPosition(new Vector2(bounds.center.x, bounds.yMin + 20f));
+        GetComponent<EnemyIntentUI>()?.SetPosition(new Vector2(bounds.center.x, bounds.yMax + EnemyHeaderOffset));
         if (thornCharges != null)
         {
             thornCharges.rectTransform.anchorMin = thornCharges.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
             thornCharges.rectTransform.anchoredPosition = new Vector2(bounds.center.x, bounds.yMin + 12f);
         }
+    }
+
+    private static void StyleEnemyBarValue(TextMeshProUGUI value)
+    {
+        if (value == null) return;
+        value.fontSize = 20f;
+        value.fontStyle = FontStyles.Bold;
+        value.enableWordWrapping = false;
+        value.rectTransform.sizeDelta = new Vector2(140f, 26f);
     }
 
     private static void SetCompactBarHeight(RectTransform bar)
@@ -264,7 +283,10 @@ public class CharacterView : MonoBehaviour
         panicIcon.gameObject.SetActive(active);
         if (!active) return false;
         panicSymbol.SetType(status.panic.Type);
-        panicTooltip.SetContent("패닉 · "+TheLastArk.Battle.PanicState.Name(status.panic.Type)+"\n"+TheLastArk.Battle.PanicState.Description(status.panic.Type)+"\n정신력을 회복하면 해제");
+        bool isEnemy = status.origin != null && status.origin.isEnemy;
+        panicTooltip.SetContent("패닉 · " + TheLastArk.Battle.PanicState.Name(status.panic.Type)
+            + "\n" + TheLastArk.Battle.PanicState.Description(status.panic.Type, isEnemy)
+            + "\n정신력을 회복하면 해제됩니다.");
         return true;
     }
 
@@ -279,6 +301,34 @@ public class CharacterView : MonoBehaviour
     private static int StatusPriority(EffectType type)
         => type == EffectType.Stun ? 0 : type == EffectType.Blockade ? 1 : 2;
 
+    private Image CreateStatusIcon(string name, out Image bubbleImage, out TextMeshProUGUI label)
+    {
+        var root = new GameObject(name, typeof(RectTransform), typeof(UnityEngine.UI.Image), typeof(BattleHoverTooltip));
+        root.transform.SetParent(statusIconRoot, false);
+        var icon = root.GetComponent<UnityEngine.UI.Image>();
+        icon.preserveAspect = true;
+        icon.rectTransform.sizeDelta = new Vector2(34f, 34f);
+        var bubble = new GameObject("Count Background", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+        bubble.transform.SetParent(root.transform, false);
+        bubbleImage = bubble.GetComponent<UnityEngine.UI.Image>();
+        bubbleImage.color = new Color(0.04f, 0.06f, 0.1f, 0.95f);
+        bubbleImage.raycastTarget = false;
+        bubbleImage.rectTransform.anchorMin = bubbleImage.rectTransform.anchorMax = new Vector2(1f, 0f);
+        bubbleImage.rectTransform.sizeDelta = new Vector2(18f, 18f);
+        var textObject = new GameObject("Count", typeof(RectTransform), typeof(TextMeshProUGUI));
+        textObject.transform.SetParent(root.transform, false);
+        label = textObject.GetComponent<TextMeshProUGUI>();
+        label.fontSize = 15f;
+        label.fontStyle = FontStyles.Bold;
+        label.alignment = TextAlignmentOptions.Center;
+        label.raycastTarget = false;
+        label.enableAutoSizing = true;
+        label.fontSizeMin = 10f;
+        label.fontSizeMax = 15f;
+        TMPFontManager.ApplyFont(label);
+        return icon;
+    }
+
     private void DrawStatusIcons(CharacterStatus status)
     {
         EnsureStatusIconRoot();
@@ -290,41 +340,19 @@ public class CharacterView : MonoBehaviour
             return priority != 0 ? priority : a.type.CompareTo(b.type);
         });
         bool panicking=UpdatePanicIcon(status);
-        bool mana = UpdatePrimalManaIcon(status);
-        int reserved = (panicking ? 1 : 0) + (mana ? 1 : 0);
+        bool resource = UpdatePrimalManaIcon(status);
+        int reserved = (panicking ? 1 : 0) + (resource ? 1 : 0);
         int limit=VisibleStatusLimit-reserved;
         bool overflow = summaries.Count > limit;
         int count = Mathf.Min(summaries.Count, limit) + (overflow ? 1 : 0);
         int total=count+reserved;
         if (panicking) panicIcon.rectTransform.anchoredPosition=new Vector2(-(total-1)*.5f*42f,0);
-        if (mana) primalManaIcon.rectTransform.anchoredPosition = new Vector2(((panicking ? 1 : 0) - (total - 1) * .5f) * 42f, 0);
+        if (resource) primalManaIcon.rectTransform.anchoredPosition = new Vector2(((panicking ? 1 : 0) - (total - 1) * .5f) * 42f, 0f);
         while (statusIcons.Count < count)
         {
-            var root = new GameObject("Status Icon", typeof(RectTransform), typeof(UnityEngine.UI.Image), typeof(BattleHoverTooltip));
-            root.transform.SetParent(statusIconRoot, false);
-            var icon = root.GetComponent<UnityEngine.UI.Image>();
-            icon.preserveAspect = true;
-            icon.rectTransform.sizeDelta = new Vector2(34f, 34f);
+            var icon = CreateStatusIcon("Status Icon", out var bubble, out var label);
             statusIcons.Add(icon);
-            var bubble = new GameObject("Count Background", typeof(RectTransform), typeof(UnityEngine.UI.Image));
-            bubble.transform.SetParent(root.transform, false);
-            var bubbleImage = bubble.GetComponent<UnityEngine.UI.Image>();
-            bubbleImage.color = new Color(0.04f, 0.06f, 0.1f, 0.95f);
-            bubbleImage.raycastTarget = false;
-            bubbleImage.rectTransform.anchorMin = bubbleImage.rectTransform.anchorMax = new Vector2(1f, 0f);
-            bubbleImage.rectTransform.sizeDelta = new Vector2(18f, 18f);
-            statusCountBackgrounds.Add(bubbleImage);
-            var textObject = new GameObject("Count", typeof(RectTransform), typeof(TextMeshProUGUI));
-            textObject.transform.SetParent(root.transform, false);
-            var label = textObject.GetComponent<TextMeshProUGUI>();
-            label.fontSize = 15f;
-            label.fontStyle = FontStyles.Bold;
-            label.alignment = TextAlignmentOptions.Center;
-            label.raycastTarget = false;
-            label.enableAutoSizing = true;
-            label.fontSizeMin = 10f;
-            label.fontSizeMax = 15f;
-            TMPFontManager.ApplyFont(label);
+            statusCountBackgrounds.Add(bubble);
             statusCounts.Add(label);
         }
         statusIconRoot.sizeDelta = new Vector2(210f, 36f);
@@ -550,7 +578,7 @@ public class CharacterView : MonoBehaviour
         }
         var tooltip = enemyTargetMarker.GetComponent<BattleHoverTooltip>();
         if (tooltip == null) tooltip = enemyTargetMarker.AddComponent<BattleHoverTooltip>();
-        tooltip.SetContent("적의 대상\n적이 다음 행동의 대상으로 지정한 아군입니다.\n적의 의도 아이콘에서 행동 내용을 확인할 수 있습니다.");
+        tooltip.SetContent("적의 표적\n다음 적 행동의 대상입니다.");
         enemyTargetMarker.SetActive(false);
     }
 

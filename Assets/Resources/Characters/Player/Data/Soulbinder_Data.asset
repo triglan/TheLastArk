@@ -1,0 +1,2060 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abf43f093f28ca446a76e4496253ea98, type: 3}
+  m_Name: Soulbinder_Data
+  m_EditorClassIdentifier: 
+  characterId: 12
+  characterName: "\uC694\uB974\uBB38\uAC04\uB4DC"
+  jobName: Soulbinder
+  jobDisplayName: "\uC601\uD63C\uC220\uC0AC"
+  synergies: 060000000e000000
+  isEnemy: 0
+  regionId: temp
+  standingSprite: {fileID: 21300000, guid: 0f9687078d3da8c4fb49b84cae1caf10, type: 3}
+  portraitSprite: {fileID: 0}
+  useStandingPortrait: 1
+  portraitFocus: {x: 0.493, y: 0.878}
+  portraitZoom: 4.14
+  closedEyesSprite: {fileID: 0}
+  panicIllustrations:
+  - {fileID: 21300000, guid: 0b8c1047132d04a42a07905295e03731, type: 3}
+  - {fileID: 21300000, guid: 49d5647aba402614cada62d26f916822, type: 3}
+  - {fileID: 21300000, guid: 387267986a00d3f43a28bf6ffcde0a2a, type: 3}
+  - {fileID: 21300000, guid: 74a5df2695dfd9b49915ca67b9b4bec3, type: 3}
+  enemyFormationType: 0
+  enemyIllustrationScale: 1
+  enemyIllustrationHeight: 180
+  enemyIllustrationOffset: {x: 0, y: 0}
+  enemyIllustrationKeepFeet: 1
+  maxHp: 25
+  maxMental: 40
+  baseAttack: 0
+  spellPower: 6
+  armor: 2
+  magicResist: 5
+  critRate: 0
+  levelStatMultipliers:
+  - 0
+  - 0.2
+  - 0.5
+  - 1
+  - 2
+  passiveSkill:
+    skillName: "\uC601\uD63C \uC7A5\uBD80"
+    skillIcon: {fileID: 21300000, guid: 84509972a2418da47bdaebbaacb5c5ea, type: 3}
+    baseCost: 0
+    passiveTrait: 12
+    levels:
+    - description: "\uC790\uC2E0\uC758 \uC2A4\uD0AC\uB85C \uC815\uC2E0\uB825\uC744
+        \uC18C\uBAA8\uD558\uBA74 \uD604\uC7AC \uC815\uC2E0\uB825\uC774 \uAC00\uC7A5
+        \uB192\uC740 \uC801\uC5D0\uAC8C \uACF5\uD3EC\uC640 \uB3C5\uC744 \uAC01\uAC01
+        1 \uBD80\uC5EC\uD569\uB2C8\uB2E4. \uD134\uB2F9 \uCD5C\uB300 2\uD68C \uBC1C\uB3D9\uD569\uB2C8\uB2E4.\\n\uC801\uC774\uB098
+        \uC544\uAD70\uC774 \uB3C5 \uB610\uB294 \uACF5\uD3EC\uB85C \uD53C\uD574\uB97C
+        \uBC1B\uC744 \uB54C\uB9C8\uB2E4 \uC790\uC2E0\uC758 \uC815\uC2E0\uB825\uC744
+        2 \uD68C\uBCF5\uD569\uB2C8\uB2E4."
+      overrideCost: -1
+      diceInput:
+        diceCount: 1
+        condition: 0
+        value: 1
+        maxValue: 6
+        chargeTarget: 0
+        chargeByDiceCount: 0
+      targetType: 10
+      customVfxName: 
+      visualEffect:
+        prefab: {fileID: 0}
+        placement: 0
+        scale: 1
+        lifetime: 2
+        offset: {x: 0, y: 0}
+        rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
+      usesPerTurn: 1
+      excludeSelf: 0
+      consumeSelfShield: 0
+      special: 0
+      specialCount: 0
+      splitPoolLimit: 0
+      primalManaRestoreCost: 0
+      chargeReducedByCapacitor: 0
+      chargeUsesLastDie: 0
+      primalManaRequired: 0
+      primalManaCost: 0
+      consumeAllPrimalMana: 0
+      primalManaGain: 0
+      primalManaGainFromDie: 0
+      primalManaLowDieBonus: 0
+      primalManaGainBeforeEffects: 0
+      primalManaRepeatThreshold: 0
+      primalManaRepeatCost: 0
+      primalManaRepeatDelay: 0.3
+      primalManaDualEffectThreshold: 0
+      capacitorGain: 0
+      capacitorSpendThreshold: 0
+      capacitorMaxSpend: 0
+      consumeAllCapacitor: 0
+      capacitorRefundPercent: 0
+      effects:
+      - type: 16
+        damageType: 0
+        multiplier: 1
+        fixedValue: 0
+        useActualResult: 0
+        value: 1
+        secondaryValue: 2
+        hitCount: 1
+        duration: 3
+        charges: 2
+        durationType: 0
+        skillSlot: -1
+        statusIcon: {fileID: 0}
+        customVfxName: 
+        visualEffect:
+          prefab: {fileID: 0}
+          placement: 0
+          scale: 1
+          lifetime: 2
+          offset: {x: 0, y: 0}
+          rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
+        multiplierPerDie: 0
+        fixedPerDie: 0
+        valuePerDieDivisor: 0
+        chance: 100
+        chancePerDie: 0
+        minDie: 0
+        statSource: 0
+        targetScope: 0
+        splashAdjacentPercent: 0
+        bonusPercentPerTargetBleed: 0
+        matchedHitCount: 0
+        matchedArmorIgnorePercent: 0
+        focusOnlyThisSkill: 0
+        targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
+        fullHealthDamageBonusPercent: 0
+        belowHalfHealthDamageBonusPercent: 0
+        armorIgnorePercent: 0
+        splashUsesActualDamage: 0
+        splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
+        primalManaScaling: 0
+        spentPrimalManaScaling: 0
+        spentPrimalManaBonusThreshold: 0
+        spentPrimalManaDamageBonusPercent: 0
+        splashOtherEnemiesPercent: 0
+        loneTargetDamageBonusPercent: 0
+        additionalSpellPowerMultiplier: 0
+        capacitorScaling: 0
+        spentCapacitorScaling: 0
+        damageBonusPercentPerSpentCapacitor: 0
+        minSpentCapacitor: 0
+        minCurrentCapacitor: 0
+        belowQuarterHealthDamageBonusPercent: 0
+        noAdjacentFinalDamageBonusPercent: 0
+        spentManaBonusIsFinalDamage: 0
+    - description: "\uC790\uC2E0\uC758 \uC2A4\uD0AC\uB85C \uC815\uC2E0\uB825\uC744
+        \uC18C\uBAA8\uD558\uBA74 \uD604\uC7AC \uC815\uC2E0\uB825\uC774 \uAC00\uC7A5
+        \uB192\uC740 \uC801\uC5D0\uAC8C \uACF5\uD3EC\uC640 \uB3C5\uC744 \uAC01\uAC01
+        2 \uBD80\uC5EC\uD569\uB2C8\uB2E4. \uD134\uB2F9 \uCD5C\uB300 2\uD68C \uBC1C\uB3D9\uD569\uB2C8\uB2E4.\\n\uC801\uC774\uB098
+        \uC544\uAD70\uC774 \uB3C5 \uB610\uB294 \uACF5\uD3EC\uB85C \uD53C\uD574\uB97C
+        \uBC1B\uC744 \uB54C\uB9C8\uB2E4 \uC790\uC2E0\uC758 \uC815\uC2E0\uB825\uC744
+        4 \uD68C\uBCF5\uD569\uB2C8\uB2E4."
+      overrideCost: -1
+      diceInput:
+        diceCount: 1
+        condition: 0
+        value: 1
+        maxValue: 6
+        chargeTarget: 0
+        chargeByDiceCount: 0
+      targetType: 10
+      customVfxName: 
+      visualEffect:
+        prefab: {fileID: 0}
+        placement: 0
+        scale: 1
+        lifetime: 2
+        offset: {x: 0, y: 0}
+        rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
+      usesPerTurn: 1
+      excludeSelf: 0
+      consumeSelfShield: 0
+      special: 0
+      specialCount: 0
+      splitPoolLimit: 0
+      primalManaRestoreCost: 0
+      chargeReducedByCapacitor: 0
+      chargeUsesLastDie: 0
+      primalManaRequired: 0
+      primalManaCost: 0
+      consumeAllPrimalMana: 0
+      primalManaGain: 0
+      primalManaGainFromDie: 0
+      primalManaLowDieBonus: 0
+      primalManaGainBeforeEffects: 0
+      primalManaRepeatThreshold: 0
+      primalManaRepeatCost: 0
+      primalManaRepeatDelay: 0.3
+      primalManaDualEffectThreshold: 0
+      capacitorGain: 0
+      capacitorSpendThreshold: 0
+      capacitorMaxSpend: 0
+      consumeAllCapacitor: 0
+      capacitorRefundPercent: 0
+      effects:
+      - type: 16
+        damageType: 0
+        multiplier: 1
+        fixedValue: 0
+        useActualResult: 0
+        value: 2
+        secondaryValue: 4
+        hitCount: 1
+        duration: 3
+        charges: 2
+        durationType: 0
+        skillSlot: -1
+        statusIcon: {fileID: 0}
+        customVfxName: 
+        visualEffect:
+          prefab: {fileID: 0}
+          placement: 0
+          scale: 1
+          lifetime: 2
+          offset: {x: 0, y: 0}
+          rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
+        multiplierPerDie: 0
+        fixedPerDie: 0
+        valuePerDieDivisor: 0
+        chance: 100
+        chancePerDie: 0
+        minDie: 0
+        statSource: 0
+        targetScope: 0
+        splashAdjacentPercent: 0
+        bonusPercentPerTargetBleed: 0
+        matchedHitCount: 0
+        matchedArmorIgnorePercent: 0
+        focusOnlyThisSkill: 0
+        targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
+        fullHealthDamageBonusPercent: 0
+        belowHalfHealthDamageBonusPercent: 0
+        armorIgnorePercent: 0
+        splashUsesActualDamage: 0
+        splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
+        primalManaScaling: 0
+        spentPrimalManaScaling: 0
+        spentPrimalManaBonusThreshold: 0
+        spentPrimalManaDamageBonusPercent: 0
+        splashOtherEnemiesPercent: 0
+        loneTargetDamageBonusPercent: 0
+        additionalSpellPowerMultiplier: 0
+        capacitorScaling: 0
+        spentCapacitorScaling: 0
+        damageBonusPercentPerSpentCapacitor: 0
+        minSpentCapacitor: 0
+        minCurrentCapacitor: 0
+        belowQuarterHealthDamageBonusPercent: 0
+        noAdjacentFinalDamageBonusPercent: 0
+        spentManaBonusIsFinalDamage: 0
+    - description: "\uC790\uC2E0\uC758 \uC2A4\uD0AC\uB85C \uC815\uC2E0\uB825\uC744
+        \uC18C\uBAA8\uD558\uBA74 \uD604\uC7AC \uC815\uC2E0\uB825\uC774 \uAC00\uC7A5
+        \uB192\uC740 \uC801\uC5D0\uAC8C \uACF5\uD3EC\uC640 \uB3C5\uC744 \uAC01\uAC01
+        2 \uBD80\uC5EC\uD569\uB2C8\uB2E4. \uD134\uB2F9 \uCD5C\uB300 2\uD68C \uBC1C\uB3D9\uD569\uB2C8\uB2E4.\\n\uC801\uC774\uB098
+        \uC544\uAD70\uC774 \uB3C5 \uB610\uB294 \uACF5\uD3EC\uB85C \uD53C\uD574\uB97C
+        \uBC1B\uC744 \uB54C\uB9C8\uB2E4 \uC790\uC2E0\uC758 \uC815\uC2E0\uB825\uC744
+        4 \uD68C\uBCF5\uD569\uB2C8\uB2E4."
+      overrideCost: -1
+      diceInput:
+        diceCount: 1
+        condition: 0
+        value: 1
+        maxValue: 6
+        chargeTarget: 0
+        chargeByDiceCount: 0
+      targetType: 10
+      customVfxName: 
+      visualEffect:
+        prefab: {fileID: 0}
+        placement: 0
+        scale: 1
+        lifetime: 2
+        offset: {x: 0, y: 0}
+        rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
+      usesPerTurn: 1
+      excludeSelf: 0
+      consumeSelfShield: 0
+      special: 0
+      specialCount: 0
+      splitPoolLimit: 0
+      primalManaRestoreCost: 0
+      chargeReducedByCapacitor: 0
+      chargeUsesLastDie: 0
+      primalManaRequired: 0
+      primalManaCost: 0
+      consumeAllPrimalMana: 0
+      primalManaGain: 0
+      primalManaGainFromDie: 0
+      primalManaLowDieBonus: 0
+      primalManaGainBeforeEffects: 0
+      primalManaRepeatThreshold: 0
+      primalManaRepeatCost: 0
+      primalManaRepeatDelay: 0.3
+      primalManaDualEffectThreshold: 0
+      capacitorGain: 0
+      capacitorSpendThreshold: 0
+      capacitorMaxSpend: 0
+      consumeAllCapacitor: 0
+      capacitorRefundPercent: 0
+      effects:
+      - type: 16
+        damageType: 0
+        multiplier: 1
+        fixedValue: 0
+        useActualResult: 0
+        value: 2
+        secondaryValue: 4
+        hitCount: 1
+        duration: 3
+        charges: 2
+        durationType: 0
+        skillSlot: -1
+        statusIcon: {fileID: 0}
+        customVfxName: 
+        visualEffect:
+          prefab: {fileID: 0}
+          placement: 0
+          scale: 1
+          lifetime: 2
+          offset: {x: 0, y: 0}
+          rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
+        multiplierPerDie: 0
+        fixedPerDie: 0
+        valuePerDieDivisor: 0
+        chance: 100
+        chancePerDie: 0
+        minDie: 0
+        statSource: 0
+        targetScope: 0
+        splashAdjacentPercent: 0
+        bonusPercentPerTargetBleed: 0
+        matchedHitCount: 0
+        matchedArmorIgnorePercent: 0
+        focusOnlyThisSkill: 0
+        targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
+        fullHealthDamageBonusPercent: 0
+        belowHalfHealthDamageBonusPercent: 0
+        armorIgnorePercent: 0
+        splashUsesActualDamage: 0
+        splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
+        primalManaScaling: 0
+        spentPrimalManaScaling: 0
+        spentPrimalManaBonusThreshold: 0
+        spentPrimalManaDamageBonusPercent: 0
+        splashOtherEnemiesPercent: 0
+        loneTargetDamageBonusPercent: 0
+        additionalSpellPowerMultiplier: 0
+        capacitorScaling: 0
+        spentCapacitorScaling: 0
+        damageBonusPercentPerSpentCapacitor: 0
+        minSpentCapacitor: 0
+        minCurrentCapacitor: 0
+        belowQuarterHealthDamageBonusPercent: 0
+        noAdjacentFinalDamageBonusPercent: 0
+        spentManaBonusIsFinalDamage: 0
+  activeSkills:
+  - skillName: "\uC608\uC18D\uC758 \uC11C\uC57D"
+    skillIcon: {fileID: 21300000, guid: 2328b553152041d48af313425f730e04, type: 3}
+    baseCost: 3
+    passiveTrait: 0
+    levels:
+    - description: "\uCD5C\uB300 \uC815\uC2E0\uB825\uC758 10%\uB97C \uC18C\uBAA8\uD569\uB2C8\uB2E4.
+        \uC544\uAD70 1\uBA85\uC758 \uC815\uC2E0\uB825\uC744 \uC18C\uBAA8\uB7C9\uC758
+        50% + \uB208\uAE08\uB9CC\uD07C \uD68C\uBCF5\uD558\uACE0, \uC8FC\uBB38\uB825
+        40% + \uB208\uAE08\uB9CC\uD07C \uBCF4\uD638\uB9C9\uC744 \uBD80\uC5EC\uD569\uB2C8\uB2E4."
+      overrideCost: -1
+      diceInput:
+        diceCount: 1
+        condition: 0
+        value: 1
+        maxValue: 6
+        chargeTarget: 0
+        chargeByDiceCount: 0
+      targetType: 5
+      customVfxName: 
+      visualEffect:
+        prefab: {fileID: 0}
+        placement: 0
+        scale: 1
+        lifetime: 2
+        offset: {x: 0, y: 0}
+        rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
+      usesPerTurn: 1
+      excludeSelf: 0
+      consumeSelfShield: 0
+      special: 23
+      specialCount: 10
+      splitPoolLimit: 0
+      primalManaRestoreCost: 0
+      chargeReducedByCapacitor: 0
+      chargeUsesLastDie: 0
+      primalManaRequired: 0
+      primalManaCost: 0
+      consumeAllPrimalMana: 0
+      primalManaGain: 0
+      primalManaGainFromDie: 0
+      primalManaLowDieBonus: 0
+      primalManaGainBeforeEffects: 0
+      primalManaRepeatThreshold: 0
+      primalManaRepeatCost: 0
+      primalManaRepeatDelay: 0.3
+      primalManaDualEffectThreshold: 0
+      capacitorGain: 0
+      capacitorSpendThreshold: 0
+      capacitorMaxSpend: 0
+      consumeAllCapacitor: 0
+      capacitorRefundPercent: 0
+      effects:
+      - type: 26
+        damageType: 0
+        multiplier: 0.5
+        fixedValue: 0
+        useActualResult: 0
+        value: 0
+        secondaryValue: 0
+        hitCount: 1
+        duration: 3
+        charges: 3
+        durationType: 0
+        skillSlot: -1
+        statusIcon: {fileID: 0}
+        customVfxName: 
+        visualEffect:
+          prefab: {fileID: 0}
+          placement: 0
+          scale: 1
+          lifetime: 2
+          offset: {x: 0, y: 0}
+          rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
+        multiplierPerDie: 0
+        fixedPerDie: 1
+        valuePerDieDivisor: 0
+        chance: 100
+        chancePerDie: 0
+        minDie: 0
+        statSource: 0
+        targetScope: 0
+        splashAdjacentPercent: 0
+        bonusPercentPerTargetBleed: 0
+        matchedHitCount: 0
+        matchedArmorIgnorePercent: 0
+        focusOnlyThisSkill: 0
+        targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
+        fullHealthDamageBonusPercent: 0
+        belowHalfHealthDamageBonusPercent: 0
+        armorIgnorePercent: 0
+        splashUsesActualDamage: 0
+        splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
+        primalManaScaling: 0
+        spentPrimalManaScaling: 0
+        spentPrimalManaBonusThreshold: 0
+        spentPrimalManaDamageBonusPercent: 0
+        splashOtherEnemiesPercent: 0
+        loneTargetDamageBonusPercent: 0
+        additionalSpellPowerMultiplier: 0
+        capacitorScaling: 0
+        spentCapacitorScaling: 0
+        damageBonusPercentPerSpentCapacitor: 0
+        minSpentCapacitor: 0
+        minCurrentCapacitor: 0
+        belowQuarterHealthDamageBonusPercent: 0
+        noAdjacentFinalDamageBonusPercent: 0
+        spentManaBonusIsFinalDamage: 0
+      - type: 7
+        damageType: 0
+        multiplier: 0.4
+        fixedValue: 0
+        useActualResult: 0
+        value: 0
+        secondaryValue: 0
+        hitCount: 1
+        duration: 1
+        charges: 3
+        durationType: 4
+        skillSlot: -1
+        statusIcon: {fileID: 0}
+        customVfxName: 
+        visualEffect:
+          prefab: {fileID: 0}
+          placement: 0
+          scale: 1
+          lifetime: 2
+          offset: {x: 0, y: 0}
+          rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
+        multiplierPerDie: 0
+        fixedPerDie: 1
+        valuePerDieDivisor: 0
+        chance: 100
+        chancePerDie: 0
+        minDie: 0
+        statSource: 2
+        targetScope: 0
+        splashAdjacentPercent: 0
+        bonusPercentPerTargetBleed: 0
+        matchedHitCount: 0
+        matchedArmorIgnorePercent: 0
+        focusOnlyThisSkill: 0
+        targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
+        fullHealthDamageBonusPercent: 0
+        belowHalfHealthDamageBonusPercent: 0
+        armorIgnorePercent: 0
+        splashUsesActualDamage: 0
+        splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
+        primalManaScaling: 0
+        spentPrimalManaScaling: 0
+        spentPrimalManaBonusThreshold: 0
+        spentPrimalManaDamageBonusPercent: 0
+        splashOtherEnemiesPercent: 0
+        loneTargetDamageBonusPercent: 0
+        additionalSpellPowerMultiplier: 0
+        capacitorScaling: 0
+        spentCapacitorScaling: 0
+        damageBonusPercentPerSpentCapacitor: 0
+        minSpentCapacitor: 0
+        minCurrentCapacitor: 0
+        belowQuarterHealthDamageBonusPercent: 0
+        noAdjacentFinalDamageBonusPercent: 0
+        spentManaBonusIsFinalDamage: 0
+    - description: "\uCD5C\uB300 \uC815\uC2E0\uB825\uC758 10%\uB97C \uC18C\uBAA8\uD569\uB2C8\uB2E4.
+        \uC544\uAD70 1\uBA85\uC758 \uC815\uC2E0\uB825\uC744 \uC18C\uBAA8\uB7C9\uC758
+        80% + \uB208\uAE08\uB9CC\uD07C \uD68C\uBCF5\uD558\uACE0, \uC8FC\uBB38\uB825
+        40% + \uB208\uAE08\uB9CC\uD07C \uBCF4\uD638\uB9C9\uC744 \uBD80\uC5EC\uD569\uB2C8\uB2E4."
+      overrideCost: -1
+      diceInput:
+        diceCount: 1
+        condition: 0
+        value: 1
+        maxValue: 6
+        chargeTarget: 0
+        chargeByDiceCount: 0
+      targetType: 5
+      customVfxName: 
+      visualEffect:
+        prefab: {fileID: 0}
+        placement: 0
+        scale: 1
+        lifetime: 2
+        offset: {x: 0, y: 0}
+        rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
+      usesPerTurn: 1
+      excludeSelf: 0
+      consumeSelfShield: 0
+      special: 23
+      specialCount: 10
+      splitPoolLimit: 0
+      primalManaRestoreCost: 0
+      chargeReducedByCapacitor: 0
+      chargeUsesLastDie: 0
+      primalManaRequired: 0
+      primalManaCost: 0
+      consumeAllPrimalMana: 0
+      primalManaGain: 0
+      primalManaGainFromDie: 0
+      primalManaLowDieBonus: 0
+      primalManaGainBeforeEffects: 0
+      primalManaRepeatThreshold: 0
+      primalManaRepeatCost: 0
+      primalManaRepeatDelay: 0.3
+      primalManaDualEffectThreshold: 0
+      capacitorGain: 0
+      capacitorSpendThreshold: 0
+      capacitorMaxSpend: 0
+      consumeAllCapacitor: 0
+      capacitorRefundPercent: 0
+      effects:
+      - type: 26
+        damageType: 0
+        multiplier: 0.8
+        fixedValue: 0
+        useActualResult: 0
+        value: 0
+        secondaryValue: 0
+        hitCount: 1
+        duration: 3
+        charges: 3
+        durationType: 0
+        skillSlot: -1
+        statusIcon: {fileID: 0}
+        customVfxName: 
+        visualEffect:
+          prefab: {fileID: 0}
+          placement: 0
+          scale: 1
+          lifetime: 2
+          offset: {x: 0, y: 0}
+          rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
+        multiplierPerDie: 0
+        fixedPerDie: 1
+        valuePerDieDivisor: 0
+        chance: 100
+        chancePerDie: 0
+        minDie: 0
+        statSource: 0
+        targetScope: 0
+        splashAdjacentPercent: 0
+        bonusPercentPerTargetBleed: 0
+        matchedHitCount: 0
+        matchedArmorIgnorePercent: 0
+        focusOnlyThisSkill: 0
+        targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
+        fullHealthDamageBonusPercent: 0
+        belowHalfHealthDamageBonusPercent: 0
+        armorIgnorePercent: 0
+        splashUsesActualDamage: 0
+        splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
+        primalManaScaling: 0
+        spentPrimalManaScaling: 0
+        spentPrimalManaBonusThreshold: 0
+        spentPrimalManaDamageBonusPercent: 0
+        splashOtherEnemiesPercent: 0
+        loneTargetDamageBonusPercent: 0
+        additionalSpellPowerMultiplier: 0
+        capacitorScaling: 0
+        spentCapacitorScaling: 0
+        damageBonusPercentPerSpentCapacitor: 0
+        minSpentCapacitor: 0
+        minCurrentCapacitor: 0
+        belowQuarterHealthDamageBonusPercent: 0
+        noAdjacentFinalDamageBonusPercent: 0
+        spentManaBonusIsFinalDamage: 0
+      - type: 7
+        damageType: 0
+        multiplier: 0.4
+        fixedValue: 0
+        useActualResult: 0
+        value: 0
+        secondaryValue: 0
+        hitCount: 1
+        duration: 1
+        charges: 3
+        durationType: 4
+        skillSlot: -1
+        statusIcon: {fileID: 0}
+        customVfxName: 
+        visualEffect:
+          prefab: {fileID: 0}
+          placement: 0
+          scale: 1
+          lifetime: 2
+          offset: {x: 0, y: 0}
+          rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
+        multiplierPerDie: 0
+        fixedPerDie: 1
+        valuePerDieDivisor: 0
+        chance: 100
+        chancePerDie: 0
+        minDie: 0
+        statSource: 2
+        targetScope: 0
+        splashAdjacentPercent: 0
+        bonusPercentPerTargetBleed: 0
+        matchedHitCount: 0
+        matchedArmorIgnorePercent: 0
+        focusOnlyThisSkill: 0
+        targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
+        fullHealthDamageBonusPercent: 0
+        belowHalfHealthDamageBonusPercent: 0
+        armorIgnorePercent: 0
+        splashUsesActualDamage: 0
+        splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
+        primalManaScaling: 0
+        spentPrimalManaScaling: 0
+        spentPrimalManaBonusThreshold: 0
+        spentPrimalManaDamageBonusPercent: 0
+        splashOtherEnemiesPercent: 0
+        loneTargetDamageBonusPercent: 0
+        additionalSpellPowerMultiplier: 0
+        capacitorScaling: 0
+        spentCapacitorScaling: 0
+        damageBonusPercentPerSpentCapacitor: 0
+        minSpentCapacitor: 0
+        minCurrentCapacitor: 0
+        belowQuarterHealthDamageBonusPercent: 0
+        noAdjacentFinalDamageBonusPercent: 0
+        spentManaBonusIsFinalDamage: 0
+    - description: "\uCD5C\uB300 \uC815\uC2E0\uB825\uC758 10%\uB97C \uC18C\uBAA8\uD569\uB2C8\uB2E4.
+        \uC544\uAD70 1\uBA85\uC758 \uC815\uC2E0\uB825\uC744 \uC18C\uBAA8\uB7C9\uC758
+        80% + \uB208\uAE08\uB9CC\uD07C \uD68C\uBCF5\uD558\uACE0, \uC8FC\uBB38\uB825
+        80% + \uB208\uAE08\uB9CC\uD07C \uBCF4\uD638\uB9C9\uC744 \uBD80\uC5EC\uD569\uB2C8\uB2E4."
+      overrideCost: -1
+      diceInput:
+        diceCount: 1
+        condition: 0
+        value: 1
+        maxValue: 6
+        chargeTarget: 0
+        chargeByDiceCount: 0
+      targetType: 5
+      customVfxName: 
+      visualEffect:
+        prefab: {fileID: 0}
+        placement: 0
+        scale: 1
+        lifetime: 2
+        offset: {x: 0, y: 0}
+        rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
+      usesPerTurn: 1
+      excludeSelf: 0
+      consumeSelfShield: 0
+      special: 23
+      specialCount: 10
+      splitPoolLimit: 0
+      primalManaRestoreCost: 0
+      chargeReducedByCapacitor: 0
+      chargeUsesLastDie: 0
+      primalManaRequired: 0
+      primalManaCost: 0
+      consumeAllPrimalMana: 0
+      primalManaGain: 0
+      primalManaGainFromDie: 0
+      primalManaLowDieBonus: 0
+      primalManaGainBeforeEffects: 0
+      primalManaRepeatThreshold: 0
+      primalManaRepeatCost: 0
+      primalManaRepeatDelay: 0.3
+      primalManaDualEffectThreshold: 0
+      capacitorGain: 0
+      capacitorSpendThreshold: 0
+      capacitorMaxSpend: 0
+      consumeAllCapacitor: 0
+      capacitorRefundPercent: 0
+      effects:
+      - type: 26
+        damageType: 0
+        multiplier: 0.8
+        fixedValue: 0
+        useActualResult: 0
+        value: 0
+        secondaryValue: 0
+        hitCount: 1
+        duration: 3
+        charges: 3
+        durationType: 0
+        skillSlot: -1
+        statusIcon: {fileID: 0}
+        customVfxName: 
+        visualEffect:
+          prefab: {fileID: 0}
+          placement: 0
+          scale: 1
+          lifetime: 2
+          offset: {x: 0, y: 0}
+          rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
+        multiplierPerDie: 0
+        fixedPerDie: 1
+        valuePerDieDivisor: 0
+        chance: 100
+        chancePerDie: 0
+        minDie: 0
+        statSource: 0
+        targetScope: 0
+        splashAdjacentPercent: 0
+        bonusPercentPerTargetBleed: 0
+        matchedHitCount: 0
+        matchedArmorIgnorePercent: 0
+        focusOnlyThisSkill: 0
+        targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
+        fullHealthDamageBonusPercent: 0
+        belowHalfHealthDamageBonusPercent: 0
+        armorIgnorePercent: 0
+        splashUsesActualDamage: 0
+        splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
+        primalManaScaling: 0
+        spentPrimalManaScaling: 0
+        spentPrimalManaBonusThreshold: 0
+        spentPrimalManaDamageBonusPercent: 0
+        splashOtherEnemiesPercent: 0
+        loneTargetDamageBonusPercent: 0
+        additionalSpellPowerMultiplier: 0
+        capacitorScaling: 0
+        spentCapacitorScaling: 0
+        damageBonusPercentPerSpentCapacitor: 0
+        minSpentCapacitor: 0
+        minCurrentCapacitor: 0
+        belowQuarterHealthDamageBonusPercent: 0
+        noAdjacentFinalDamageBonusPercent: 0
+        spentManaBonusIsFinalDamage: 0
+      - type: 7
+        damageType: 0
+        multiplier: 0.8
+        fixedValue: 0
+        useActualResult: 0
+        value: 0
+        secondaryValue: 0
+        hitCount: 1
+        duration: 1
+        charges: 3
+        durationType: 4
+        skillSlot: -1
+        statusIcon: {fileID: 0}
+        customVfxName: 
+        visualEffect:
+          prefab: {fileID: 0}
+          placement: 0
+          scale: 1
+          lifetime: 2
+          offset: {x: 0, y: 0}
+          rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
+        multiplierPerDie: 0
+        fixedPerDie: 1
+        valuePerDieDivisor: 0
+        chance: 100
+        chancePerDie: 0
+        minDie: 0
+        statSource: 2
+        targetScope: 0
+        splashAdjacentPercent: 0
+        bonusPercentPerTargetBleed: 0
+        matchedHitCount: 0
+        matchedArmorIgnorePercent: 0
+        focusOnlyThisSkill: 0
+        targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
+        fullHealthDamageBonusPercent: 0
+        belowHalfHealthDamageBonusPercent: 0
+        armorIgnorePercent: 0
+        splashUsesActualDamage: 0
+        splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
+        primalManaScaling: 0
+        spentPrimalManaScaling: 0
+        spentPrimalManaBonusThreshold: 0
+        spentPrimalManaDamageBonusPercent: 0
+        splashOtherEnemiesPercent: 0
+        loneTargetDamageBonusPercent: 0
+        additionalSpellPowerMultiplier: 0
+        capacitorScaling: 0
+        spentCapacitorScaling: 0
+        damageBonusPercentPerSpentCapacitor: 0
+        minSpentCapacitor: 0
+        minCurrentCapacitor: 0
+        belowQuarterHealthDamageBonusPercent: 0
+        noAdjacentFinalDamageBonusPercent: 0
+        spentManaBonusIsFinalDamage: 0
+  - skillName: "\uAE30\uC5B4\uB2E4\uB2C8\uB294 \uBC40"
+    skillIcon: {fileID: 21300000, guid: 7c2956029ada72e4689d4886d1d4beda, type: 3}
+    baseCost: 3
+    passiveTrait: 0
+    levels:
+    - description: "\uBAA8\uB4E0 \uC801\uC5D0\uAC8C \uC8FC\uBB38\uB825 120% + \uCDA9\uC804\uD55C
+        \uB208\uAE08\uC758 \uD569\uB9CC\uD07C \uC815\uC2E0 \uD53C\uD574\uB97C \uC8FC\uACE0
+        \uB3C5 3\uC744 \uBD80\uC5EC\uD569\uB2C8\uB2E4. \uC774\uBBF8 \uB3C5\uC774\uB098
+        \uACF5\uD3EC\uAC00 \uC788\uB294 \uC801\uC5D0\uAC8C\uB294 \uACF5\uD3EC 2\uB97C
+        \uCD94\uAC00\uD569\uB2C8\uB2E4."
+      overrideCost: -1
+      diceInput:
+        diceCount: 1
+        condition: 0
+        value: 1
+        maxValue: 6
+        chargeTarget: 18
+        chargeByDiceCount: 0
+      targetType: 4
+      customVfxName: 
+      visualEffect:
+        prefab: {fileID: 0}
+        placement: 0
+        scale: 1
+        lifetime: 2
+        offset: {x: 0, y: 0}
+        rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
+      usesPerTurn: 1
+      excludeSelf: 0
+      consumeSelfShield: 0
+      special: 24
+      specialCount: 0
+      splitPoolLimit: 0
+      primalManaRestoreCost: 0
+      chargeReducedByCapacitor: 0
+      chargeUsesLastDie: 1
+      primalManaRequired: 0
+      primalManaCost: 0
+      consumeAllPrimalMana: 0
+      primalManaGain: 0
+      primalManaGainFromDie: 0
+      primalManaLowDieBonus: 0
+      primalManaGainBeforeEffects: 0
+      primalManaRepeatThreshold: 0
+      primalManaRepeatCost: 0
+      primalManaRepeatDelay: 0.3
+      primalManaDualEffectThreshold: 0
+      capacitorGain: 0
+      capacitorSpendThreshold: 0
+      capacitorMaxSpend: 0
+      consumeAllCapacitor: 0
+      capacitorRefundPercent: 0
+      effects:
+      - type: 25
+        damageType: 0
+        multiplier: 1.2
+        fixedValue: 0
+        useActualResult: 0
+        value: 0
+        secondaryValue: 0
+        hitCount: 1
+        duration: 3
+        charges: 3
+        durationType: 0
+        skillSlot: -1
+        statusIcon: {fileID: 0}
+        customVfxName: 
+        visualEffect:
+          prefab: {fileID: 0}
+          placement: 0
+          scale: 1
+          lifetime: 2
+          offset: {x: 0, y: 0}
+          rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
+        multiplierPerDie: 0
+        fixedPerDie: 1
+        valuePerDieDivisor: 0
+        chance: 100
+        chancePerDie: 0
+        minDie: 0
+        statSource: 2
+        targetScope: 0
+        splashAdjacentPercent: 0
+        bonusPercentPerTargetBleed: 0
+        matchedHitCount: 0
+        matchedArmorIgnorePercent: 0
+        focusOnlyThisSkill: 0
+        targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
+        fullHealthDamageBonusPercent: 0
+        belowHalfHealthDamageBonusPercent: 0
+        armorIgnorePercent: 0
+        splashUsesActualDamage: 0
+        splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
+        primalManaScaling: 0
+        spentPrimalManaScaling: 0
+        spentPrimalManaBonusThreshold: 0
+        spentPrimalManaDamageBonusPercent: 0
+        splashOtherEnemiesPercent: 0
+        loneTargetDamageBonusPercent: 0
+        additionalSpellPowerMultiplier: 0
+        capacitorScaling: 0
+        spentCapacitorScaling: 0
+        damageBonusPercentPerSpentCapacitor: 0
+        minSpentCapacitor: 0
+        minCurrentCapacitor: 0
+        belowQuarterHealthDamageBonusPercent: 0
+        noAdjacentFinalDamageBonusPercent: 0
+        spentManaBonusIsFinalDamage: 0
+      - type: 16
+        damageType: 0
+        multiplier: 1
+        fixedValue: 0
+        useActualResult: 0
+        value: 2
+        secondaryValue: 0
+        hitCount: 1
+        duration: 3
+        charges: 3
+        durationType: 0
+        skillSlot: -1
+        statusIcon: {fileID: 0}
+        customVfxName: 
+        visualEffect:
+          prefab: {fileID: 0}
+          placement: 0
+          scale: 1
+          lifetime: 2
+          offset: {x: 0, y: 0}
+          rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
+        multiplierPerDie: 0
+        fixedPerDie: 0
+        valuePerDieDivisor: 0
+        chance: 100
+        chancePerDie: 0
+        minDie: 0
+        statSource: 0
+        targetScope: 0
+        splashAdjacentPercent: 0
+        bonusPercentPerTargetBleed: 0
+        matchedHitCount: 0
+        matchedArmorIgnorePercent: 0
+        focusOnlyThisSkill: 0
+        targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
+        fullHealthDamageBonusPercent: 0
+        belowHalfHealthDamageBonusPercent: 0
+        armorIgnorePercent: 0
+        splashUsesActualDamage: 0
+        splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
+        primalManaScaling: 0
+        spentPrimalManaScaling: 0
+        spentPrimalManaBonusThreshold: 0
+        spentPrimalManaDamageBonusPercent: 0
+        splashOtherEnemiesPercent: 0
+        loneTargetDamageBonusPercent: 0
+        additionalSpellPowerMultiplier: 0
+        capacitorScaling: 0
+        spentCapacitorScaling: 0
+        damageBonusPercentPerSpentCapacitor: 0
+        minSpentCapacitor: 0
+        minCurrentCapacitor: 0
+        belowQuarterHealthDamageBonusPercent: 0
+        noAdjacentFinalDamageBonusPercent: 0
+        spentManaBonusIsFinalDamage: 0
+      - type: 9
+        damageType: 0
+        multiplier: 1
+        fixedValue: 0
+        useActualResult: 0
+        value: 3
+        secondaryValue: 0
+        hitCount: 1
+        duration: 3
+        charges: 3
+        durationType: 0
+        skillSlot: -1
+        statusIcon: {fileID: 0}
+        customVfxName: 
+        visualEffect:
+          prefab: {fileID: 0}
+          placement: 0
+          scale: 1
+          lifetime: 2
+          offset: {x: 0, y: 0}
+          rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
+        multiplierPerDie: 0
+        fixedPerDie: 0
+        valuePerDieDivisor: 0
+        chance: 100
+        chancePerDie: 0
+        minDie: 0
+        statSource: 0
+        targetScope: 0
+        splashAdjacentPercent: 0
+        bonusPercentPerTargetBleed: 0
+        matchedHitCount: 0
+        matchedArmorIgnorePercent: 0
+        focusOnlyThisSkill: 0
+        targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
+        fullHealthDamageBonusPercent: 0
+        belowHalfHealthDamageBonusPercent: 0
+        armorIgnorePercent: 0
+        splashUsesActualDamage: 0
+        splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
+        primalManaScaling: 0
+        spentPrimalManaScaling: 0
+        spentPrimalManaBonusThreshold: 0
+        spentPrimalManaDamageBonusPercent: 0
+        splashOtherEnemiesPercent: 0
+        loneTargetDamageBonusPercent: 0
+        additionalSpellPowerMultiplier: 0
+        capacitorScaling: 0
+        spentCapacitorScaling: 0
+        damageBonusPercentPerSpentCapacitor: 0
+        minSpentCapacitor: 0
+        minCurrentCapacitor: 0
+        belowQuarterHealthDamageBonusPercent: 0
+        noAdjacentFinalDamageBonusPercent: 0
+        spentManaBonusIsFinalDamage: 0
+    - description: "\uBAA8\uB4E0 \uC801\uC5D0\uAC8C \uC8FC\uBB38\uB825 150% + \uCDA9\uC804\uD55C
+        \uB208\uAE08\uC758 \uD569\uB9CC\uD07C \uC815\uC2E0 \uD53C\uD574\uB97C \uC8FC\uACE0
+        \uB3C5 3\uC744 \uBD80\uC5EC\uD569\uB2C8\uB2E4. \uC774\uBBF8 \uB3C5\uC774\uB098
+        \uACF5\uD3EC\uAC00 \uC788\uB294 \uC801\uC5D0\uAC8C\uB294 \uACF5\uD3EC 2\uB97C
+        \uCD94\uAC00\uD569\uB2C8\uB2E4."
+      overrideCost: -1
+      diceInput:
+        diceCount: 1
+        condition: 0
+        value: 1
+        maxValue: 6
+        chargeTarget: 18
+        chargeByDiceCount: 0
+      targetType: 4
+      customVfxName: 
+      visualEffect:
+        prefab: {fileID: 0}
+        placement: 0
+        scale: 1
+        lifetime: 2
+        offset: {x: 0, y: 0}
+        rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
+      usesPerTurn: 1
+      excludeSelf: 0
+      consumeSelfShield: 0
+      special: 24
+      specialCount: 0
+      splitPoolLimit: 0
+      primalManaRestoreCost: 0
+      chargeReducedByCapacitor: 0
+      chargeUsesLastDie: 1
+      primalManaRequired: 0
+      primalManaCost: 0
+      consumeAllPrimalMana: 0
+      primalManaGain: 0
+      primalManaGainFromDie: 0
+      primalManaLowDieBonus: 0
+      primalManaGainBeforeEffects: 0
+      primalManaRepeatThreshold: 0
+      primalManaRepeatCost: 0
+      primalManaRepeatDelay: 0.3
+      primalManaDualEffectThreshold: 0
+      capacitorGain: 0
+      capacitorSpendThreshold: 0
+      capacitorMaxSpend: 0
+      consumeAllCapacitor: 0
+      capacitorRefundPercent: 0
+      effects:
+      - type: 25
+        damageType: 0
+        multiplier: 1.5
+        fixedValue: 0
+        useActualResult: 0
+        value: 0
+        secondaryValue: 0
+        hitCount: 1
+        duration: 3
+        charges: 3
+        durationType: 0
+        skillSlot: -1
+        statusIcon: {fileID: 0}
+        customVfxName: 
+        visualEffect:
+          prefab: {fileID: 0}
+          placement: 0
+          scale: 1
+          lifetime: 2
+          offset: {x: 0, y: 0}
+          rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
+        multiplierPerDie: 0
+        fixedPerDie: 1
+        valuePerDieDivisor: 0
+        chance: 100
+        chancePerDie: 0
+        minDie: 0
+        statSource: 2
+        targetScope: 0
+        splashAdjacentPercent: 0
+        bonusPercentPerTargetBleed: 0
+        matchedHitCount: 0
+        matchedArmorIgnorePercent: 0
+        focusOnlyThisSkill: 0
+        targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
+        fullHealthDamageBonusPercent: 0
+        belowHalfHealthDamageBonusPercent: 0
+        armorIgnorePercent: 0
+        splashUsesActualDamage: 0
+        splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
+        primalManaScaling: 0
+        spentPrimalManaScaling: 0
+        spentPrimalManaBonusThreshold: 0
+        spentPrimalManaDamageBonusPercent: 0
+        splashOtherEnemiesPercent: 0
+        loneTargetDamageBonusPercent: 0
+        additionalSpellPowerMultiplier: 0
+        capacitorScaling: 0
+        spentCapacitorScaling: 0
+        damageBonusPercentPerSpentCapacitor: 0
+        minSpentCapacitor: 0
+        minCurrentCapacitor: 0
+        belowQuarterHealthDamageBonusPercent: 0
+        noAdjacentFinalDamageBonusPercent: 0
+        spentManaBonusIsFinalDamage: 0
+      - type: 16
+        damageType: 0
+        multiplier: 1
+        fixedValue: 0
+        useActualResult: 0
+        value: 2
+        secondaryValue: 0
+        hitCount: 1
+        duration: 3
+        charges: 3
+        durationType: 0
+        skillSlot: -1
+        statusIcon: {fileID: 0}
+        customVfxName: 
+        visualEffect:
+          prefab: {fileID: 0}
+          placement: 0
+          scale: 1
+          lifetime: 2
+          offset: {x: 0, y: 0}
+          rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
+        multiplierPerDie: 0
+        fixedPerDie: 0
+        valuePerDieDivisor: 0
+        chance: 100
+        chancePerDie: 0
+        minDie: 0
+        statSource: 0
+        targetScope: 0
+        splashAdjacentPercent: 0
+        bonusPercentPerTargetBleed: 0
+        matchedHitCount: 0
+        matchedArmorIgnorePercent: 0
+        focusOnlyThisSkill: 0
+        targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
+        fullHealthDamageBonusPercent: 0
+        belowHalfHealthDamageBonusPercent: 0
+        armorIgnorePercent: 0
+        splashUsesActualDamage: 0
+        splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
+        primalManaScaling: 0
+        spentPrimalManaScaling: 0
+        spentPrimalManaBonusThreshold: 0
+        spentPrimalManaDamageBonusPercent: 0
+        splashOtherEnemiesPercent: 0
+        loneTargetDamageBonusPercent: 0
+        additionalSpellPowerMultiplier: 0
+        capacitorScaling: 0
+        spentCapacitorScaling: 0
+        damageBonusPercentPerSpentCapacitor: 0
+        minSpentCapacitor: 0
+        minCurrentCapacitor: 0
+        belowQuarterHealthDamageBonusPercent: 0
+        noAdjacentFinalDamageBonusPercent: 0
+        spentManaBonusIsFinalDamage: 0
+      - type: 9
+        damageType: 0
+        multiplier: 1
+        fixedValue: 0
+        useActualResult: 0
+        value: 3
+        secondaryValue: 0
+        hitCount: 1
+        duration: 3
+        charges: 3
+        durationType: 0
+        skillSlot: -1
+        statusIcon: {fileID: 0}
+        customVfxName: 
+        visualEffect:
+          prefab: {fileID: 0}
+          placement: 0
+          scale: 1
+          lifetime: 2
+          offset: {x: 0, y: 0}
+          rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
+        multiplierPerDie: 0
+        fixedPerDie: 0
+        valuePerDieDivisor: 0
+        chance: 100
+        chancePerDie: 0
+        minDie: 0
+        statSource: 0
+        targetScope: 0
+        splashAdjacentPercent: 0
+        bonusPercentPerTargetBleed: 0
+        matchedHitCount: 0
+        matchedArmorIgnorePercent: 0
+        focusOnlyThisSkill: 0
+        targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
+        fullHealthDamageBonusPercent: 0
+        belowHalfHealthDamageBonusPercent: 0
+        armorIgnorePercent: 0
+        splashUsesActualDamage: 0
+        splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
+        primalManaScaling: 0
+        spentPrimalManaScaling: 0
+        spentPrimalManaBonusThreshold: 0
+        spentPrimalManaDamageBonusPercent: 0
+        splashOtherEnemiesPercent: 0
+        loneTargetDamageBonusPercent: 0
+        additionalSpellPowerMultiplier: 0
+        capacitorScaling: 0
+        spentCapacitorScaling: 0
+        damageBonusPercentPerSpentCapacitor: 0
+        minSpentCapacitor: 0
+        minCurrentCapacitor: 0
+        belowQuarterHealthDamageBonusPercent: 0
+        noAdjacentFinalDamageBonusPercent: 0
+        spentManaBonusIsFinalDamage: 0
+    - description: "\uBAA8\uB4E0 \uC801\uC5D0\uAC8C \uC8FC\uBB38\uB825 150% + \uCDA9\uC804\uD55C
+        \uB208\uAE08\uC758 \uD569\uB9CC\uD07C \uC815\uC2E0 \uD53C\uD574\uB97C \uC8FC\uACE0
+        \uB3C5 3\uC744 \uBD80\uC5EC\uD569\uB2C8\uB2E4. \uC774\uBBF8 \uB3C5\uC774\uB098
+        \uACF5\uD3EC\uAC00 \uC788\uB294 \uC801\uC5D0\uAC8C\uB294 \uACF5\uD3EC 2\uB97C
+        \uCD94\uAC00\uD569\uB2C8\uB2E4. \uAE30\uC874 \uACF5\uD3EC\uAC00 \uC788\uC73C\uBA74
+        \uACF5\uD3EC 2\uB97C \uB354\uD569\uB2C8\uB2E4."
+      overrideCost: -1
+      diceInput:
+        diceCount: 1
+        condition: 0
+        value: 1
+        maxValue: 6
+        chargeTarget: 18
+        chargeByDiceCount: 0
+      targetType: 4
+      customVfxName: 
+      visualEffect:
+        prefab: {fileID: 0}
+        placement: 0
+        scale: 1
+        lifetime: 2
+        offset: {x: 0, y: 0}
+        rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
+      usesPerTurn: 1
+      excludeSelf: 0
+      consumeSelfShield: 0
+      special: 24
+      specialCount: 0
+      splitPoolLimit: 0
+      primalManaRestoreCost: 0
+      chargeReducedByCapacitor: 0
+      chargeUsesLastDie: 1
+      primalManaRequired: 0
+      primalManaCost: 0
+      consumeAllPrimalMana: 0
+      primalManaGain: 0
+      primalManaGainFromDie: 0
+      primalManaLowDieBonus: 0
+      primalManaGainBeforeEffects: 0
+      primalManaRepeatThreshold: 0
+      primalManaRepeatCost: 0
+      primalManaRepeatDelay: 0.3
+      primalManaDualEffectThreshold: 0
+      capacitorGain: 0
+      capacitorSpendThreshold: 0
+      capacitorMaxSpend: 0
+      consumeAllCapacitor: 0
+      capacitorRefundPercent: 0
+      effects:
+      - type: 25
+        damageType: 0
+        multiplier: 1.5
+        fixedValue: 0
+        useActualResult: 0
+        value: 0
+        secondaryValue: 0
+        hitCount: 1
+        duration: 3
+        charges: 3
+        durationType: 0
+        skillSlot: -1
+        statusIcon: {fileID: 0}
+        customVfxName: 
+        visualEffect:
+          prefab: {fileID: 0}
+          placement: 0
+          scale: 1
+          lifetime: 2
+          offset: {x: 0, y: 0}
+          rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
+        multiplierPerDie: 0
+        fixedPerDie: 1
+        valuePerDieDivisor: 0
+        chance: 100
+        chancePerDie: 0
+        minDie: 0
+        statSource: 2
+        targetScope: 0
+        splashAdjacentPercent: 0
+        bonusPercentPerTargetBleed: 0
+        matchedHitCount: 0
+        matchedArmorIgnorePercent: 0
+        focusOnlyThisSkill: 0
+        targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
+        fullHealthDamageBonusPercent: 0
+        belowHalfHealthDamageBonusPercent: 0
+        armorIgnorePercent: 0
+        splashUsesActualDamage: 0
+        splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
+        primalManaScaling: 0
+        spentPrimalManaScaling: 0
+        spentPrimalManaBonusThreshold: 0
+        spentPrimalManaDamageBonusPercent: 0
+        splashOtherEnemiesPercent: 0
+        loneTargetDamageBonusPercent: 0
+        additionalSpellPowerMultiplier: 0
+        capacitorScaling: 0
+        spentCapacitorScaling: 0
+        damageBonusPercentPerSpentCapacitor: 0
+        minSpentCapacitor: 0
+        minCurrentCapacitor: 0
+        belowQuarterHealthDamageBonusPercent: 0
+        noAdjacentFinalDamageBonusPercent: 0
+        spentManaBonusIsFinalDamage: 0
+      - type: 16
+        damageType: 0
+        multiplier: 1
+        fixedValue: 0
+        useActualResult: 0
+        value: 2
+        secondaryValue: 2
+        hitCount: 1
+        duration: 3
+        charges: 3
+        durationType: 0
+        skillSlot: -1
+        statusIcon: {fileID: 0}
+        customVfxName: 
+        visualEffect:
+          prefab: {fileID: 0}
+          placement: 0
+          scale: 1
+          lifetime: 2
+          offset: {x: 0, y: 0}
+          rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
+        multiplierPerDie: 0
+        fixedPerDie: 0
+        valuePerDieDivisor: 0
+        chance: 100
+        chancePerDie: 0
+        minDie: 0
+        statSource: 0
+        targetScope: 0
+        splashAdjacentPercent: 0
+        bonusPercentPerTargetBleed: 0
+        matchedHitCount: 0
+        matchedArmorIgnorePercent: 0
+        focusOnlyThisSkill: 0
+        targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
+        fullHealthDamageBonusPercent: 0
+        belowHalfHealthDamageBonusPercent: 0
+        armorIgnorePercent: 0
+        splashUsesActualDamage: 0
+        splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
+        primalManaScaling: 0
+        spentPrimalManaScaling: 0
+        spentPrimalManaBonusThreshold: 0
+        spentPrimalManaDamageBonusPercent: 0
+        splashOtherEnemiesPercent: 0
+        loneTargetDamageBonusPercent: 0
+        additionalSpellPowerMultiplier: 0
+        capacitorScaling: 0
+        spentCapacitorScaling: 0
+        damageBonusPercentPerSpentCapacitor: 0
+        minSpentCapacitor: 0
+        minCurrentCapacitor: 0
+        belowQuarterHealthDamageBonusPercent: 0
+        noAdjacentFinalDamageBonusPercent: 0
+        spentManaBonusIsFinalDamage: 0
+      - type: 9
+        damageType: 0
+        multiplier: 1
+        fixedValue: 0
+        useActualResult: 0
+        value: 3
+        secondaryValue: 0
+        hitCount: 1
+        duration: 3
+        charges: 3
+        durationType: 0
+        skillSlot: -1
+        statusIcon: {fileID: 0}
+        customVfxName: 
+        visualEffect:
+          prefab: {fileID: 0}
+          placement: 0
+          scale: 1
+          lifetime: 2
+          offset: {x: 0, y: 0}
+          rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
+        multiplierPerDie: 0
+        fixedPerDie: 0
+        valuePerDieDivisor: 0
+        chance: 100
+        chancePerDie: 0
+        minDie: 0
+        statSource: 0
+        targetScope: 0
+        splashAdjacentPercent: 0
+        bonusPercentPerTargetBleed: 0
+        matchedHitCount: 0
+        matchedArmorIgnorePercent: 0
+        focusOnlyThisSkill: 0
+        targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
+        fullHealthDamageBonusPercent: 0
+        belowHalfHealthDamageBonusPercent: 0
+        armorIgnorePercent: 0
+        splashUsesActualDamage: 0
+        splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
+        primalManaScaling: 0
+        spentPrimalManaScaling: 0
+        spentPrimalManaBonusThreshold: 0
+        spentPrimalManaDamageBonusPercent: 0
+        splashOtherEnemiesPercent: 0
+        loneTargetDamageBonusPercent: 0
+        additionalSpellPowerMultiplier: 0
+        capacitorScaling: 0
+        spentCapacitorScaling: 0
+        damageBonusPercentPerSpentCapacitor: 0
+        minSpentCapacitor: 0
+        minCurrentCapacitor: 0
+        belowQuarterHealthDamageBonusPercent: 0
+        noAdjacentFinalDamageBonusPercent: 0
+        spentManaBonusIsFinalDamage: 0
+  - skillName: "\uC601\uD63C \uC81C\uB2E8"
+    skillIcon: {fileID: 21300000, guid: 02894bdf56e34e448a62fc2f9936830f, type: 3}
+    baseCost: 3
+    passiveTrait: 0
+    levels:
+    - description: "\uCD5C\uB300 \uC815\uC2E0\uB825\uC758 20%\uB97C \uC18C\uBAA8\uD569\uB2C8\uB2E4.\\n\uD640\uC218
+        \uD134\uC5D0\uB294 \uC8FC\uC0AC\uC704 2\uAC1C\uB97C \uC18C\uBAA8\uD558\uACE0
+        \uB208\uAE08 \uD569\uACFC \uAC19\uC740 \uC8FC\uC0AC\uC704 1\uAC1C\uB97C \uB9CC\uB4ED\uB2C8\uB2E4.
+        \uC9DD\uC218 \uD134\uC5D0\uB294 \uC8FC\uC0AC\uC704 1\uAC1C\uC758 \uB208\uAE08\uC744
+        +1 \uB610\uB294 -1 \uC870\uC815\uD569\uB2C8\uB2E4."
+      overrideCost: -1
+      diceInput:
+        diceCount: 2
+        condition: 0
+        value: 1
+        maxValue: 6
+        chargeTarget: 0
+        chargeByDiceCount: 0
+      targetType: 10
+      customVfxName: 
+      visualEffect:
+        prefab: {fileID: 0}
+        placement: 0
+        scale: 1
+        lifetime: 2
+        offset: {x: 0, y: 0}
+        rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
+      usesPerTurn: 1
+      excludeSelf: 0
+      consumeSelfShield: 0
+      special: 25
+      specialCount: 20
+      splitPoolLimit: 0
+      primalManaRestoreCost: 0
+      chargeReducedByCapacitor: 0
+      chargeUsesLastDie: 0
+      primalManaRequired: 0
+      primalManaCost: 0
+      consumeAllPrimalMana: 0
+      primalManaGain: 0
+      primalManaGainFromDie: 0
+      primalManaLowDieBonus: 0
+      primalManaGainBeforeEffects: 0
+      primalManaRepeatThreshold: 0
+      primalManaRepeatCost: 0
+      primalManaRepeatDelay: 0.3
+      primalManaDualEffectThreshold: 0
+      capacitorGain: 0
+      capacitorSpendThreshold: 0
+      capacitorMaxSpend: 0
+      consumeAllCapacitor: 0
+      capacitorRefundPercent: 0
+      effects: []
+    - description: "\uCD5C\uB300 \uC815\uC2E0\uB825\uC758 18%\uB97C \uC18C\uBAA8\uD569\uB2C8\uB2E4.\\n\uD640\uC218
+        \uD134\uC5D0\uB294 \uC8FC\uC0AC\uC704 2\uAC1C\uB97C \uC18C\uBAA8\uD558\uACE0
+        \uB208\uAE08 \uD569\uACFC \uAC19\uC740 \uC8FC\uC0AC\uC704 1\uAC1C\uB97C \uB9CC\uB4ED\uB2C8\uB2E4.
+        \uC9DD\uC218 \uD134\uC5D0\uB294 \uC8FC\uC0AC\uC704 1\uAC1C\uC758 \uB208\uAE08\uC744
+        +1 \uB610\uB294 -1 \uC870\uC815\uD569\uB2C8\uB2E4."
+      overrideCost: -1
+      diceInput:
+        diceCount: 2
+        condition: 0
+        value: 1
+        maxValue: 6
+        chargeTarget: 0
+        chargeByDiceCount: 0
+      targetType: 10
+      customVfxName: 
+      visualEffect:
+        prefab: {fileID: 0}
+        placement: 0
+        scale: 1
+        lifetime: 2
+        offset: {x: 0, y: 0}
+        rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
+      usesPerTurn: 1
+      excludeSelf: 0
+      consumeSelfShield: 0
+      special: 25
+      specialCount: 18
+      splitPoolLimit: 0
+      primalManaRestoreCost: 0
+      chargeReducedByCapacitor: 0
+      chargeUsesLastDie: 0
+      primalManaRequired: 0
+      primalManaCost: 0
+      consumeAllPrimalMana: 0
+      primalManaGain: 0
+      primalManaGainFromDie: 0
+      primalManaLowDieBonus: 0
+      primalManaGainBeforeEffects: 0
+      primalManaRepeatThreshold: 0
+      primalManaRepeatCost: 0
+      primalManaRepeatDelay: 0.3
+      primalManaDualEffectThreshold: 0
+      capacitorGain: 0
+      capacitorSpendThreshold: 0
+      capacitorMaxSpend: 0
+      consumeAllCapacitor: 0
+      capacitorRefundPercent: 0
+      effects: []
+    - description: "\uCD5C\uB300 \uC815\uC2E0\uB825\uC758 15%\uB97C \uC18C\uBAA8\uD569\uB2C8\uB2E4.\\n\uD640\uC218
+        \uD134\uC5D0\uB294 \uC8FC\uC0AC\uC704 2\uAC1C\uB97C \uC18C\uBAA8\uD558\uACE0
+        \uB208\uAE08 \uD569\uACFC \uAC19\uC740 \uC8FC\uC0AC\uC704 1\uAC1C\uB97C \uB9CC\uB4ED\uB2C8\uB2E4.
+        \uC9DD\uC218 \uD134\uC5D0\uB294 \uC8FC\uC0AC\uC704 1\uAC1C\uC758 \uB208\uAE08\uC744
+        +1 \uB610\uB294 -1 \uC870\uC815\uD569\uB2C8\uB2E4."
+      overrideCost: -1
+      diceInput:
+        diceCount: 2
+        condition: 0
+        value: 1
+        maxValue: 6
+        chargeTarget: 0
+        chargeByDiceCount: 0
+      targetType: 10
+      customVfxName: 
+      visualEffect:
+        prefab: {fileID: 0}
+        placement: 0
+        scale: 1
+        lifetime: 2
+        offset: {x: 0, y: 0}
+        rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
+      usesPerTurn: 1
+      excludeSelf: 0
+      consumeSelfShield: 0
+      special: 25
+      specialCount: 15
+      splitPoolLimit: 0
+      primalManaRestoreCost: 0
+      chargeReducedByCapacitor: 0
+      chargeUsesLastDie: 0
+      primalManaRequired: 0
+      primalManaCost: 0
+      consumeAllPrimalMana: 0
+      primalManaGain: 0
+      primalManaGainFromDie: 0
+      primalManaLowDieBonus: 0
+      primalManaGainBeforeEffects: 0
+      primalManaRepeatThreshold: 0
+      primalManaRepeatCost: 0
+      primalManaRepeatDelay: 0.3
+      primalManaDualEffectThreshold: 0
+      capacitorGain: 0
+      capacitorSpendThreshold: 0
+      capacitorMaxSpend: 0
+      consumeAllCapacitor: 0
+      capacitorRefundPercent: 0
+      effects: []
+  - skillName: "\uC601\uC6D0"
+    skillIcon: {fileID: 21300000, guid: e17e3172d79cea04eb49ce5122d9ed8c, type: 3}
+    baseCost: 3
+    passiveTrait: 0
+    levels:
+    - description: "\uC801 1\uBA85\uC5D0\uAC8C \uC8FC\uBB38\uB825 65% + \uB208\uAE08\uB9CC\uD07C
+        \uC815\uC2E0 \uD53C\uD574\uB97C \uC8FC\uACE0 \uB300\uC0C1\uC758 \uB3C5\uACFC
+        \uACF5\uD3EC \uC218\uCE58\uB97C \uB208\uAE08 \xD7 10%\uB9CC\uD07C \uC99D\uAC00\uC2DC\uD0B5\uB2C8\uB2E4.
+        \uC804\uD22C\uB2F9 1\uD68C\uB9CC \uC0AC\uC6A9\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4."
+      overrideCost: -1
+      diceInput:
+        diceCount: 1
+        condition: 0
+        value: 1
+        maxValue: 6
+        chargeTarget: 0
+        chargeByDiceCount: 0
+      targetType: 0
+      customVfxName: 
+      visualEffect:
+        prefab: {fileID: 0}
+        placement: 0
+        scale: 1
+        lifetime: 2
+        offset: {x: 0, y: 0}
+        rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
+      usesPerTurn: 1
+      excludeSelf: 0
+      consumeSelfShield: 0
+      special: 26
+      specialCount: 1
+      splitPoolLimit: 0
+      primalManaRestoreCost: 0
+      chargeReducedByCapacitor: 0
+      chargeUsesLastDie: 0
+      primalManaRequired: 0
+      primalManaCost: 0
+      consumeAllPrimalMana: 0
+      primalManaGain: 0
+      primalManaGainFromDie: 0
+      primalManaLowDieBonus: 0
+      primalManaGainBeforeEffects: 0
+      primalManaRepeatThreshold: 0
+      primalManaRepeatCost: 0
+      primalManaRepeatDelay: 0.3
+      primalManaDualEffectThreshold: 0
+      capacitorGain: 0
+      capacitorSpendThreshold: 0
+      capacitorMaxSpend: 0
+      consumeAllCapacitor: 0
+      capacitorRefundPercent: 0
+      effects:
+      - type: 25
+        damageType: 0
+        multiplier: 0.65
+        fixedValue: 0
+        useActualResult: 0
+        value: 0
+        secondaryValue: 0
+        hitCount: 1
+        duration: 3
+        charges: 3
+        durationType: 0
+        skillSlot: -1
+        statusIcon: {fileID: 0}
+        customVfxName: 
+        visualEffect:
+          prefab: {fileID: 0}
+          placement: 0
+          scale: 1
+          lifetime: 2
+          offset: {x: 0, y: 0}
+          rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
+        multiplierPerDie: 0
+        fixedPerDie: 1
+        valuePerDieDivisor: 0
+        chance: 100
+        chancePerDie: 0
+        minDie: 0
+        statSource: 2
+        targetScope: 0
+        splashAdjacentPercent: 0
+        bonusPercentPerTargetBleed: 0
+        matchedHitCount: 0
+        matchedArmorIgnorePercent: 0
+        focusOnlyThisSkill: 0
+        targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
+        fullHealthDamageBonusPercent: 0
+        belowHalfHealthDamageBonusPercent: 0
+        armorIgnorePercent: 0
+        splashUsesActualDamage: 0
+        splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
+        primalManaScaling: 0
+        spentPrimalManaScaling: 0
+        spentPrimalManaBonusThreshold: 0
+        spentPrimalManaDamageBonusPercent: 0
+        splashOtherEnemiesPercent: 0
+        loneTargetDamageBonusPercent: 0
+        additionalSpellPowerMultiplier: 0
+        capacitorScaling: 0
+        spentCapacitorScaling: 0
+        damageBonusPercentPerSpentCapacitor: 0
+        minSpentCapacitor: 0
+        minCurrentCapacitor: 0
+        belowQuarterHealthDamageBonusPercent: 0
+        noAdjacentFinalDamageBonusPercent: 0
+        spentManaBonusIsFinalDamage: 0
+    - description: "\uC801 1\uBA85\uC5D0\uAC8C \uC8FC\uBB38\uB825 95% + \uB208\uAE08\uB9CC\uD07C
+        \uC815\uC2E0 \uD53C\uD574\uB97C \uC8FC\uACE0 \uB300\uC0C1\uC758 \uB3C5\uACFC
+        \uACF5\uD3EC \uC218\uCE58\uB97C \uB208\uAE08 \xD7 10%\uB9CC\uD07C \uC99D\uAC00\uC2DC\uD0B5\uB2C8\uB2E4.
+        \uC804\uD22C\uB2F9 1\uD68C\uB9CC \uC0AC\uC6A9\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4."
+      overrideCost: -1
+      diceInput:
+        diceCount: 1
+        condition: 0
+        value: 1
+        maxValue: 6
+        chargeTarget: 0
+        chargeByDiceCount: 0
+      targetType: 0
+      customVfxName: 
+      visualEffect:
+        prefab: {fileID: 0}
+        placement: 0
+        scale: 1
+        lifetime: 2
+        offset: {x: 0, y: 0}
+        rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
+      usesPerTurn: 1
+      excludeSelf: 0
+      consumeSelfShield: 0
+      special: 26
+      specialCount: 1
+      splitPoolLimit: 0
+      primalManaRestoreCost: 0
+      chargeReducedByCapacitor: 0
+      chargeUsesLastDie: 0
+      primalManaRequired: 0
+      primalManaCost: 0
+      consumeAllPrimalMana: 0
+      primalManaGain: 0
+      primalManaGainFromDie: 0
+      primalManaLowDieBonus: 0
+      primalManaGainBeforeEffects: 0
+      primalManaRepeatThreshold: 0
+      primalManaRepeatCost: 0
+      primalManaRepeatDelay: 0.3
+      primalManaDualEffectThreshold: 0
+      capacitorGain: 0
+      capacitorSpendThreshold: 0
+      capacitorMaxSpend: 0
+      consumeAllCapacitor: 0
+      capacitorRefundPercent: 0
+      effects:
+      - type: 25
+        damageType: 0
+        multiplier: 0.95
+        fixedValue: 0
+        useActualResult: 0
+        value: 0
+        secondaryValue: 0
+        hitCount: 1
+        duration: 3
+        charges: 3
+        durationType: 0
+        skillSlot: -1
+        statusIcon: {fileID: 0}
+        customVfxName: 
+        visualEffect:
+          prefab: {fileID: 0}
+          placement: 0
+          scale: 1
+          lifetime: 2
+          offset: {x: 0, y: 0}
+          rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
+        multiplierPerDie: 0
+        fixedPerDie: 1
+        valuePerDieDivisor: 0
+        chance: 100
+        chancePerDie: 0
+        minDie: 0
+        statSource: 2
+        targetScope: 0
+        splashAdjacentPercent: 0
+        bonusPercentPerTargetBleed: 0
+        matchedHitCount: 0
+        matchedArmorIgnorePercent: 0
+        focusOnlyThisSkill: 0
+        targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
+        fullHealthDamageBonusPercent: 0
+        belowHalfHealthDamageBonusPercent: 0
+        armorIgnorePercent: 0
+        splashUsesActualDamage: 0
+        splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
+        primalManaScaling: 0
+        spentPrimalManaScaling: 0
+        spentPrimalManaBonusThreshold: 0
+        spentPrimalManaDamageBonusPercent: 0
+        splashOtherEnemiesPercent: 0
+        loneTargetDamageBonusPercent: 0
+        additionalSpellPowerMultiplier: 0
+        capacitorScaling: 0
+        spentCapacitorScaling: 0
+        damageBonusPercentPerSpentCapacitor: 0
+        minSpentCapacitor: 0
+        minCurrentCapacitor: 0
+        belowQuarterHealthDamageBonusPercent: 0
+        noAdjacentFinalDamageBonusPercent: 0
+        spentManaBonusIsFinalDamage: 0
+    - description: "\uC801 1\uBA85\uC5D0\uAC8C \uC8FC\uBB38\uB825 95% + \uB208\uAE08\uB9CC\uD07C
+        \uC815\uC2E0 \uD53C\uD574\uB97C \uC8FC\uACE0 \uB300\uC0C1\uC758 \uB3C5\uACFC
+        \uACF5\uD3EC \uC218\uCE58\uB97C \uB208\uAE08 \xD7 10%\uB9CC\uD07C \uC99D\uAC00\uC2DC\uD0B5\uB2C8\uB2E4."
+      overrideCost: -1
+      diceInput:
+        diceCount: 1
+        condition: 0
+        value: 1
+        maxValue: 6
+        chargeTarget: 0
+        chargeByDiceCount: 0
+      targetType: 0
+      customVfxName: 
+      visualEffect:
+        prefab: {fileID: 0}
+        placement: 0
+        scale: 1
+        lifetime: 2
+        offset: {x: 0, y: 0}
+        rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
+      usesPerTurn: 1
+      excludeSelf: 0
+      consumeSelfShield: 0
+      special: 26
+      specialCount: 0
+      splitPoolLimit: 0
+      primalManaRestoreCost: 0
+      chargeReducedByCapacitor: 0
+      chargeUsesLastDie: 0
+      primalManaRequired: 0
+      primalManaCost: 0
+      consumeAllPrimalMana: 0
+      primalManaGain: 0
+      primalManaGainFromDie: 0
+      primalManaLowDieBonus: 0
+      primalManaGainBeforeEffects: 0
+      primalManaRepeatThreshold: 0
+      primalManaRepeatCost: 0
+      primalManaRepeatDelay: 0.3
+      primalManaDualEffectThreshold: 0
+      capacitorGain: 0
+      capacitorSpendThreshold: 0
+      capacitorMaxSpend: 0
+      consumeAllCapacitor: 0
+      capacitorRefundPercent: 0
+      effects:
+      - type: 25
+        damageType: 0
+        multiplier: 0.95
+        fixedValue: 0
+        useActualResult: 0
+        value: 0
+        secondaryValue: 0
+        hitCount: 1
+        duration: 3
+        charges: 3
+        durationType: 0
+        skillSlot: -1
+        statusIcon: {fileID: 0}
+        customVfxName: 
+        visualEffect:
+          prefab: {fileID: 0}
+          placement: 0
+          scale: 1
+          lifetime: 2
+          offset: {x: 0, y: 0}
+          rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
+        multiplierPerDie: 0
+        fixedPerDie: 1
+        valuePerDieDivisor: 0
+        chance: 100
+        chancePerDie: 0
+        minDie: 0
+        statSource: 2
+        targetScope: 0
+        splashAdjacentPercent: 0
+        bonusPercentPerTargetBleed: 0
+        matchedHitCount: 0
+        matchedArmorIgnorePercent: 0
+        focusOnlyThisSkill: 0
+        targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
+        fullHealthDamageBonusPercent: 0
+        belowHalfHealthDamageBonusPercent: 0
+        armorIgnorePercent: 0
+        splashUsesActualDamage: 0
+        splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
+        primalManaScaling: 0
+        spentPrimalManaScaling: 0
+        spentPrimalManaBonusThreshold: 0
+        spentPrimalManaDamageBonusPercent: 0
+        splashOtherEnemiesPercent: 0
+        loneTargetDamageBonusPercent: 0
+        additionalSpellPowerMultiplier: 0
+        capacitorScaling: 0
+        spentCapacitorScaling: 0
+        damageBonusPercentPerSpentCapacitor: 0
+        minSpentCapacitor: 0
+        minCurrentCapacitor: 0
+        belowQuarterHealthDamageBonusPercent: 0
+        noAdjacentFinalDamageBonusPercent: 0
+        spentManaBonusIsFinalDamage: 0
+  enemyRoleDescription: 
+  damageBonusPerCycle: 0
+  bleedBonusPerCycle: 0
+  enemyPatterns: []
+  enemyRuntimeVariables: []
+  enemyEnhancementIcon: {fileID: 0}
+  defeatGoldBonus: 0
+  returnStolenGoldOnDefeat: 0
+  stolenGoldVariableId: 

@@ -144,7 +144,10 @@ public class EnemyBattleCharacter : MonoBehaviour
         }
 
         if (reward > 0)
+        {
+            BattleManager.Active?.RecordEnemyGold(reward);
             TheLastArk.Managers.ResourceManager.Instance.AddGold(reward);
+        }
     }
 
     private void CacheComponents()

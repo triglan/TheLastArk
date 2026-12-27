@@ -843,7 +843,7 @@ public class EnemyPatternCombatTests
     }
 
     [Test]
-    public void EnemyEnhancementIconsSupportMoreThanTenEntries()
+    public void EnemyEnhancementSummaryPreservesAllElevenEntries()
     {
         var enemyObject = new GameObject("Enemy_Enhancement_UI_Test", typeof(RectTransform));
         var enemyData = ScriptableObject.CreateInstance<CharacterData>();
@@ -865,8 +865,11 @@ public class EnemyPatternCombatTests
             var ui = enemyObject.AddComponent<TheLastArk.UI.EnemyEnhancementUI>();
             typeof(TheLastArk.UI.EnemyEnhancementUI).GetMethod("LateUpdate", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(ui, null);
 
-            var images = enemyObject.GetComponentsInChildren<UnityEngine.UI.Image>(true);
-            Assert.AreEqual(11, System.Array.FindAll(images, image => image.name == "Enhancement Icon" && image.sprite == icon).Length);
+            for (int i = 0; i < 11; i++)
+            {
+                StringAssert.Contains($"Value {i} +1", ui.Summary);
+                StringAssert.Contains($"Value {i} +1", ui.Detail);
+            }
         }
         finally
         {

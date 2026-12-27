@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   relicID: Relic_FlashOfTwilight
   relicName: "\uD68C\uAD11\uBC18\uC870"
-  description: "\uD68C\uBCF5\uB7C9 \uC99D\uAC00 = min(50%, \uC783\uC740 \uCCB4\uB825 \uBE44\uC728 \u00D7 50% \u00F7 90%), \uCE58\uC720\uC790\u00B7\uB300\uC0C1 \uAC01\uAC01 \uC801\uC6A9."
+  description: "\uC783\uC740 \uCCB4\uB825\uC5D0 \uBE44\uB840\uD574 \uD68C\uBCF5\uB7C9 \uCD5C\uB300 +50% (\uC2DC\uC804\uC790\u00B7\uB300\uC0C1 \uAC01\uAC01 \uC801\uC6A9)."
   icon: {fileID: 21300000, guid: 165e51c0afc64787ac00e71f6f780109, type: 3}
   rarity: 0
   effectType: 38

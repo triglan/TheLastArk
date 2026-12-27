@@ -40,6 +40,8 @@ namespace TheLastArk.Battle
         /// <summary>Carried over from the previous turn (침묵의 아르카디아); not part of this turn's new roll.</summary>
         public bool IsCarried { get; internal set; }
         public bool IsLocked { get; internal set; }
+        public BattleCharacter Forger { get; internal set; }
+        public bool IsForged => Forger != null;
         public bool IsAvailable => !IsLocked;
         /// <summary>Actual value. May exceed <see cref="Faces"/>; never below 0.</summary>
         public int Value => Mathf.Max(0, OriginalRoll + Modifier);

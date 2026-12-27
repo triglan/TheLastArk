@@ -8,6 +8,7 @@ namespace TheLastArk.UI
     [DisallowMultipleComponent]
     public sealed class EnemyIntentUI : MonoBehaviour
     {
+        public const float PanelWidth = 204f;
         private RectTransform panelRect;
         private Image background;
         private BattleHoverTooltip tooltip;
@@ -23,7 +24,7 @@ namespace TheLastArk.UI
             Color color = GetColor(intent.VisualType);
             background.color = new Color(color.r, color.g, color.b, 0.92f);
             int count = Mathf.Clamp(intent.Effects.Count, 1, 3);
-            panelRect.sizeDelta = new Vector2(204f, 30f);
+            panelRect.sizeDelta = new Vector2(PanelWidth, 30f);
             for (int i = 0; i < icons.Length; i++)
             {
                 bool active = i < count;
@@ -39,7 +40,7 @@ namespace TheLastArk.UI
                 values[i].text = effect != null ? CompactValue(effect) : GetBadge(intent.VisualType);
                 if (i == 2 && intent.Effects.Count > 3) values[i].text += "+";
                 var cell = (RectTransform)icons[i].transform.parent;
-                float cellWidth = 204f / count;
+                float cellWidth = PanelWidth / count;
                 cell.sizeDelta = new Vector2(cellWidth, 30f);
                 cell.anchoredPosition = new Vector2((i - (count - 1) * 0.5f) * cellWidth, 0f);
                 icons[i].rectTransform.anchoredPosition = new Vector2(-cellWidth * 0.5f + 13f, 0f);
@@ -109,7 +110,7 @@ namespace TheLastArk.UI
         }
         public static string BuildDetail(EnemyIntentData intent)
         {
-            var text = new StringBuilder("예상 대상: ");
+            var text = new StringBuilder("대상 · ");
             text.Append(GetTargetLabel(intent));
             foreach (EnemyIntentEffectData effect in intent.Effects)
             {
@@ -152,32 +153,15 @@ namespace TheLastArk.UI
             if (effect.ActionType == EnemyPatternActionType.Flee) return "도주";
             if (effect.ActionType == EnemyPatternActionType.RememberTarget) return "대상 기억";
 
-            string type = effect.EffectType switch
-            {
-                EffectType.Damage => effect.DamageType == DamageType.Physical ? "물리" : effect.DamageType == DamageType.Magical ? "마법" : "고정",
-                EffectType.MentalDamage => "정신 피해",
-                EffectType.Heal => "회복",
-                EffectType.MentalHeal => "정신 회복",
-                EffectType.Shield => "보호막",
-                EffectType.Strength => "힘",
-                EffectType.Protection => "보호",
-                EffectType.Weakness => "약화",
-                EffectType.Vulnerable => "취약",
-                EffectType.Bleed => "출혈",
-                EffectType.Poison => "독",
-                EffectType.Burn => "화상",
-                EffectType.Stun => "기절",
-                EffectType.Counter => "반격",
-                EffectType.Reflect => "반사",
-                EffectType.Pierce => "관통",
-                EffectType.Taunt => "도발",
-                EffectType.Focus => "집중",
-                _ => effect.EffectType.ToString()
-            };
+            string type = effect.EffectType == EffectType.Damage
+                ? (effect.DamageType == DamageType.Physical ? "물리 피해" : effect.DamageType == DamageType.Magical ? "마법 피해" : "고정 피해")
+                : ActiveStatusEffect.GetDisplayName(effect.EffectType);
             bool repeated = effect.EffectType == EffectType.Damage || effect.EffectType == EffectType.MentalDamage;
             if (effect.EffectType == EffectType.Reflect || effect.EffectType == EffectType.Pierce)
-                return $"{type} {effect.Value:0.#}%";
-            return repeated ? $"{type} {effect.Value:0.##} × {effect.HitCount}" : $"{type} {effect.Value:0.##}";
+                return effect.Value > 0f ? $"{type} {effect.Value:0.#}%" : type;
+            if (repeated)
+                return effect.HitCount > 1 ? $"{type} {effect.Value:0.##} × {effect.HitCount}" : $"{type} {effect.Value:0.##}";
+            return effect.Value > 0f ? $"{type} {effect.Value:0.##}" : type;
         }
 
         private static string GetBadge(EnemyIntentVisualType type)

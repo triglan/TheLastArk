@@ -31,50 +31,91 @@ namespace TheLastArk.UI
             DontDestroyOnLoad(gameObject);
         }
 
+        public static string BuildHeaderMeta(SkillLevelData level, SkillInfo skill = null, BattleCharacter actor = null)
+        {
+            if (level == null) return "";
+            bool active = skill != null && skill.passiveTrait == PassiveTrait.None;
+            if (!active) return "패시브";
+            var battle = actor == null ? null : BattleManager.Active;
+            var resolved = battle != null ? battle.GetSkillLevel(skill, actor) : level;
+            var tags = new List<string>();
+            string target = level.special == SkillSpecial.ForgeDie ? "보관함 주사위 1개" : TargetLabel(resolved ?? level);
+            if (!string.IsNullOrEmpty(target)) tags.Add(target);
+            if (battle == null || battle.UsesDice)
+            {
+                var rule = battle != null && (level.special == SkillSpecial.Execution || level.special == SkillSpecial.SoulAltar)
+                    ? battle.GetDiceRule(skill, actor) : SkillStageRules.DiceRule(level, actor?.status);
+                string cond = rule.condition == DiceCondition.Any ? "자유" : rule.Requirement();
+                if (rule.diceCount > 1) cond = $"{rule.diceCount}개 {cond}";
+                tags.Add(cond);
+                if (rule.IsCharge)
+                {
+                    string chargeTarget = rule.chargeTarget.ToString() + (rule.chargeByDiceCount ? "개" : "");
+                    if (battle != null) tags.Add($"충전 {battle.GetDiceCharge(actor, skill)}/{chargeTarget}");
+                    else tags.Add(level.chargeReducedByCapacitor ? $"충전 {chargeTarget} (축전 감소)" : $"충전 {chargeTarget}");
+                }
+                int uses = battle == null ? level.usesPerTurn : battle.GetSkillUsesPerTurn(actor, skill);
+                if (level.special == SkillSpecial.Execution) tags.Add("재시전 무제한");
+                else if (level.special == SkillSpecial.Masterpiece) tags.Add("전투당 2회");
+                else if (level.special == SkillSpecial.ElectromagneticField || uses > 1) tags.Add($"턴당 {uses}회");
+            }
+            else
+            {
+                int cost = level.overrideCost >= 0 ? level.overrideCost : skill.baseCost;
+                tags.Add($"행동력 {cost}");
+                if (level.special == SkillSpecial.ElectromagneticField) tags.Add($"턴당 {level.usesPerTurn}회");
+            }
+            int requiredMana = Mathf.Max(level.primalManaRequired, level.primalManaCost);
+            if (requiredMana > 0) tags.Add($"마력 {requiredMana}+");
+            return string.Join(" · ", tags);
+        }
+
+        private static string TargetLabel(SkillLevelData level) => level.targetType switch
+        {
+            TargetType.SingleEnemy => "적 1명",
+            TargetType.LeftEnemy => "좌측 적",
+            TargetType.RightEnemy => "우측 적",
+            TargetType.AllEnemy => "모든 적",
+            TargetType.AdjacentEnemy => "적 1명+인접",
+            TargetType.Self => "자신",
+            TargetType.Friendly => level.excludeSelf ? "다른 아군" : "아군 1명",
+            TargetType.FriendlyLeft => "좌측 아군",
+            TargetType.FriendlyRight => "우측 아군",
+            TargetType.FriendlyAdjacent => "인접 아군",
+            TargetType.AllFriendly => "모든 아군",
+            _ => ""
+        };
+
         internal static string DescribeLevel(SkillLevelData level, SkillInfo skill = null, BattleCharacter actor = null)
+            => DescribeLevelCore(level, skill, actor, includeMetaInBody: true);
+
+        public static string DescribeBodyOnly(SkillLevelData level, SkillInfo skill = null, BattleCharacter actor = null)
+            => DescribeLevelCore(level, skill, actor, includeMetaInBody: false);
+
+        private static string DescribeLevelCore(SkillLevelData level, SkillInfo skill, BattleCharacter actor, bool includeMetaInBody)
         {
             if (level == null) return "";
             var battle = actor == null ? null : BattleManager.Active;
             bool active = skill != null && skill.passiveTrait == PassiveTrait.None;
             if (!active) return SkillDescription.Render(level);
-            var dice = battle != null ? battle.PreviewSkillDice(actor, skill) : null;
+            float forgeBonus = 0f;
+            var dice = battle != null ? battle.PreviewSkillDice(actor, skill, out forgeBonus) : null;
             var resolved = battle != null ? battle.GetSkillLevel(skill, actor) : null;
-            string body = SkillDescription.Render(level, battle == null ? null : actor, dice, battle, resolved);
-            var conditions = new List<string>();
-            if (battle == null || battle.UsesDice)
-            {
-                var rule = SkillStageRules.DiceRule(level, actor?.status);
-                if (rule.condition != DiceCondition.Any) conditions.Add("제한: " + rule.Requirement());
-                if (rule.diceCount > 1) conditions.Add($"주사위: {rule.diceCount}개");
-                if (rule.IsCharge)
-                {
-                    string target = rule.chargeTarget.ToString();
-                    if (battle == null && level.chargeReducedByCapacitor) target += " − 현재 축전";
-                    if (rule.chargeByDiceCount) target += "개";
-                    if (battle != null) target += $" (현재 {battle.GetDiceCharge(actor, skill)})";
-                    conditions.Add("충전: " + target);
-                }
-                int uses = battle == null ? level.usesPerTurn : battle.GetSkillUsesPerTurn(actor, skill);
-                if (level.special == SkillSpecial.ElectromagneticField) conditions.Add($"제한: 턴당 {uses}회");
-                else if (uses > 1) conditions.Add($"재사용: {uses}");
-            }
-            else
-            {
-                int cost = level.overrideCost >= 0 ? level.overrideCost : skill.baseCost;
-                conditions.Add($"기본 AP: {cost}");
-                if (level.special == SkillSpecial.ElectromagneticField) conditions.Add($"제한: 턴당 {level.usesPerTurn}회");
-            }
-            int requiredMana = Mathf.Max(level.primalManaRequired, level.primalManaCost);
-            if (requiredMana > 0) conditions.Add($"원초 마력: {requiredMana} 이상");
+            string body = SkillDescription.Render(level, battle == null ? null : actor, dice, battle, resolved, forgeBonus);
 
-            string subtitle = conditions.Count == 0 ? "" :
-                "<size=90%><color=#CCBF9E>" + string.Join("\n", conditions) + "</color></size>";
+            string subtitle = "";
+            if (includeMetaInBody)
+            {
+                string meta = BuildHeaderMeta(level, skill, actor);
+                if (!string.IsNullOrEmpty(meta))
+                    subtitle = "<size=88%><color=#CCBF9E>" + meta + "</color></size>";
+            }
             if (battle != null && battle.UsesDice)
             {
                 string reason = battle.GetDiceSkillUnavailableReason(actor, skill);
-                if (!dice.HasValue && string.IsNullOrEmpty(reason)) reason = "투입할 주사위 조건 불일치";
+                if (!dice.HasValue && string.IsNullOrEmpty(reason)) reason = "주사위 조건 불일치";
                 if (!string.IsNullOrEmpty(reason))
-                    subtitle += (subtitle.Length == 0 ? "" : "\n") + "<size=90%><color=#EBA997>상태: " + reason + "</color></size>";
+                    subtitle += (subtitle.Length == 0 ? "" : "\n") + "<size=88%><color=#EBA997>" + reason + "</color></size>";
             }
             if (subtitle.Length == 0) return body;
             return string.IsNullOrEmpty(body) ? subtitle : subtitle + "\n<line-height=40%>\n</line-height>" + body;
@@ -93,7 +134,10 @@ namespace TheLastArk.UI
             slot = slotTransform;
             shownActor = null;
             shownSkill = skill;
-            HoverTooltipPanel.Show(this, skill.skillName, DescribeLevel(Level(skill, status), skill));
+            var level = Level(skill, status);
+            HoverTooltipPanel.Show(this, skill.skillName,
+                DescribeLevelCore(level, skill, null, includeMetaInBody: false),
+                BuildHeaderMeta(level, skill));
         }
 
         public void ShowTooltip(SkillInfo skill, BattleCharacter actor, RectTransform slotTransform = null)
@@ -108,7 +152,10 @@ namespace TheLastArk.UI
         private void Refresh()
         {
             nextRefresh = Time.unscaledTime + .2f;
-            HoverTooltipPanel.Show(this, shownSkill.skillName, DescribeLevel(Level(shownSkill, shownActor?.status), shownSkill, shownActor));
+            var level = Level(shownSkill, shownActor?.status);
+            HoverTooltipPanel.Show(this, shownSkill.skillName,
+                DescribeLevelCore(level, shownSkill, shownActor, includeMetaInBody: false),
+                BuildHeaderMeta(level, shownSkill, shownActor));
         }
 
         private void Update()

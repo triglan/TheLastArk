@@ -38,3 +38,10 @@
 
 - 요청과 무관한 포맷 변경, 리네이밍, 패키지 업데이트, 대규모 리팩터링을 섞지 않는다.
 - 변경 전후의 직렬화 필드명과 공개 API는 기존 씬/프리팹 호환성을 고려한다.
+
+## 버전 컨트롤 (Unity Version Control)
+
+- 팀원 공동작업의 기본 버전 관리는 **Unity Version Control(Plastic SCM, `cm.exe`)**이며, 제외 규칙은 루트의 `ignore.conf`로 관리한다. 별도 요청이 없으면 Git 커밋은 실행하지 않는다.
+- 팀원에게 불필요한 로컬 도구 설정, 임시 파일, 대용량 후보/테스트 파일(`.claude`, `itch`, `Assets/Resources/SoundCandidates/01_Rails_In_Fog`~`05_The_Last_Grade` 등)은 체크인하지 않고 `ignore.conf`에 유지·추가한다.
+- 새 에셋이나 폴더를 추가할 때는 대응하는 `.meta` 파일도 함께 `cm add`한다. 기존 에셋을 교체할 때는 가능하면 `.meta`(GUID)를 지우지 않고 파일 내용만 덮어쓴다.
+- 작업이 끝나면 `cm status`로 변경 목록을 확인해 체크인할 파일과 커밋 메시지 초안을 짧게 보여 주고, 사용자에게 `Q(ㅂ)` 체크인 / `W(ㅈ)` 보류로 확인을 받은 뒤 승인 시에만 `cm checkin`을 실행한다. 승인 없이 자동 체크인하지 않는다.

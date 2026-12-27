@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   relicID: Relic_RedShoes
   relicName: "\uBE68\uAC04 \uAD6C\uB450"
-  description: "\uC544\uAD70 \uD134 \uC2DC\uC791\uC5D0 \uCD9C\uD608\uC774 \uC5C6\uB294 \uBAA8\uB4E0 \uC801\uC5D0\uAC8C \uCD9C\uD608 2\u00B73\uB77C\uC6B4\uB4DC."
+  description: "\uC544\uAD70 \uD134 \uC2DC\uC791 \uC2DC \uCD9C\uD608\uC774 \uC5C6\uB294 \uBAA8\uB4E0 \uC801\uC5D0\uAC8C \uCD9C\uD608 2 (3\uD134) \uBD80\uC5EC."
   icon: {fileID: 21300000, guid: 90a443e5e2614f14b1c0beba67b59b4b, type: 3}
   description: "\uC544\uAD70 \uD134 \uC2DC\uC791\uC5D0 \uCD9C\uD608\uC774 \uC5C6\uB294 \uBAA8\uB4E0 \uC801\uC5D0\uAC8C \uCD9C\uD608 2\u00B73\uB77C\uC6B4\uB4DC."
   icon: {fileID: 0}

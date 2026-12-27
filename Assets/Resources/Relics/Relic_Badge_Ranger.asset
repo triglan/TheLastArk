@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   relicID: Relic_Badge_Ranger
   relicName: "\uC0AC\uC218\uC758 \uC99D\uD45C"
-  description: "\uD574\uB2F9 \uC2DC\uB108\uC9C0 \uC778\uC6D0 +1 (\uAC19\uC740 \uC99D\uD45C\uB294 \uCD5C\uB300 2\uAC1C\uAE4C\uC9C0 \uD569\uC0B0)."
+  description: "\uC0AC\uC218 \uC2DC\uB108\uC9C0 \uC778\uC6D0 +1 (\uCD5C\uB300 2\uC911\uCCA9)."
   icon: {fileID: 21300000, guid: 17ba10433353427ab7451281f4df4b20, type: 3}
   rarity: 0
   effectType: 18

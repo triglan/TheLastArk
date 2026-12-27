@@ -8,14 +8,19 @@ namespace TheLastArk.Skills
         public const int LandThreshold = 20;
 
         public static bool UsesBothLandEffects(SkillLevelData level, CharacterStatus actor)
-            => level != null && actor != null && level.primalManaDualEffectThreshold > 0
-                && actor.PrimalMana >= level.primalManaDualEffectThreshold;
+            => actor != null && UsesBothLandEffects(level, actor.PrimalMana);
+
+        private static bool UsesBothLandEffects(SkillLevelData level, int mana)
+            => level != null && level.primalManaDualEffectThreshold > 0 && mana >= level.primalManaDualEffectThreshold;
 
         public static SkillLevelData Resolve(SkillLevelData source, CharacterStatus actor)
+            => actor == null ? source : ResolveAtMana(source, actor.PrimalMana);
+
+        internal static SkillLevelData ResolveAtMana(SkillLevelData source, int mana)
         {
-            if (source == null || source.special != SkillSpecial.MagicLand || actor == null) return source;
-            bool attack = actor.PrimalMana >= LandThreshold;
-            bool both = attack && UsesBothLandEffects(source, actor);
+            if (source == null || source.special != SkillSpecial.MagicLand) return source;
+            bool attack = mana >= LandThreshold;
+            bool both = attack && UsesBothLandEffects(source, mana);
             var level = source.RuntimeCopy();
             level.special = SkillSpecial.None; // Freeze the branch before spending mana.
             level.targetType = attack ? TargetType.AllEnemy : TargetType.Self;

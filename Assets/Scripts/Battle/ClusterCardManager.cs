@@ -296,23 +296,23 @@ namespace TheLastArk.Battle
                 CardSuit activeSuit = card.resolvedSuit;
                 int suitVal = CalculateSuitValue(activeNum, level);
 
-                string cardTag = card.isWildCard ? $"★와일드({card.resolvedSuit}{card.resolvedNumber})" : $"{card.SuitSymbol}{card.number}";
+                string cardTag = card.isWildCard ? $"와일드({card.SuitSymbol}{card.resolvedNumber})" : $"{card.SuitSymbol}{card.number}";
 
                 switch (activeSuit)
                 {
                     case CardSuit.Spade:
                         spadeDmg += suitVal;
-                        result.effectLogs.Add($"{cardTag} -> 적 피해 {suitVal}");
+                        result.effectLogs.Add($"{cardTag} → 적 피해 {suitVal}");
                         break;
 
                     case CardSuit.Diamond:
                         diamondProt += suitVal;
-                        result.effectLogs.Add($"{cardTag} -> 아군 보호 {suitVal}");
+                        result.effectLogs.Add($"{cardTag} → 아군 견고 {suitVal}");
                         break;
 
                     case CardSuit.Heart:
                         heartShield += suitVal;
-                        result.effectLogs.Add($"{cardTag} -> 아군 방어막 {suitVal}");
+                        result.effectLogs.Add($"{cardTag} → 아군 보호막 {suitVal}");
                         break;
 
                     case CardSuit.Clover:

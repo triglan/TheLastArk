@@ -8,8 +8,8 @@ namespace TheLastArk.UI
 {
     public sealed class PanicPresentationUI : MonoBehaviour
     {
-        private readonly Queue<(string name, Sprite art, PanicType type, CharacterView view)> _queue
-            = new Queue<(string, Sprite, PanicType, CharacterView)>();
+        private readonly Queue<(string name, Sprite art, PanicType type, bool isEnemy, CharacterView view)> _queue
+            = new Queue<(string, Sprite, PanicType, bool, CharacterView)>();
         private readonly HashSet<CharacterView> _pendingPulses = new HashSet<CharacterView>();
         private CanvasGroup _group;
         private RectTransform _composition;
@@ -21,6 +21,7 @@ namespace TheLastArk.UI
         private PanicImpactAudio _audio;
         private TextMeshProUGUI _title;
         private TextMeshProUGUI _panicName;
+        private TextMeshProUGUI _panicEffect;
         private const float ImpactAt = .12f, StampAt = .26f;
         private const float Duration = 2.45f, FadeOutDuration = .48f;
         private float _shakeStrength;
@@ -30,7 +31,8 @@ namespace TheLastArk.UI
         {
             var data = actor.status.origin;
             Sprite sprite = data.GetPanicIllustration(actor.status.panic.Type);
-            _queue.Enqueue((actor.characterName, sprite, actor.status.panic.Type,
+            bool isEnemy = data != null && data.isEnemy;
+            _queue.Enqueue((actor.characterName, sprite, actor.status.panic.Type, isEnemy,
                 actor.view != null ? actor.view : actor.GetComponent<CharacterView>()));
             if (!IsPresenting) StartCoroutine(Present());
         }
@@ -47,6 +49,7 @@ namespace TheLastArk.UI
                 _art.enabled = entry.art != null;
                 _title.text = entry.name;
                 _panicName.text = PanicState.Name(entry.type);
+                if (_panicEffect != null) _panicEffect.text = PanicState.ShortEffect(entry.type, entry.isEnemy);
                 int shake = Mathf.Clamp(PlayerPrefs.GetInt("Setting.ScreenShake", 1), 0, 2);
                 _shakeStrength = shake == 0 ? 0 : shake == 1 ? 7 : 13;
                 if (entry.view != null) _pendingPulses.Add(entry.view);
@@ -91,6 +94,7 @@ namespace TheLastArk.UI
             _title.alpha = Ease((elapsed - .18f) / .20f);
             float stamp = Ease((elapsed - StampAt) / .16f);
             _stampGroup.alpha = Ease((elapsed - StampAt) / .04f);
+            if (_panicEffect != null) _panicEffect.alpha = _stampGroup.alpha;
             _panicName.rectTransform.localScale = Vector3.one * Mathf.Lerp(1.65f, 1f, stamp);
             _panicName.rectTransform.localEulerAngles = new Vector3(0, 0, Mathf.Lerp(-5, 0, stamp));
         }
@@ -133,10 +137,11 @@ namespace TheLastArk.UI
             // Keep the illustration readable; only its feathered edges reveal the surrounding thorns.
             _frame.transform.SetAsFirstSibling();
             _title = Label("CharacterName", root.transform, new Vector2(0.15f, 0.86f), new Vector2(0.85f, 0.95f), 34, new Color(.9f,.86f,.84f));
-            _panicName = Label("PanicName", root.transform, new Vector2(0.15f, 0.045f), new Vector2(0.85f, 0.145f), 64, new Color(1f, 0.52f, 0.48f));
+            _panicName = Label("PanicName", root.transform, new Vector2(0.15f, 0.065f), new Vector2(0.85f, 0.155f), 62, new Color(1f, 0.52f, 0.48f));
             _panicName.fontStyle = FontStyles.Bold;
             _panicName.characterSpacing = 5;
             _stampGroup = _panicName.gameObject.AddComponent<CanvasGroup>();
+            _panicEffect = Label("PanicEffect", root.transform, new Vector2(0.15f, 0.015f), new Vector2(0.85f, 0.065f), 22, new Color(.92f, .82f, .8f));
             ApplyFrame(0);
         }
 

@@ -12,9 +12,11 @@ namespace TheLastArk.UI
         private Object owner;
         private RectTransform host, panel;
         private TextMeshProUGUI label;
+        private Image headerDivider;
         private Vector2 measuredCanvas;
+        private bool hasHeaderDivider;
 
-        internal static RectTransform Show(Object source, string title, string body)
+        internal static RectTransform Show(Object source, string title, string body, string headerMeta = null)
         {
             if (string.IsNullOrWhiteSpace(title) && string.IsNullOrWhiteSpace(body))
             {
@@ -37,9 +39,16 @@ namespace TheLastArk.UI
             }
             instance.owner = source;
             instance.panel.gameObject.SetActive(true);
-            string text = string.IsNullOrEmpty(title) ? body :
-                "<size=125%><color=#E5CB93><b>" + title + "</b></color></size>" +
-                (string.IsNullOrWhiteSpace(body) ? "" : "\n<line-height=40%>\n</line-height>" + body.Trim());
+            bool hasTitle = !string.IsNullOrEmpty(title);
+            bool hasBody = !string.IsNullOrWhiteSpace(body);
+            string header = hasTitle
+                ? "<size=122%><color=#E5CB93><b>" + title + "</b></color></size>"
+                  + (string.IsNullOrWhiteSpace(headerMeta) ? "" : "   <size=82%><color=#B8AE94>" + headerMeta + "</color></size>")
+                : "";
+            string text = !hasTitle ? body
+                : !hasBody ? header
+                : header + "\n<line-height=55%>\n</line-height>" + body.Trim();
+            instance.hasHeaderDivider = hasTitle && hasBody;
             if (instance.label.text != text || instance.measuredCanvas != instance.host.rect.size)
             {
                 instance.label.text = text;
@@ -68,8 +77,22 @@ namespace TheLastArk.UI
             label = ManagementTheme.Label(panel, "", 18, ManagementTheme.Text, TextAlignmentOptions.TopLeft);
             label.margin = Vector4.zero;
             label.lineSpacing = 6;
-            label.rectTransform.offsetMin = new Vector2(17, 13);
-            label.rectTransform.offsetMax = new Vector2(-17, -13);
+            label.rectTransform.offsetMin = new Vector2(18, 14);
+            label.rectTransform.offsetMax = new Vector2(-18, -14);
+            var symbols = TooltipSymbolAtlas.GetSpriteAsset();
+            if (symbols != null) label.spriteAsset = symbols;
+            var dividerObj = new GameObject("HeaderDivider", typeof(RectTransform), typeof(Image));
+            dividerObj.transform.SetParent(panel, false);
+            headerDivider = dividerObj.GetComponent<Image>();
+            headerDivider.color = new Color(0.84f, 0.74f, 0.50f, 0.28f);
+            headerDivider.raycastTarget = false;
+            var divRect = headerDivider.rectTransform;
+            divRect.anchorMin = new Vector2(0f, 1f);
+            divRect.anchorMax = new Vector2(1f, 1f);
+            divRect.pivot = new Vector2(0.5f, 1f);
+            divRect.offsetMin = new Vector2(18f, -44f);
+            divRect.offsetMax = new Vector2(-18f, -43f);
+            headerDivider.gameObject.SetActive(false);
             SceneManager.activeSceneChanged += SceneChanged;
             Canvas.ForceUpdateCanvases();
         }
@@ -81,8 +104,8 @@ namespace TheLastArk.UI
             float maxHeight = Mathf.Max(1, measuredCanvas.y - 16);
             label.enableAutoSizing = false;
             label.fontSize = 18;
-            float natural = Mathf.Ceil(label.GetPreferredValues(label.text, Mathf.Infinity, Mathf.Infinity).x) + 36;
-            float width = Mathf.Min(natural, 528, maxWidth);
+            float natural = Mathf.Ceil(label.GetPreferredValues(label.text, Mathf.Infinity, Mathf.Infinity).x) + 38;
+            float width = Mathf.Min(natural, 430, maxWidth);
             float height = TextHeight(width);
             if (height > maxHeight)
             {
@@ -97,13 +120,30 @@ namespace TheLastArk.UI
                 label.fontSizeMax = 18;
             }
             label.ForceMeshUpdate();
+            UpdateHeaderDivider();
             // TMP creates separate graphics for fallback fonts as new characters appear.
             foreach (var subMesh in label.GetComponentsInChildren<TMP_SubMeshUI>(true))
                 subMesh.raycastTarget = false;
         }
 
+        private void UpdateHeaderDivider()
+        {
+            if (headerDivider == null) return;
+            if (!hasHeaderDivider || label.textInfo.lineCount < 2)
+            {
+                headerDivider.gameObject.SetActive(false);
+                return;
+            }
+            float lineBottom = label.textInfo.lineInfo[0].descender;
+            float yFromTop = -14f + lineBottom - 5f;
+            var divRect = headerDivider.rectTransform;
+            divRect.offsetMin = new Vector2(18f, yFromTop - 1f);
+            divRect.offsetMax = new Vector2(-18f, yFromTop);
+            headerDivider.gameObject.SetActive(true);
+        }
+
         private float TextHeight(float width) =>
-            Mathf.Ceil(label.GetPreferredValues(label.text, Mathf.Max(1, width - 34), Mathf.Infinity).y) + 28;
+            Mathf.Ceil(label.GetPreferredValues(label.text, Mathf.Max(1, width - 36), Mathf.Infinity).y) + 30;
 
         private void Follow(Vector2 screenPoint)
         {

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -242,16 +242,7 @@ namespace TheLastArk.UI
         private void BuildGeneralTab()
         {
             CreateSectionHeader("일반 설정");
-            // 1. 언어 설정
-            CreateDropdownRow("언어", languages, languageIndex, newIdx =>
-            {
-                languageIndex = newIdx;
-                PlayerPrefs.SetInt("Setting.Language", languageIndex);
-                NotificationManager.Instance?.ShowMessage($"언어: {languages[languageIndex]} (준비 중)", Color.cyan);
-                RefreshTab();
-            });
-
-            // 2. 화면 흔들림
+            // 1. 화면 흔들림
             CreateStepperRow("화면 흔들림", screenShakeOptions, screenShakeIndex, newIdx =>
             {
                 screenShakeIndex = newIdx;
@@ -259,32 +250,16 @@ namespace TheLastArk.UI
                 RefreshTab();
             });
 
-            // 3. 텍스트 효과
-            CreateToggleRow("텍스트 효과", textEffects, newVal =>
-            {
-                textEffects = newVal;
-                PlayerPrefs.SetInt("Setting.TextEffects", textEffects ? 1 : 0);
-                RefreshTab();
-            });
-
-            // 4. 배속 모드
-            CreateToggleRow("배속 모드", speedMode, newVal =>
-            {
-                speedMode = newVal;
-                PlayerPrefs.SetInt("Setting.SpeedMode", speedMode ? 1 : 0);
-                RefreshTab();
-            });
-
-            // 5. 타이틀로 이동
-            CreateActionRow("타이틀로 이동", "타이틀로", new Color(0.2f, 0.45f, 0.65f, 1f), () =>
+            // 2. 타이틀로 이동
+            CreateActionRow("타이틀로 이동", "이동", new Color(0.2f, 0.45f, 0.65f, 1f), () =>
             {
                 Debug.Log("[SettingsPopup] Load Scene: MainMenu");
                 Hide();
                 UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
             });
 
-            // 6. 게임 종료
-            CreateActionRow("게임 종료", "게임 종료", new Color(0.7f, 0.2f, 0.2f, 1f), () =>
+            // 3. 게임 종료
+            CreateActionRow("게임 종료", "종료", new Color(0.7f, 0.2f, 0.2f, 1f), () =>
             {
                 Debug.Log("[SettingsPopup] Application.Quit()");
                 Application.Quit();
@@ -306,15 +281,7 @@ namespace TheLastArk.UI
                 RefreshTab();
             });
 
-            // 2. 디스플레이 선택
-            CreateDropdownRow("디스플레이 선택", displayOptions, displayIndex, newIdx =>
-            {
-                displayIndex = newIdx;
-                PlayerPrefs.SetInt("Setting.Display", displayIndex);
-                RefreshTab();
-            });
-
-            // 3. 해상도
+            // 2. 해상도
             CreateDropdownRow("해상도", resolutionOptions, resolutionIndex, newIdx =>
             {
                 resolutionIndex = newIdx;
@@ -323,15 +290,7 @@ namespace TheLastArk.UI
                 RefreshTab();
             });
 
-            // 4. 화면 비율
-            CreateStepperRow("화면 비율", aspectRatios, aspectRatioIndex, newIdx =>
-            {
-                aspectRatioIndex = newIdx;
-                PlayerPrefs.SetInt("Setting.AspectRatio", aspectRatioIndex);
-                RefreshTab();
-            });
-
-            // 5. 수직 동기화 (V-Sync)
+            // 3. 수직 동기화 (V-Sync)
             CreateToggleRow("수직 동기화 (V-Sync)", vsync, newVal =>
             {
                 vsync = newVal;
@@ -363,6 +322,7 @@ namespace TheLastArk.UI
                 masterVolume = Mathf.Clamp01(newVal);
                 AudioListener.volume = masterVolume;
                 PlayerPrefs.SetFloat("Setting.MasterVolume", masterVolume);
+                BgmPlayer.RefreshVolume();
             });
 
             // 2. 배경음 (BGM)
@@ -370,6 +330,7 @@ namespace TheLastArk.UI
             {
                 bgmVolume = Mathf.Clamp01(newVal);
                 PlayerPrefs.SetFloat("Setting.BGMVolume", bgmVolume);
+                BgmPlayer.RefreshVolume();
             });
 
             // 3. 효과음 (SFX)
@@ -378,6 +339,23 @@ namespace TheLastArk.UI
                 sfxVolume = Mathf.Clamp01(newVal);
                 PlayerPrefs.SetFloat("Setting.SFXVolume", sfxVolume);
             });
+
+            // 4. 배경음 선택
+            string[] bgmTracks = BgmPlayer.TrackNames;
+            if (bgmTracks.Length > 0)
+            {
+                CreateSectionHeader("배경음");
+                CreateToggleRow("장면별 자동 전환", BgmPlayer.AutoSwitch, newVal =>
+                {
+                    BgmPlayer.AutoSwitch = newVal;
+                    RefreshTab();
+                });
+                CreateStepperRow("배경음 선택", bgmTracks, BgmPlayer.CurrentIndex, newIdx =>
+                {
+                    BgmPlayer.Select(newIdx);
+                    RefreshTab();
+                });
+            }
         }
 
         // ─────────────────────────────────────────────────────────────
@@ -392,7 +370,7 @@ namespace TheLastArk.UI
             {
                 BattleManager.SkillFirstTargeting = newVal;
                 NotificationManager.Instance?.ShowMessage(
-                    newVal ? "스킬 선선택 타겟 모드 활성화" : "대상 선선택 모드 활성화", Color.green);
+                    newVal ? "스킬 먼저 선택: 켜짐" : "스킬 먼저 선택: 꺼짐", Color.green);
                 RefreshTab();
             });
 
@@ -403,12 +381,13 @@ namespace TheLastArk.UI
             });
 
             // 2. 단축키 설정 안내
-            CreateActionRow("단축키 안내", "단축키 목록 보기", new Color(0.2f, 0.45f, 0.65f, 1f), () =>
+            CreateActionRow("단축키 안내", "보기", new Color(0.2f, 0.45f, 0.65f, 1f), () =>
             {
                 showKeybindsModal = true;
                 RefreshTab();
             });
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             CreateActionRow("개발 도구", showDeveloperTools ? "접기" : "펼치기", ManagementTheme.Surface, () =>
             {
                 showDeveloperTools = !showDeveloperTools;
@@ -416,23 +395,24 @@ namespace TheLastArk.UI
             });
             if (!showDeveloperTools) return;
             CreateSectionHeader("개발 도구");
-            // 3. 디버그 치트 1 (+1000 Gold)
-            CreateActionRow("골드 지급 · F1", "+1,000 G 지급", new Color(0.2f, 0.55f, 0.3f, 1f), () =>
+            // 3. 디버그 치트 1 (+1000G)
+            CreateActionRow("골드 지급 · F1", "+1,000G", new Color(0.2f, 0.55f, 0.3f, 1f), () =>
             {
                 if (ResourceManager.Instance != null) ResourceManager.Instance.AddGold(1000);
-                NotificationManager.Instance?.ShowMessage("[디버그] +1000 Gold 지급 완료!", Color.yellow);
+                NotificationManager.Instance?.ShowMessage("[디버그] +1,000G 지급", Color.yellow);
             });
 
             // 4. 디버그 치트 2 (롱소드 10개)
-            CreateActionRow("장비 지급 · F2", "롱소드 10개 지급", new Color(0.2f, 0.45f, 0.75f, 1f), () =>
+            CreateActionRow("장비 지급 · F2", "롱소드 10개", new Color(0.2f, 0.45f, 0.75f, 1f), () =>
             {
                 var longsword = EquipmentDatabase.GetEquipment("Longsword");
                 if (longsword != null && ResourceManager.Instance != null)
                 {
                     for (int i = 0; i < 10; i++) ResourceManager.Instance.AddEquipment(longsword);
-                    NotificationManager.Instance?.ShowMessage("[디버그] 롱소드 10개 지급 완료!", Color.cyan);
+                    NotificationManager.Instance?.ShowMessage("[디버그] 롱소드 10개 지급", Color.cyan);
                 }
             });
+#endif
         }
 
         // ─────────────────────────────────────────────────────────────
@@ -447,10 +427,12 @@ namespace TheLastArk.UI
             CreateKeybindRow("전투 · 턴 종료", "Space");
             CreateKeybindRow("관리 창 열기 / 닫기", "M 또는 C");
             CreateKeybindRow("환경 설정 닫기 / 목록으로", "Esc");
-            CreateKeybindRow("[디버그] +1000 Gold", "F1");
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            CreateKeybindRow("[디버그] +1,000G", "F1");
             CreateKeybindRow("[디버그] 롱소드 10개", "F2");
+#endif
 
-            CreateActionRow("돌아가기", "설정 목록으로 돌아가기", new Color(0.3f, 0.5f, 0.7f, 1f), () =>
+            CreateActionRow("설정 목록으로", "돌아가기", new Color(0.3f, 0.5f, 0.7f, 1f), () =>
             {
                 showKeybindsModal = false;
                 RefreshTab();
@@ -500,6 +482,7 @@ namespace TheLastArk.UI
                 case "전체 음량": return "게임의 전체 소리 크기";
                 case "배경음 (BGM)": return "음악의 소리 크기";
                 case "효과음 (SFX)": return "전투와 조작 효과음의 크기";
+                case "배경음 선택": return "재생할 음악 선택";
                 case "스킬 먼저 선택": return "켜짐: 스킬 → 대상  /  꺼짐: 대상 → 스킬";
                 case "턴 자동 종료": return "사용할 주사위가 없으면 턴 종료";
                 case "단축키 안내": return "자주 사용하는 조작 확인";

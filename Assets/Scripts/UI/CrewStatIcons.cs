@@ -10,16 +10,16 @@ namespace TheLastArk.UI
     {
         [SerializeField] private Sprite[] icons;
         private static CrewStatIcons catalog;
-        private static readonly string[] Names = { "체력", "정신력", "공격력", "주문력", "방어력", "마법 저항력", "치명타율", "행동력" };
+        private static readonly string[] Names = { "체력", "정신력", "공격력", "주문력", "방어력", "마법 저항력", "치명타 확률", "행동력" };
 
         public static string NameOf(CrewStat stat) => Names[(int)stat];
 
         private static readonly string[] Descriptions =
         {
-            "0이 되면 전투 불능이 된다.", "정신 피해를 받으면 줄어들며, 0이 되면 패닉에 빠진다.",
-            "공격력 계수를 쓰는 스킬의 위력을 높인다.", "주문력 계수를 쓰는 스킬의 위력을 높인다.",
-            "받는 물리 피해를 줄인다.", "받는 마법 피해를 줄인다.",
-            "공격이 치명타로 적중할 확률이다.", "스킬 사용에 소모하는 자원이다."
+            "0이 되면 전투 불능이 됩니다.", "정신 피해를 받으면 줄어들며, 0이 되면 패닉에 빠집니다.",
+            "물리 공격 스킬의 위력을 높입니다.", "마법 공격과 지원 스킬의 위력을 높입니다.",
+            "받는 물리 피해를 줄입니다.", "받는 마법 피해를 줄입니다.",
+            "공격이 치명타로 적중할 확률입니다.", "스킬 사용에 소모하는 자원입니다."
         };
 
         public static string Description(CrewStat stat) => Descriptions[(int)stat];

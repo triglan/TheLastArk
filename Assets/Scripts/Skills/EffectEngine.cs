@@ -1,9 +1,10 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Collections.Generic;
 using System.Collections;
 using TheLastArk.Data;
 using TheLastArk.Managers;
 using TheLastArk.UI;
+using TheLastArk.Skills;
 
 public static class EffectEngine
 {
@@ -82,6 +83,7 @@ public static class EffectEngine
     {
         if (actor == null || actor.status == null || targets == null || data?.effects == null) yield break;
         if (data.excludeSelf && data.targetType == TargetType.Friendly && targets.Contains(actor)) yield break;
+        if (WhisperCultRules.UnavailableReason(actor, data) != null) yield break;
         bool magicLand = data.special == SkillSpecial.MagicLand;
         data = TheLastArk.Skills.PrimordialManaRules.Resolve(data, actor.status);
         if (TheLastArk.Skills.PrimordialManaRules.UnavailableReason(actor.status, data) != null) yield break;
@@ -95,7 +97,16 @@ public static class EffectEngine
                     targets = TargetResolver.Resolve(primaryTarget, data.targetType, battle.playerParty, battle.enemyParty, actor);
             }
         }
-        if (cast == null && (actor.status.UsesPrimalMana || actor.status.UsesCapacitor || data.consumeAllPrimalMana || data.primalManaCost > 0))
+        float windup = animate ? TheLastArk.Skills.SkillVfxPlayback.BeginAttackWindup(data, actor,
+            primaryTarget ?? InferPrimary(targets, data.targetType), skillName, targets) : 0f;
+        if (windup > 0f)
+        {
+            yield return new WaitForSeconds(windup);
+            if (actor == null || actor.status == null || actor.status.currentHp <= 0f
+                || !targets.Exists(t => t != null && t.status != null && t.status.currentHp > 0f)) yield break;
+        }
+        if (cast == null && (actor.status.UsesPrimalMana || actor.status.UsesCapacitor || data.consumeAllPrimalMana || data.primalManaCost > 0
+            || data.special == SkillSpecial.DownwardCleave || data.special == SkillSpecial.SoulPledge))
             cast = new TheLastArk.Skills.SkillCast();
         int die = cast?.DiceSum ?? 0;
         bool repeat = data.primalManaRepeatThreshold > 0 && actor.status.PrimalMana >= data.primalManaRepeatThreshold;
@@ -103,12 +114,21 @@ public static class EffectEngine
             : actor.status.SpendPrimalMana(data.consumeAllPrimalMana ? actor.status.PrimalMana : data.primalManaCost);
         if (cast != null) cast.SpentPrimalMana = spent;
         TheLastArk.Skills.CapacitorRules.BeforeSkill(actor.status, data, cast);
+        GladiatorRules.BeforeSkill(actor, data, cast);
+        if (data.special == SkillSpecial.SoulPledge)
+            cast.MentalSpent = WhisperCultRules.PayCost(actor, data, BattleManager.Active ?? Object.FindObjectOfType<BattleManager>());
+        if (data.special == SkillSpecial.Eternity && data.specialCount > 0) actor.EternityUsed = true;
         var previousCast = CurrentCast;
         CurrentCast = cast;
         try
         {
             if (data.primalManaGainBeforeEffects) TheLastArk.Skills.PrimordialManaRules.GainActiveMana(actor.status, data, die);
-            ProcessSkillCore(actor, targets, data, primaryTarget, skillName, onDamage);
+            foreach (var wait in ProcessSkillCore(actor, targets, data, primaryTarget, skillName, onDamage, windup > 0f))
+            {
+                CurrentCast = previousCast;
+                try { yield return wait; }
+                finally { CurrentCast = cast; }
+            }
         }
         finally { CurrentCast = previousCast; }
 
@@ -123,7 +143,11 @@ public static class EffectEngine
                 if (cast != null) cast.SpentPrimalMana += repeatSpent;
                 previousCast = CurrentCast;
                 CurrentCast = cast;
-                try { ProcessSkillCore(actor, targets, data, primaryTarget, skillName, onDamage); }
+                try
+                {
+                    foreach (var wait in ProcessSkillCore(actor, targets, data, primaryTarget, skillName, onDamage))
+                        yield return wait;
+                }
                 finally { CurrentCast = previousCast; }
             }
         }
@@ -141,19 +165,50 @@ public static class EffectEngine
         => actor != null && actor.status != null && actor.status.currentHp > 0f && actor.status.PrimalMana >= data.primalManaRepeatCost
             && targets.Exists(t => t != null && t.status != null && t.status.currentHp > 0f);
 
-    private static void ProcessSkillCore(BattleCharacter actor, List<BattleCharacter> targets, SkillLevelData data, BattleCharacter primaryTarget, string skillName, System.Action<DamageResult> onDamage)
+    private static IEnumerable<WaitUntil> ProcessSkillCore(BattleCharacter actor, List<BattleCharacter> targets, SkillLevelData data, BattleCharacter primaryTarget, string skillName, System.Action<DamageResult> onDamage, bool afterWindup = false)
     {
         var current = TheLastArk.Battle.AttackContext.Current;
         if (current != null && current.IsPatternScope && current.Attacker == actor)
         {
             current.Retarget(primaryTarget ?? InferPrimary(targets, data.targetType), data.targetType);
-            ProcessSkillEffects(actor, targets, data, skillName, onDamage);
-            return;
+            foreach (var wait in ProcessSkillEffects(actor, targets, data, skillName, onDamage, false))
+                yield return wait;
+            yield break;
         }
         var context = TheLastArk.Battle.AttackContext.Begin(actor, primaryTarget ?? InferPrimary(targets, data.targetType), data.targetType);
         if (CurrentCast != null && CurrentCast.IgnoreTaunt) context.IgnoreTaunt = true;
-        try { ProcessSkillEffects(actor, targets, data, skillName, onDamage); }
+        try
+        {
+            foreach (var wait in ProcessSkillEffects(actor, targets, data, skillName, onDamage, afterWindup))
+            {
+                context.Suspend();
+                try { yield return wait; }
+                finally { context.Resume(); }
+            }
+        }
         finally { context.End(); }
+    }
+
+    /// <summary>마법·폭발 공격 스킬: 단일 마법 시전 또는 광역/폭발음을 냅니다. (물리 스킬의 전용 VFX 음향과 겹치지 않게 분리)</summary>
+    private static void PlayMagicOrExplosionSound(SkillLevelData data, int targetCount)
+    {
+        if (!Application.isPlaying || data?.effects == null) return;
+        bool hasMagicalDamage = false;
+        bool isExplosion = !string.IsNullOrEmpty(data.customVfxName)
+            && data.customVfxName.IndexOf("Explosion", System.StringComparison.OrdinalIgnoreCase) >= 0;
+
+        foreach (EffectEntry effect in data.effects)
+        {
+            if (effect == null) continue;
+            if (!isExplosion && !string.IsNullOrEmpty(effect.customVfxName)
+                && effect.customVfxName.IndexOf("Explosion", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                isExplosion = true;
+            if (effect.type == EffectType.Damage && effect.damageType == DamageType.Magical)
+                hasMagicalDamage = true;
+        }
+
+        if (isExplosion) TheLastArk.Battle.BattleSound.Play("explosion");
+        else if (hasMagicalDamage) TheLastArk.Battle.BattleSound.Play(targetCount >= 2 ? "explosion" : "magic_cast");
     }
 
     /// <summary>Main target of a single-primary attack: the middle of a full adjacent hit, otherwise the first.</summary>
@@ -163,13 +218,15 @@ public static class EffectEngine
         return type == TargetType.AdjacentEnemy && targets.Count == 3 ? targets[1] : targets[0];
     }
 
-    private static void ProcessSkillEffects(BattleCharacter actor, List<BattleCharacter> targets, SkillLevelData data, string skillName, System.Action<DamageResult> onDamage)
+    private static IEnumerable<WaitUntil> ProcessSkillEffects(BattleCharacter actor, List<BattleCharacter> targets, SkillLevelData data, string skillName, System.Action<DamageResult> onDamage, bool afterWindup)
     {
         // 스킬 또는 패턴의 효과를 대상들에게 순서대로 적용합니다.
 
         float lastCalculatedValue = 0f;
         bool hadFocus = actor.status.GetStatus(EffectType.Focus) != null;
-        var visuals = new TheLastArk.Skills.SkillVfxPlayback(data.visualEffect, data.effects);
+        var visuals = new TheLastArk.Skills.SkillVfxPlayback(data.visualEffect, data.effects, data.customVfxName, afterWindup, data.recastCount);
+        if (data.special == SkillSpecial.PainPerfume && targets.Count > 0)
+            WhisperCultRules.Absorb(actor, targets[0], data.specialCount);
 
         // 스킬 레벨에 지정된 커스텀 VFX가 있으면 대상들에게 재생
         if (Application.isPlaying && data.visualEffect?.IsConfigured != true && !string.IsNullOrEmpty(data.customVfxName))
@@ -198,6 +255,8 @@ public static class EffectEngine
         }
 
         bool focusOnlyThisSkill = false;
+        bool tackleAttack = data.special == SkillSpecial.Tackle && targets.Count > 0
+            && targets[0] && targets[0].GetComponent<EnemyAI>()?.PreparedIntent?.VisualType == EnemyIntentVisualType.Attack;
         bool deferredManaPaid = false;
         var onHitBleed = data.special == SkillSpecial.BleedOnHit ? data.effects.Find(e => e?.type == EffectType.Bleed) : null;
         if (onHitBleed != null)
@@ -216,6 +275,7 @@ public static class EffectEngine
         foreach (EffectEntry effect in data.effects)
         {
             if (effect == null || effect == onHitBleed || effect.type == EffectType.Taunt) continue;
+            if (data.special == SkillSpecial.Tackle && effect.type != EffectType.Damage && !tackleAttack) continue;
             if (effect.type == EffectType.Focus) { focusOnlyThisSkill |= effect.focusOnlyThisSkill; continue; }
             if (data.primalManaCostAfterShield && !deferredManaPaid && effect.type == EffectType.Damage)
             {
@@ -235,10 +295,32 @@ public static class EffectEngine
                 {
                     if ((effect.type == EffectType.Damage || effect.type == EffectType.MentalDamage)
                         && (target.status.currentHp <= 0f || actor.status.currentHp <= 0f)) break;
-                    ExecuteEffect(effect, actor, target, skillName, ref lastCalculatedValue, onDamage, visuals);
+                    if (i == 1 && visuals.BeginFollowup(effect) is WaitUntil contact)
+                    {
+                        yield return contact;
+                        if (!actor || !target || actor.status.currentHp <= 0f || target.status.currentHp <= 0f) break;
+                    }
+                    ExecuteEffect(effect, actor, target, skillName, ref lastCalculatedValue, onDamage, visuals, data);
                 }
             }
         }
+        if (data.special == SkillSpecial.DeathGarden)
+        {
+            float power = actor.status.FinalSpellPower;
+            int count = WhisperCultRules.Spread(actor, targets);
+            if (data.specialCount > 0 && count > 0)
+            {
+                // Use the garden's pre-cleanse spell power and resolve each extra hit separately.
+                var thorn = new EffectEntry { type = EffectType.Damage, damageType = DamageType.Magical,
+                    multiplier = 0, fixedValue = power * data.effects[0].multiplier * data.specialCount * .01f };
+                for (int i = 0; i < count; i++)
+                    foreach (var enemy in targets)
+                        if (enemy && enemy.status.currentHp > 0f)
+                            ExecuteEffect(thorn, actor, enemy, skillName, ref lastCalculatedValue, onDamage, visuals, data);
+            }
+        }
+        if (data.special == SkillSpecial.Eternity)
+            foreach (var target in targets) WhisperCultRules.Amplify(target, CastDiceSum, 10);
         // 집중 that lasts only for this skill.
         if (focusOnlyThisSkill && !hadFocus) actor.status.activeStatusEffects.RemoveAll(e => e != null && e.effectType == EffectType.Focus);
     }
@@ -250,7 +332,7 @@ public static class EffectEngine
         ExecuteEffect(effect, actor, target, "예언서", ref applied);
     }
 
-    private static void ExecuteEffect(EffectEntry effect, BattleCharacter actor, BattleCharacter target, string skillName, ref float lastCalculatedValue, System.Action<DamageResult> onDamage = null, TheLastArk.Skills.SkillVfxPlayback visuals = null)
+    private static void ExecuteEffect(EffectEntry effect, BattleCharacter actor, BattleCharacter target, string skillName, ref float lastCalculatedValue, System.Action<DamageResult> onDamage = null, TheLastArk.Skills.SkillVfxPlayback visuals = null, SkillLevelData level = null)
     {
         if ((CurrentCast?.SpentCapacitor ?? 0) < effect.minSpentCapacitor || actor.status.CapacitorCharge < effect.minCurrentCapacitor) return;
         int dice = CastDiceSum;
@@ -288,6 +370,17 @@ public static class EffectEngine
                 calculatedValue += actor.status.SpellPowerStatusModifier;
         }
 
+        if (effect.selfMissingHealthPercent > 0f)
+            calculatedValue += Mathf.Max(0f, actor.status.FinalMaxHp - actor.status.currentHp) * effect.selfMissingHealthPercent * .01f;
+        if (level?.special == SkillSpecial.StokeEmbers && effect.type == EffectType.Damage)
+            calculatedValue *= 1f + level.specialCount * .01f * actor.ForgeCount;
+        if (level?.special == SkillSpecial.FullBloom && effect.type == EffectType.Damage)
+            calculatedValue += actor.status.FinalSpellPower * WhisperCultRules.HarmfulCount(actor.status) * level.specialCount * .01f;
+        if (level?.special == SkillSpecial.SoulPledge && effect.type == EffectType.MentalHeal)
+            calculatedValue = CurrentCast.MentalSpent * effect.multiplier + ScaledFixed(effect, dice);
+        if (CurrentCast?.Forger != null && (effect.type == EffectType.Damage || effect.type == EffectType.MentalDamage
+            || effect.type == EffectType.Heal || effect.type == EffectType.MentalHeal || effect.type == EffectType.Shield))
+            calculatedValue *= 1f + CurrentCast.ForgedBonus;
         if (effect.type != EffectType.Damage) visuals?.Play(effect, actor, target, skillName);
         switch (effect.type)
         {
@@ -308,6 +401,11 @@ public static class EffectEngine
                     calculatedValue *= 1f + effect.belowQuarterHealthDamageBonusPercent * .01f;
                 // 치명타 판정
                 bool isCrit = Random.value < (actor.status.FinalCritRate * 0.01f);
+                if (GladiatorRules.GuaranteedCrit(level, target.status))
+                {
+                    if (isCrit) calculatedValue *= 1.2f;
+                    isCrit = true;
+                }
                 float critScale = 1f;
                 if (isCrit)
                 {
@@ -358,8 +456,10 @@ public static class EffectEngine
                     hitValue += CurrentCast.FirstHitBonus * critScale;
                     CurrentCast.FirstHitDone = true;
                 }
-                DamageResult damageResult = target.ReceiveDamageDetailed(hitValue, actor, effect.damageType);
-                visuals?.Play(effect, actor, damageResult.FinalTarget ?? target, skillName);
+                DamageResult damageResult = target.ReceiveDamageDetailed(hitValue, actor, effect.damageType,
+                    playHitFeedback: visuals?.DefersHitFeedback(effect) != true);
+                visuals?.Play(effect, actor, damageResult.FinalTarget ?? target, skillName, damageResult);
+                GladiatorRules.AfterHit(actor, level, CurrentCast, damageResult);
                 if (attack != null) attack.ArmorIgnore = previousIgnore;
                 lastCalculatedValue = damageResult.HealthDamage;
                 if (CurrentCast != null)
@@ -503,8 +603,13 @@ public static class EffectEngine
 
             case EffectType.Poison:
                 int poisonTurns = Mathf.Max(1, effect.duration > 0 ? effect.duration : 3);
-                float poisonDmg = TheLastArk.Battle.ValueModifier.Floor((effect.value > 0 ? effect.value : baseValue * effect.multiplier) * DotScale(actor, target));
-                ApplyPoison(target, poisonDmg, poisonTurns, actor, effect.durationType);
+                float poisonBase = level?.special == SkillSpecial.PoisonScent ? ScaledStatusValue(effect.value, effect, dice)
+                    : effect.value > 0 ? effect.value : baseValue * effect.multiplier;
+                float poisonDmg = TheLastArk.Battle.ValueModifier.Floor(poisonBase * (actor == target && level?.special == SkillSpecial.PoisonScent ? 1f : DotScale(actor, target)));
+                if (poisonDmg <= 0f && level?.special == SkillSpecial.PoisonScent) break;
+                if (actor == target && level?.special == SkillSpecial.PoisonScent)
+                    target.status.ApplyStatusEffect(EffectType.Poison, poisonDmg, poisonTurns, 0f, 0, -1, actor, effect.durationType);
+                else ApplyPoison(target, poisonDmg, poisonTurns, actor, effect.durationType);
                 CheckMageRuneOfCycle(actor, target);
                 lastCalculatedValue = poisonDmg;
                 break;
@@ -610,6 +715,7 @@ public static class EffectEngine
             case EffectType.Frost:
             case EffectType.Fear:
             case EffectType.Pressure:
+            case EffectType.Despair:
             case EffectType.Pierce:
                 // 봉쇄·피로·냉기 are player-only limits.
                 if (TheLastArk.Battle.StatusRules.IsPlayerOnly(effect.type) && target.status.origin != null && target.status.origin.isEnemy)
@@ -618,10 +724,18 @@ public static class EffectEngine
                     break;
                 }
                 float limitValue = ScaledStatusValue(effect.value, effect, dice);
+                if (level?.special == SkillSpecial.CrawlingSerpent && effect.type == EffectType.Fear)
+                {
+                    float existing = target.status.GetStatusValue(EffectType.Fear);
+                    if (existing <= 0 && target.status.GetStatusValue(EffectType.Poison) <= 0) break;
+                    if (existing > 0) limitValue += effect.secondaryValue;
+                }
                 if (effect.type == EffectType.Fear)
                     limitValue += actor.status.ProphecyPage * effect.prophecyPageScaling;
                 if (effect.type == EffectType.Fear || effect.type == EffectType.Pressure)
                     limitValue = TheLastArk.Battle.ValueModifier.Floor(limitValue * DebuffScale(actor, target));
+                if (level?.special == SkillSpecial.CrawlingSerpent && effect.type == EffectType.Fear)
+                    limitValue += target.status.GetStatusValue(EffectType.Fear);
                 target.status.ApplyStatusEffect(effect.type, limitValue,
                     Mathf.Max(1, effect.duration > 0 ? effect.duration : 3),
                     effect.secondaryValue, 0, effect.skillSlot, actor, effect.durationType);
@@ -689,11 +803,11 @@ public static class EffectEngine
         => DebuffScale(actor, target) * (CurrentCast != null && TheLastArk.Battle.RelicRules.IsEnemy(target)
             && actor.status.HasEquipment("ElementalStaff") ? ElementalAmplify : 1f);
 
-    private static bool IsNegativeStatus(EffectType type)
+    internal static bool IsNegativeStatus(EffectType type)
         => type == EffectType.Stun || type == EffectType.Bleed || type == EffectType.Poison || type == EffectType.Burn
            || type == EffectType.Weakness || type == EffectType.Frailty || type == EffectType.Vulnerable || type == EffectType.Corrosion
            || type == EffectType.Blockade || type == EffectType.Fatigue || type == EffectType.Confusion || type == EffectType.Frost
-           || type == EffectType.Fear || type == EffectType.Pressure;
+           || type == EffectType.Fear || type == EffectType.Pressure || type == EffectType.Despair;
 
     /// <summary>요새의 반지: an enemy's negative status on the wearer is resisted 25% (first roll per type per attack is kept).</summary>
     private static bool ResistedByFortress(EffectType type, BattleCharacter actor, BattleCharacter target)
@@ -728,6 +842,7 @@ public static class EffectEngine
             case EffectStatSource.SelfShield: return CurrentCast?.SelfShield ?? actor.status.GetStatusValue(EffectType.Shield);
             case EffectStatSource.AllyShieldTotal: return CurrentCast?.AllyShieldTotal ?? 0f;
             case EffectStatSource.CurrentSelfShield: return actor.status.GetStatusValue(EffectType.Shield);
+            case EffectStatSource.MissingHealth: return Mathf.Max(0f, actor.status.FinalMaxHp - actor.status.currentHp);
             default: return usesSpellPower ? actor.status.FinalSpellPower : actor.status.FinalAttack;
         }
     }

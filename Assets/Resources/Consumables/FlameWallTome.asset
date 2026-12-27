@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   consumableID: FlameWallTome
   consumableName: "\uD654\uC5FC \uC7A5\uBCBD\uC758 \uB9C8\uBC95\uC11C"
-  description: "\uBAA8\uB4E0 \uC801\uC5D0\uAC8C \uD53C\uD574\uB97C 10 \uC90D\uB2C8\uB2E4."
+  description: "\uBAA8\uB4E0 \uC801\uC5D0\uAC8C 10\uC758 \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4."
   icon: {fileID: 0}
   effectType: 1
   effectValue: 10

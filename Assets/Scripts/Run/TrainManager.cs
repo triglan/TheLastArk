@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -507,6 +507,7 @@ namespace TheLastArk.Managers
             {
                 targetCar.SetupCarDefaults(carType);
                 OnTrainCarsChanged?.Invoke();
+                if (Application.isPlaying) TheLastArk.UI.SfxPlayer.Play(TheLastArk.UI.SfxPlayer.TrainRepair);
                 Debug.Log($"[TrainManager] 선택 칸 {slotIndex}에 [{targetCar.carName}] 건설 완료! (-{cost}G)");
                 return true;
             }
@@ -543,6 +544,7 @@ namespace TheLastArk.Managers
             {
                 car.level++;
                 OnTrainCarsChanged?.Invoke();
+                if (Application.isPlaying) TheLastArk.UI.SfxPlayer.Play(TheLastArk.UI.SfxPlayer.TrainRepair);
                 Debug.Log($"[TrainManager] {car.carName} Lv.{car.level}로 강화 완료!");
                 return true;
             }
@@ -565,6 +567,7 @@ namespace TheLastArk.Managers
             {
                 car.InstallPart(partId);
                 OnTrainCarsChanged?.Invoke();
+                if (Application.isPlaying) TheLastArk.UI.SfxPlayer.Play(TheLastArk.UI.SfxPlayer.TrainRepair);
                 Debug.Log($"[TrainManager] {car.carName}에 파츠 [{partData.partName}] 장착 완료!");
                 return true;
             }
@@ -581,6 +584,7 @@ namespace TheLastArk.Managers
             if (ResourceManager.Instance == null || !ResourceManager.Instance.TrySpendGold(cost)) return false;
             car.MarkPartCrafted(partId);
             OnTrainCarsChanged?.Invoke();
+            if (Application.isPlaying) TheLastArk.UI.SfxPlayer.Play(TheLastArk.UI.SfxPlayer.TrainRepair);
             return true;
         }
 
@@ -589,6 +593,7 @@ namespace TheLastArk.Managers
             if (car == null || !TrainPartDatabase.IsOriginPart(partId) || RejectDuringBattle()) return false;
             if (!car.InstallPart(partId)) return false;
             OnTrainCarsChanged?.Invoke();
+            if (Application.isPlaying) TheLastArk.UI.SfxPlayer.Play(TheLastArk.UI.SfxPlayer.TrainRepair);
             return true;
         }
 
@@ -604,6 +609,7 @@ namespace TheLastArk.Managers
             if (ResourceManager.Instance == null || !ResourceManager.Instance.TrySpendGold(cost)) return false;
             car.SetPartLevel(partId, level + 1);
             OnTrainCarsChanged?.Invoke();
+            if (Application.isPlaying) TheLastArk.UI.SfxPlayer.Play(TheLastArk.UI.SfxPlayer.TrainRepair);
             return true;
         }
 
@@ -640,6 +646,7 @@ namespace TheLastArk.Managers
             if (old != currentTrainDurability)
             {
                 OnDurabilityChanged?.Invoke();
+                if (Application.isPlaying) TheLastArk.UI.SfxPlayer.Play(TheLastArk.UI.SfxPlayer.TrainRepair);
             }
         }
 
@@ -653,6 +660,7 @@ namespace TheLastArk.Managers
             if (old != currentTrainDurability)
             {
                 OnDurabilityChanged?.Invoke();
+                if (Application.isPlaying) TheLastArk.UI.SfxPlayer.Play(TheLastArk.UI.SfxPlayer.TrainRepair);
             }
         }
 

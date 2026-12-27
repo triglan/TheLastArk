@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using System;
@@ -611,7 +611,7 @@ namespace TheLastArk.UI
 
             foreach (Transform child in synergyModalContent) { child.gameObject.SetActive(false); Destroy(child.gameObject); }
 
-            var allSynergies = Enum.GetValues(typeof(SynergyType)).Cast<SynergyType>().ToList();
+            var allSynergies = SynergyDatabase.ActiveTypes.ToList();
 
             foreach (var syn in allSynergies)
             {

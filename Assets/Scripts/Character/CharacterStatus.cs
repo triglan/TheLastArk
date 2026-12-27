@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 [System.Serializable]
@@ -165,7 +165,8 @@ public class CharacterStatus : ISerializationCallbackReceiver
     private float BaseMaxHp => origin != null ? (origin.maxHp * (1 + GetMultiplier() + GetSynergyHpMultiplier() + TrainBonusHpMultiplier)) + GetRelicBonus(TheLastArk.Data.RelicEffectType.BonusMaxHP) + EquipmentBonusHp : EquipmentBonusHp;
     public float FinalMaxMental => (origin != null ? (origin.maxMental * (1 + GetMultiplier() + GetSynergyMentalMultiplier() + TrainBonusMentalMultiplier)) + GetRelicBonus(TheLastArk.Data.RelicEffectType.BonusMaxMental) + EquipmentBonusMental : EquipmentBonusMental) + arkLeaderMental;
     public float AttackStatusModifier => GetStatusValue(EffectType.Strength) - GetStatusValue(EffectType.Weakness);
-    public float SpellPowerStatusModifier => GetStatusValue(EffectType.Amplification) - GetStatusValue(EffectType.Frailty);
+    public float SpellPowerStatusModifier => GetStatusValue(EffectType.Amplification) - GetStatusValue(EffectType.Frailty)
+        + TheLastArk.Skills.WhisperCultRules.GardenPower(this);
     public float ArmorStatusModifier => GetStatusValue(EffectType.Protection) - GetStatusValue(EffectType.Vulnerable);
     public float MagicResistStatusModifier => GetStatusValue(EffectType.MagicGuard) - GetStatusValue(EffectType.Corrosion);
 
@@ -534,6 +535,8 @@ public class CharacterStatus : ISerializationCallbackReceiver
             if (effect == null || effect.effectType != type || !effect.IsActive) continue;
             total = max ? Mathf.Max(total, effect.damagePerTurn) : total + effect.damagePerTurn;
         }
+        if (type == EffectType.Strength && total > 0f)
+            total *= Mathf.Max(1f, GetStatusValue(EffectType.StrengthScale));
         return total;
     }
 
@@ -573,17 +576,31 @@ public class CharacterStatus : ISerializationCallbackReceiver
             {
                 if (instance == null || instance.effectType != type || !instance.IsActive) continue;
                 count++;
-                parts.Add(instance.damagePerTurn > 0f
-                    ? $"{instance.damagePerTurn:0.##} ({instance.GetDurationText()})"
-                    : instance.GetDurationText());
+                string dur = instance.GetDurationText();
+                if (instance.damagePerTurn > 0f)
+                    parts.Add(string.IsNullOrEmpty(dur) ? $"{instance.damagePerTurn:0.##}" : $"{instance.damagePerTurn:0.##} ({dur})");
+                else if (!string.IsNullOrEmpty(dur))
+                    parts.Add(dur);
             }
             float value = GetStatusValue(type);
             string name = ActiveStatusEffect.GetDisplayName(type);
-            string summary = value > 0f ? $"{name} {Mathf.Floor(value + 1e-4f):0}" : $"{name} · {effect.GetDurationText()}";
-            string rule = TheLastArk.Battle.StatusRules.IsMaxType(type) ? " (가장 큰 값 적용)" : "";
-            string breakdown = count > 1 && value > 0f
-                ? $"{summary} = {string.Join(" + ", parts)}{rule}"
-                : $"{name} {string.Join(", ", parts)}";
+            string firstDuration = effect.GetDurationText();
+            string summary = value > 0f
+                ? $"{name} {Mathf.Floor(value + 1e-4f):0}"
+                : (string.IsNullOrEmpty(firstDuration) ? name : $"{name} · {firstDuration}");
+            if (type == EffectType.StrengthScale) summary = $"힘 ×{value:0.#}";
+            bool isMax = TheLastArk.Battle.StatusRules.IsMaxType(type);
+            string header;
+            if (count > 1 && value > 0f)
+                header = isMax
+                    ? $"{summary} (최고치 적용: {string.Join(" / ", parts)})"
+                    : $"{summary} = {string.Join(" + ", parts)}";
+            else
+                header = parts.Count > 0 ? $"{name} {string.Join(", ", parts)}" : summary;
+            if (type == EffectType.Strength && GetStatusValue(EffectType.StrengthScale) > 1f)
+                header = $"힘 {value:0.##} = ({string.Join(" + ", parts)}) × {GetStatusValue(EffectType.StrengthScale):0.#}";
+            string desc = ActiveStatusEffect.GetDescription(type);
+            string breakdown = string.IsNullOrEmpty(desc) ? header : $"{header}\n{desc}";
             result.Add((type, summary, breakdown));
         }
         return result;
@@ -648,6 +665,52 @@ public class CharacterStatus : ISerializationCallbackReceiver
         existing.skillSlot = skillSlot;
         // A new protector / taunter source replaces the old one.
         existing.source = source;
+
+        if (Application.isPlaying && BattleManager.Active != null && type != EffectType.Shield)
+        {
+            string cue = ResolveStatusSoundCue(type);
+            if (cue != null) TheLastArk.Battle.BattleSound.Play(cue);
+        }
+    }
+
+    private static string ResolveStatusSoundCue(EffectType type)
+    {
+        switch (type)
+        {
+            case EffectType.Strength:
+            case EffectType.Amplification:
+            case EffectType.Protection:
+            case EffectType.MagicGuard:
+            case EffectType.Taunt:
+            case EffectType.Counter:
+            case EffectType.Reflect:
+            case EffectType.Guard:
+            case EffectType.Focus:
+            case EffectType.Resurrection:
+            case EffectType.DiceBoost:
+            case EffectType.Evasion:
+            case EffectType.Pierce:
+                return "buff_apply";
+            case EffectType.Stun:
+            case EffectType.Bleed:
+            case EffectType.Poison:
+            case EffectType.Burn:
+            case EffectType.Blockade:
+            case EffectType.Fatigue:
+            case EffectType.Confusion:
+            case EffectType.Frost:
+            case EffectType.Fear:
+            case EffectType.Pressure:
+            case EffectType.Despair:
+            case EffectType.Weakness:
+            case EffectType.Vulnerable:
+            case EffectType.Frailty:
+            case EffectType.Corrosion:
+            case EffectType.HuntMark:
+                return "debuff_apply";
+            default:
+                return null;
+        }
     }
 
     public int RemoveEffectsExpiringAtOwnerPhaseStart()

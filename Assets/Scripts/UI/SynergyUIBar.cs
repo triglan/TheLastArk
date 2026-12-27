@@ -11,7 +11,8 @@ namespace TheLastArk.UI
     public class SynergyUIBar : MonoBehaviour
     {
         private const int PageSize = 5;
-        private static readonly Vector2 ItemSize = new Vector2(56, 72);
+        private bool ShowNames => inRoster || layoutGroup is VerticalLayoutGroup;
+        private Vector2 ItemSize => ShowNames ? new Vector2(150, 65) : new Vector2(70, 78);
 
         private RectTransform barRect;
         private HorizontalOrVerticalLayoutGroup layoutGroup;
@@ -38,7 +39,11 @@ namespace TheLastArk.UI
                 layoutGroup = existing.GetComponent<HorizontalOrVerticalLayoutGroup>();
                 itemSlotPool = existing.GetComponentsInChildren<SynergyItemUI>(true).ToList();
                 ApplyBarLayout();
-                foreach (var item in itemSlotPool) SizeBarItem(item.gameObject);
+                foreach (var item in itemSlotPool)
+                {
+                    SizeBarItem(item.gameObject);
+                    if (ShowNames) item.ShowName();
+                }
                 prevButton = existing.Find("PrevBtn").GetComponent<Button>();
                 nextButton = existing.Find("NextBtn").GetComponent<Button>();
                 prevButton.onClick.RemoveAllListeners();
@@ -82,17 +87,23 @@ namespace TheLastArk.UI
         private void ApplyBarLayout()
         {
             if (inRoster) ManagementTheme.Top(barRect, 40, ItemSize.y);
+            else if (layoutGroup is VerticalLayoutGroup)
+            {
+                barRect.anchorMin = barRect.anchorMax = barRect.pivot = Vector2.one;
+                barRect.sizeDelta = new Vector2(ItemSize.x + 10, 510);
+                barRect.anchoredPosition = new Vector2(-14, -111);
+            }
             else barRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, ItemSize.y);
             var background = barRect.GetComponent<Image>();
             if (background != null) background.enabled = false;
             layoutGroup.padding = new RectOffset(4, 4, 0, 0);
             layoutGroup.spacing = 6;
-            layoutGroup.childAlignment = inRoster ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight;
+            layoutGroup.childAlignment = inRoster ? TextAnchor.MiddleLeft : layoutGroup is VerticalLayoutGroup ? TextAnchor.UpperRight : TextAnchor.MiddleRight;
             layoutGroup.childForceExpandWidth = layoutGroup.childForceExpandHeight = false;
             layoutGroup.childControlWidth = layoutGroup.childControlHeight = false;
         }
 
-        private static void SizeBarItem(GameObject item)
+        private void SizeBarItem(GameObject item)
         {
             ((RectTransform)item.transform).sizeDelta = ItemSize;
             var size = item.GetComponent<LayoutElement>();
@@ -180,6 +191,7 @@ namespace TheLastArk.UI
             itemScript.iconText = iTmp;
             itemScript.badgeText = bTmp;
             itemScript.bgImage = bg;
+            if (ShowNames) itemScript.ShowName();
 
             return itemScript;
         }
@@ -211,10 +223,10 @@ namespace TheLastArk.UI
                 var rawSynergies = SynergyCalculator.CalculateActiveSynergies();
                 if (rawSynergies == null) rawSynergies = new Dictionary<SynergyType, int>();
 
-                // 요구사항: 시너지는 인원수 많은 순으로 정렬 (내림차순)
                 var sortedSynergies = rawSynergies
                     .Where(kvp => kvp.Value > 0)
-                    .OrderByDescending(kvp => kvp.Value)
+                    .OrderByDescending(kvp => SynergyDatabase.GetInfo(kvp.Key).GetCurrentActiveTier(kvp.Value) != null)
+                    .ThenByDescending(kvp => kvp.Value)
                     .ThenBy(kvp => kvp.Key.ToString())
                     .ToList();
 
@@ -258,9 +270,12 @@ namespace TheLastArk.UI
             }
         }
 
+        private float nextRefresh;
         private void Update()
         {
-            if (!inRoster) RefreshDisplay();
+            if (inRoster || Time.unscaledTime < nextRefresh) return;
+            nextRefresh = Time.unscaledTime + .3f;
+            RefreshDisplay();
         }
     }
 }

@@ -39,6 +39,7 @@ public class TargetArrow : MonoBehaviour
 
     void Update()
     {
+        if (BattleMapPopupUI.BlocksBattleInput || ManagementUIManager.IsCharacterDetailOpen) return;
         HandleMouseClick();
         HandleTargetHotkeys();
     }
@@ -103,7 +104,9 @@ public class TargetArrow : MonoBehaviour
         _cachedTargetPoint = target.transform.Find("TargetPoint");
         _selectedView = target.GetComponent<CharacterView>();
         _selectedCharacter = target.GetComponent<BattleCharacter>();
-        _selectedEnemy = target.GetComponent<EnemyBattleCharacter>() != null;
+        var enemy = target.GetComponent<EnemyBattleCharacter>();
+        _selectedEnemy = enemy != null;
+        BattleEnemyInspection.Select(enemy);
         if (arrowUI != null) AnimateArrow();
         TargetSelected?.Invoke(target);
     }
@@ -145,6 +148,7 @@ public class TargetArrow : MonoBehaviour
 
     public bool TrySelectUIAt(Vector2 screenPosition)
     {
+        if (BattleMapPopupUI.BlocksBattleInput || ManagementUIManager.IsCharacterDetailOpen) return true;
         if (EventSystem.current == null) return false;
         _uiHits.Clear();
         var pointer = new PointerEventData(EventSystem.current) { position = screenPosition };
@@ -264,6 +268,7 @@ public class TargetArrow : MonoBehaviour
     {
         // 1. 현재 선택된 타겟 정보를 비웁니다.
         target = null;
+        BattleEnemyInspection.Select(null);
 
         // 2. 화살표 시각적 요소를 숨깁니다. 
         // (만약 이미지를 끄는 변수명이 다르다면 그에 맞춰 수정하세요)

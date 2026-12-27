@@ -14,9 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   relicID: Relic_BloodMist
   relicName: "\uD53C\uC548\uAC1C"
-  description: "\uC544\uAD70 \uC2A4\uD0AC\uB85C \uCD9C\uD608 \uBD80\uC5EC \uD6C4
-    \uCD9C\uD608 6 \uC774\uC0C1\uC774\uBA74 \uD604\uC7AC \uCD9C\uD608\uB9CC\uD07C
-    \uC989\uC2DC \uD53C\uD574 (\uB300\uC0C1\uBCC4 \uC544\uAD70 \uD134\uB2F9 1\uD68C)."
+  description: "\uC544\uAD70 \uC2A4\uD0AC\uB85C \uCD9C\uD608 \uBD80\uC5EC \uD6C4 \uB300\uC0C1 \uCD9C\uD608\uC774 6 \uC774\uC0C1\uC774\uBA74 \uD604\uC7AC \uCD9C\uD608\uB9CC\uD07C \uC989\uC2DC \uCD94\uAC00 \uD53C\uD574 (\uB300\uC0C1\uBCC4 \uD134\uB2F9 1\uD68C)."
   icon: {fileID: 21300000, guid: 23d43bb0368241819b4d1584b332bc08, type: 3}
   rarity: 0
   effectType: 26

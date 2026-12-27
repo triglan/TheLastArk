@@ -103,7 +103,7 @@ namespace TheLastArk.Battle
                 result.totalGainedAP = Mathf.Max(1, calculatedAP + bonusAP);
 
                 string bonusDesc = bonusAP > 0 ? $" <color=yellow>(버스트 보정 +{bonusAP}AP)</color>" : "";
-                result.summary = $"<color=#FF4444>💥 버스트 초과! (합계 {sum} > 기준치 {threshold})</color> ➔ <b>총 {result.totalGainedAP} AP</b>{bonusDesc}";
+                result.summary = $"<color=#FF4444>버스트! (합계 {sum} / 기준 {threshold})</color> → <b>총 {result.totalGainedAP} AP</b>{bonusDesc}";
             }
             else
             {
@@ -144,12 +144,12 @@ namespace TheLastArk.Battle
 
                 string cardList = string.Join(" + ", result.drawnCards);
                 string bonusDesc = "";
-                if (result.isExact21Triggered) bonusDesc += " <color=#00FFCC>[완벽측정기 +1AP & 유지]</color>";
-                if (result.isPerfectNumber6Triggered) bonusDesc += " <color=#FFD700>[완전수 6! +5AP & 첫스킬 0코]</color>";
-                else if (result.isPerfectNumberFreeSkillTriggered) bonusDesc += " <color=#FFD700>[완전수 28! 첫스킬 0코]</color>";
-                if (result.isInversionTriggered) bonusDesc += " <color=#FF66FF>[완전반전 1! +15AP]</color>";
+                if (result.isExact21Triggered) bonusDesc += " <color=#00FFCC>[완벽측정기 +1AP · 유지]</color>";
+                if (result.isPerfectNumber6Triggered) bonusDesc += " <color=#FFD700>[완전수 6 · +5AP · 첫 스킬 무료]</color>";
+                else if (result.isPerfectNumberFreeSkillTriggered) bonusDesc += " <color=#FFD700>[완전수 28 · 첫 스킬 무료]</color>";
+                if (result.isInversionTriggered) bonusDesc += " <color=#FF66FF>[완전반전 1 · +15AP]</color>";
 
-                result.summary = $"카드: {cardList} = <b>{sum}</b> (비율 {(ratio * 100):F0}%) ➔ <b>총 {result.totalGainedAP} AP</b>{bonusDesc}";
+                result.summary = $"카드: {cardList} = <b>{sum}</b> (비율 {(ratio * 100):F0}%) → <b>총 {result.totalGainedAP} AP</b>{bonusDesc}";
             }
 
             return result;

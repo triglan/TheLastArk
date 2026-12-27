@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -563,7 +563,7 @@ namespace TheLastArk.Data
             Register(new TrainPartData(
                 "Part_MultiTalentCombiner",
                 "다중 재능 연합기",
-                "현재 활성화된 시너지 갯수 하나당 모든 아군의 체력, 정신력, 공격력, 주문력이 +4% 증가합니다.",
+                "활성화된 시너지 개수당 모든 아군의 체력·정신력·공격력·주문력 +4%.",
                 120,
                 TrainCarType.TraitTrainingCamp,
                 TrainPartEffectType.MultiTalentCombiner
@@ -572,7 +572,7 @@ namespace TheLastArk.Data
             Register(new TrainPartData(
                 "Part_SingleTraitFocuser",
                 "단일 특성 집중기",
-                "모든 아군의 체력, 정신력, 공격력, 주문력이 (활성화된 가장 높은 시너지 수치)%만큼 증가합니다.",
+                "가장 높은 활성 시너지 단계에 비례해 모든 아군의 체력·정신력·공격력·주문력이 증가합니다.",
                 120,
                 TrainCarType.TraitTrainingCamp,
                 TrainPartEffectType.SingleTraitFocuser

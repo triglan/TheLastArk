@@ -1004,6 +1004,15 @@ public class CharacterEditorWindow : EditorWindow
                 if (level.visualEffect?.IsConfigured == true && GUILayout.Button("이 이펙트 설정을 모든 강화 단계에 복사"))
                     foreach (var other in skill.levels) if (other != null) other.visualEffect = level.visualEffect.Copy();
             }
+            if (isPassive && (skill.passiveTrait == PassiveTrait.PoisonGarden || skill.passiveTrait == PassiveTrait.SoulLedger))
+            {
+                if (level.effects.Count == 0) level.effects.Add(new EffectEntry());
+                var entry = level.effects[0];
+                bool garden = skill.passiveTrait == PassiveTrait.PoisonGarden;
+                entry.value = Mathf.Max(0, EditorGUILayout.FloatField(garden ? "상태이상 1종당 주문력" : "독과 공포 부여량", entry.value));
+                entry.secondaryValue = Mathf.Max(0, EditorGUILayout.FloatField(garden ? "독 피해 감소 (%)" : "피해당 정신력 회복", entry.secondaryValue));
+                if (!garden) entry.charges = Mathf.Max(1, EditorGUILayout.IntField("턴당 부여 횟수", entry.charges));
+            }
             if (isPassive && skill.passiveTrait == PassiveTrait.MarksmanEye)
             {
                 if (level.effects.Count == 0) level.effects.Add(new EffectEntry());
@@ -1033,9 +1042,19 @@ public class CharacterEditorWindow : EditorWindow
                 level.special = (SkillSpecial)EditorGUILayout.EnumPopup("특수 규칙", level.special);
                 if (level.special == SkillSpecial.RepeatProphecyPage)
                     level.specialCount = Mathf.Max(1, EditorGUILayout.IntField("현재 장 재발동 눈금", level.specialCount));
+                if (level.special == SkillSpecial.SoulAltar || level.special == SkillSpecial.SoulPledge)
+                    level.specialCount = EditorGUILayout.IntSlider("최대 정신력 소모 (%)", level.specialCount, 0, 100);
+                if (level.special == SkillSpecial.Eternity)
+                    level.specialCount = EditorGUILayout.Toggle("전투당 한 번만 사용", level.specialCount > 0) ? 1 : 0;
+                if (level.special == SkillSpecial.PainPerfume)
+                    level.specialCount = EditorGUILayout.IntSlider("이전할 상태이상 종류", level.specialCount, 1, 7);
+                if (level.special == SkillSpecial.FullBloom || level.special == SkillSpecial.DeathGarden)
+                    level.specialCount = Mathf.Max(0, EditorGUILayout.IntField(level.special == SkillSpecial.FullBloom
+                        ? "종류당 추가 주문력 계수 (%)" : "추가 타격 비율 (%)", level.specialCount));
                 if (level.special == SkillSpecial.SplitDie) level.splitPoolLimit = Mathf.Max(0, EditorGUILayout.IntField("분할 후 보관함 제한", level.splitPoolLimit));
                 level.chargeReducedByCapacitor = EditorGUILayout.Toggle("필요 충전에서 축전 차감", level.chargeReducedByCapacitor);
-                level.chargeUsesLastDie = EditorGUILayout.Toggle("마지막 충전 눈금을 발동에 사용", level.chargeUsesLastDie);
+                level.chargeUsesLastDie = EditorGUILayout.Toggle(level.special == SkillSpecial.CrawlingSerpent
+                    ? "충전 눈금 합을 발동에 사용" : "마지막 충전 눈금을 발동에 사용", level.chargeUsesLastDie);
                 if (level.diceInput == null) level.diceInput = new DiceInputRule();
                 DiceInputRule dice = level.diceInput;
                 EditorGUILayout.LabelField("주사위 투입", EditorStyles.miniBoldLabel);
@@ -1785,7 +1804,7 @@ public class CharacterEditorWindow : EditorWindow
         return type == EffectType.Stun || type == EffectType.Bleed || type == EffectType.Poison
             || type == EffectType.Burn || type == EffectType.Blockade || type == EffectType.Fatigue
             || type == EffectType.Confusion || type == EffectType.Frost || type == EffectType.Fear
-            || type == EffectType.Pressure || IsFixedStatModifier(type)
+            || type == EffectType.Pressure || type == EffectType.Despair || IsFixedStatModifier(type)
             || type == EffectType.Pierce || type == EffectType.Guard || type == EffectType.Taunt
             || type == EffectType.Counter || type == EffectType.Focus || type == EffectType.Reflect;
     }

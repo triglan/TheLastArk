@@ -25,7 +25,7 @@ public static class StatusEffectPhaseHandler
             if (character == null || character.status == null) continue;
             if (character.status.currentHp <= 0) continue;
 
-            ProcessCharacter(character);
+            ProcessCharacter(character, allCombatants);
         }
     }
 
@@ -33,15 +33,20 @@ public static class StatusEffectPhaseHandler
     /// Round end: 독 (sum, then each instance −10%), 화상 (sum % of max HP), 공포 (largest).
     /// Only timed instances decrement. Other turn effects tick at their side's turn end.
     /// </summary>
-    private static void ProcessCharacter(BattleCharacter character)
+    private static void ProcessCharacter(BattleCharacter character, List<BattleCharacter> allCombatants)
     {
         var status = character.status;
 
         float poison = status.GetStatusValue(EffectType.Poison);
         if (poison > 0f)
         {
-            float dealt = character.ReceiveDamage(ValueModifier.Floor(poison), null, DamageType.True, false);
-            Debug.Log($"[StatusEffect] {character.characterName} 독 {ValueModifier.Floor(poison)} 피해");
+            float resistance = status.GetPassiveEntry(PassiveTrait.PoisonGarden)?.secondaryValue ?? 0f;
+            float amount = ValueModifier.Floor(poison * (1f - resistance * .01f));
+            float dealt = amount > 0f ? character.ReceiveDamage(amount, null, DamageType.True, false) : 0f;
+            if (resistance > 0f && Application.isPlaying)
+                TheLastArk.Skills.BattleEffectLayer.Show(TheLastArk.Skills.CombatStamp.PoisonGarden, character, Color.white, false);
+            if (dealt > 0f) TheLastArk.Skills.WhisperCultRules.RestoreLedgers(allCombatants);
+            Debug.Log($"[StatusEffect] {character.characterName} 독 {dealt} 피해");
 
             // [정신 흡혈 거머리] 독으로 10 피해를 입힐 때마다 무작위 아군 정신력 1 회복
             if (status.origin != null && status.origin.isEnemy && ResourceManager.Instance != null
@@ -80,7 +85,8 @@ public static class StatusEffectPhaseHandler
         if (fear > 0f)
         {
             float lostRatio = 1f - (status.currentMental / Mathf.Max(1f, status.FinalMaxMental));
-            character.TakeMentalDamage(ValueModifier.Floor(fear * (1f + Mathf.Clamp01(lostRatio))));
+            float dealt = character.TakeMentalDamage(ValueModifier.Floor(fear * (1f + Mathf.Clamp01(lostRatio))));
+            if (dealt > 0f) TheLastArk.Skills.WhisperCultRules.RestoreLedgers(allCombatants);
         }
 
         var effects = status.activeStatusEffects;

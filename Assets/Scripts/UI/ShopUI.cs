@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using System.Collections.Generic;
@@ -211,12 +211,14 @@ namespace TheLastArk.UI
                 // Buy refresh with gold (50 Gold)
                 if (ResourceManager.Instance.TrySpendGold(50))
                 {
+                    SfxPlayer.Play(SfxPlayer.ShopBuy);
                     GenerateShopItems();
                     RefreshUI();
                 }
                 else
                 {
-                    NotificationManager.Instance?.ShowMessage("새로고침 골드(50G)가 부족합니다.", Color.red);
+                    SfxPlayer.Play(SfxPlayer.UiError);
+                    NotificationManager.Instance?.ShowMessage("상품 교체 비용(50G)이 부족합니다.", Color.red);
                 }
             }
         }
@@ -231,7 +233,7 @@ namespace TheLastArk.UI
             var resources = ResourceManager.Instance;
             balanceText.text = resources.Gold.ToString("N0");
             capacityText.text = $"소모품  {resources.Consumables.Count} / {ResourceManager.ConsumableCapacity}   ·   유물  {resources.Relics.Count}";
-            refreshBtnText.text = remainingRefreshes > 0 ? $"상품 교체 · 무료 {remainingRefreshes}회" : "상품 교체 · 50 G";
+            refreshBtnText.text = remainingRefreshes > 0 ? $"상품 교체 · 무료 {remainingRefreshes}회" : "상품 교체 · 50G";
             refreshBtn.interactable = remainingRefreshes > 0 || resources.CanAfford(50);
             for (int i = 0; i < currentShopSlots.Count; i++)
             {
@@ -242,7 +244,7 @@ namespace TheLastArk.UI
                 else resources.CanPurchaseConsumable(slot.consumable, slot.price, out unavailable);
                 string name = slot.isRelic ? slot.relic.relicName : slot.consumable.consumableName;
                 string description = slot.isRelic ? slot.relic.description : slot.consumable.description;
-                string tag = slot.isRelic ? (slot.relic.rarity == RelicRarity.Legendary ? "전설 유물" : "유물") : "소모품";
+                string tag = slot.isRelic ? (slot.relic.rarity == RelicRarity.Legendary ? "전설 유물" : "일반 유물") : "소모품";
                 ManagementDialog.Product(contentArea, $"ShopCard_{i}", slot.isRelic ? InventoryCategory.Relic : InventoryCategory.Consumable,
                     tag, name, description, slot.isRelic ? slot.relic.icon : slot.consumable.icon,
                     slot.price, slot.sold, unavailable, () => OnClickBuyItem(index));
@@ -263,12 +265,14 @@ namespace TheLastArk.UI
             if (!purchased)
             {
                 slot.sold = false;
+                SfxPlayer.Play(SfxPlayer.UiError);
                 NotificationManager.Instance?.ShowMessage(reason, ManagementTheme.Gold);
             }
             else
             {
+                SfxPlayer.Play(SfxPlayer.ShopBuy);
                 string name = slot.isRelic ? slot.relic.relicName : slot.consumable.consumableName;
-                NotificationManager.Instance?.ShowMessage($"[{name}] 구매 완료!", ManagementTheme.Cyan);
+                NotificationManager.Instance?.ShowMessage($"{name} 구매 완료", ManagementTheme.Cyan);
             }
             RefreshUI();
         }

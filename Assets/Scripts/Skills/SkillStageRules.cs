@@ -8,6 +8,20 @@ namespace TheLastArk.Skills
     {
         public static SkillLevelData Resolve(SkillLevelData source, int uses)
         {
+            if (uses > 0 && (source?.special == SkillSpecial.Execution || source?.special == SkillSpecial.Tackle))
+            {
+                var stage = source.RuntimeCopy();
+                stage.recastCount = uses;
+                if (source.special == SkillSpecial.Execution)
+                    stage.diceInput = new DiceInputRule { condition = DiceCondition.Exact, value = uses + 1 };
+                else
+                {
+                    stage.targetType = TargetType.Self;
+                    stage.special = SkillSpecial.TackleReturn;
+                    stage.effects = new List<EffectEntry>();
+                }
+                return stage;
+            }
             if (source == null || (source.special != SkillSpecial.PreparedShot && source.special != SkillSpecial.ElectromagneticField)) return source;
             var level = source.RuntimeCopy();
             bool first = uses == 0;

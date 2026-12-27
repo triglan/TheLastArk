@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   relicID: Relic_Dice
   relicName: "\uC804\uC124\uC758 \uC8FC\uC0AC\uC704"
-  description: "\uBAA8\uB4E0 \uC0C8\uB85C\uACE0\uCE68 \uD69F\uC218 +1."
+  description: "\uBAA8\uB4E0 \uC0C1\uD488 \uAD50\uCCB4 \uD69F\uC218 +1."
   icon: {fileID: 21300000, guid: b8a21337e2f64566b986bfc179ba7703, type: 3}
   rarity: 1
   effectType: 11

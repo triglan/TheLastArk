@@ -15,6 +15,12 @@ namespace TheLastArk.Skills
         public float SelfShield;
         public float AllyShieldTotal;
         public bool MatchedSecondUse;
+        public BattleCharacter Forger;
+        public float ForgedBonus => BrandBonus(Forger);
+        public static float BrandBonus(BattleCharacter forger)
+            => forger ? (forger.status.GetPassiveEntry(PassiveTrait.MastersBrand)?.value ?? 0f) * .01f : 0f;
+        public float HealthSpent;
+        public float MentalSpent;
         /// <summary>Actual HP damage dealt by this skill's direct hits (shield absorption excluded).</summary>
         public float HealthDamageDealt;
         /// <summary>Enemies this skill attacked.</summary>

@@ -156,7 +156,9 @@ public class TargetMarkerTests
         enemy.AssignAndInitialize(Resources.Load<CharacterData>("Characters/Enemy/Data/흑철 호위대장_Data"));
         var view = enemy.GetComponent<CharacterView>();
         Assert.AreEqual(100f, view.EnemyHUDHeight, "Selection artwork must retain the original formation envelope.");
-        Assert.AreEqual(56f, ((RectTransform)view.barUI.hpSlider.transform.parent).anchoredPosition.y - view.IllustrationBounds.yMax, .01f);
+        Assert.AreEqual(5f, ((RectTransform)view.barUI.hpSlider.transform.parent).anchoredPosition.y - view.IllustrationBounds.yMin, .01f,
+            "Enemy health belongs at the feet while the selection arrow tracks the head.");
+        Assert.IsNull(enemy.GetComponent<EnemyNameHoverUI>());
         var originalBounds = view.IllustrationBounds;
         var handler = root.AddComponent<TargetArrow>();
         var arrow = new GameObject("Painted selection", typeof(RectTransform), typeof(Image));

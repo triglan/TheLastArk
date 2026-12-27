@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   relicID: Relic_SealOfVengeance
   relicName: "\uBCF5\uC218\uC758 \uC778\uC7A5"
-  description: "\uC544\uAD70\uC774 \uC9C1\uC811 \uACF5\uACA9\uC73C\uB85C \uC2E4\uC81C \uCCB4\uB825 \uD53C\uD574\uB97C \uBC1B\uC73C\uBA74 \uADF8 \uC544\uAD70 \uD798 1\u00B71\uD134 (\uC544\uAD70\uBCC4 \uC9C4\uC601 \uD134\uB2F9 \uCD5C\uB300 3\uD68C)."
+  description: "\uC544\uAD70\uC774 \uC9C1\uC811 \uACF5\uACA9\uC73C\uB85C \uCCB4\uB825 \uD53C\uD574\uB97C \uBC1B\uC73C\uBA74 \uD798 1 (1\uD134) \uD68D\uB4DD (\uC544\uAD70\uBCC4 \uD134\uB2F9 \uCD5C\uB300 3\uD68C)."
   icon: {fileID: 21300000, guid: 6f9e045404634c4f9cac13b21b275448, type: 3}
   rarity: 0
   effectType: 33

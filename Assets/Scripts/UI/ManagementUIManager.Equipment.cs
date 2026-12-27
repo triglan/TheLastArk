@@ -16,12 +16,13 @@ namespace TheLastArk.UI
             var resources = ResourceManager.Instance;
             var loadouts = resources.EquipmentLoadouts;
             loadouts.Register(status);
-            var root = CommonMenuSkin.FramedPanel("EquipSelectModal", popupPanel.transform, ManagementTheme.Background);
-            ManagementPanelLayout.FillTabBody(root);
-            equipSelectModalPanel = root.gameObject;
+            var overlay = ManagementTheme.Panel("EquipmentOverlay", popupPanel.transform, new Color(0, 0, 0, .65f));
+            equipSelectModalPanel = overlay.gameObject;
+            var root = CommonMenuSkin.FramedPanel("EquipSelectModal", overlay, ManagementTheme.Background);
+            ManagementTheme.Place(root, new Vector2(.48f, .025f), new Vector2(.986f, .975f));
             var title = ManagementTheme.Label(root, $"{character.DisplayName}  /  장비 슬롯 {slot + 1}", 25, ManagementTheme.Gold);
             ManagementTheme.Top(title.rectTransform, 12, 40, 14, 110);
-            var close = CommonMenuSkin.CommandButton(root, "CloseEquipment", "닫기", () => root.gameObject.SetActive(false));
+            var close = CommonMenuSkin.CommandButton(root, "CloseEquipment", "닫기", () => overlay.gameObject.SetActive(false));
             ManagementTheme.Place((RectTransform)close.transform, Vector2.one, Vector2.one, new Vector2(-90, -52), new Vector2(-14, -12));
             var current = status.GetEquippedItem(slot);
             var currentText = ManagementTheme.Label(root, "현재 장착  ·  " + (current != null ? current.equipmentName : "없음"), 18, ManagementTheme.Muted);
@@ -58,8 +59,9 @@ namespace TheLastArk.UI
             var confirm = CommonMenuSkin.CommandButton(detail, "ConfirmEquipment", "장비 선택", () =>
             {
                 if (!selectionMade) return;
-                if (!SetManagementEquipment(status, slot, selected)) { BuildEquipmentSelector(character, status, slot); return; }
-                root.gameObject.SetActive(false);
+                if (!SetManagementEquipment(status, slot, selected)) { SfxPlayer.Play(SfxPlayer.UiError); BuildEquipmentSelector(character, status, slot); return; }
+                SfxPlayer.Play(SfxPlayer.EquipItem);
+                overlay.gameObject.SetActive(false);
                 ShowCharacterDetailPopup(character);
             }, true);
             ManagementTheme.Place((RectTransform)confirm.transform, Vector2.one, Vector2.one, new Vector2(-160, -50), new Vector2(-14, -12));

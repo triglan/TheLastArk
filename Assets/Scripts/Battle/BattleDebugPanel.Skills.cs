@@ -24,6 +24,15 @@ namespace TheLastArk.Battle
             enemyContent.gameObject.SetActive(index == 0);
             panicContent.gameObject.SetActive(index == 1);
             skillContent.gameObject.SetActive(index == 2);
+            bool gallery = index == 3;
+            galleryContent.gameObject.SetActive(gallery);
+            galleryToggle.targetGraphic.color = gallery ? Accent : ButtonColor;
+            practiceButton.gameObject.SetActive(!gallery);
+            runClearButton.gameObject.SetActive(!gallery);
+            practiceHint.gameObject.SetActive(!gallery);
+            float height = gallery ? 80f + galleryContent.rect.height + 44f : 850f;
+            panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+            messageText.rectTransform.anchoredPosition = new Vector2(18f, gallery ? 36f - height : -781f);
             Tell(index == 2 ? "미장착 스킬도 선택 가능 · 이펙트만 재생은 피해/자원 변화 없음" : "");
             RefreshView();
         }

@@ -10,22 +10,12 @@ namespace TheLastArk.UI
         [Header("Character selection icons")]
         [SerializeField] private Sprite[] crewStatIcons = new Sprite[6];
         [SerializeField] private Sprite crewCostCircle;
-        [System.Serializable]
-        private sealed class CrewBackgroundFrame
-        {
-            public CharacterData character;
-            public Sprite illustration;
-            [Tooltip("배경 그림에서 얼굴 중심. 왼쪽 아래 (0,0), 오른쪽 위 (1,1).")]
-            public Vector2 faceFocus = new Vector2(.5f, .75f);
-            [Range(1f, 1.5f)] public float zoom = 1f;
-        }
-        [Header("Character selection background framing")]
-        [SerializeField] private List<CrewBackgroundFrame> crewBackgroundFrames = new List<CrewBackgroundFrame>();
         private static readonly Color CrewInk = new Color(.025f, .045f, .065f, .91f);
         private static readonly Color CrewWhite = new Color(.96f, .98f, 1f, 1f);
         private static readonly Color CrewMuted = new Color(.72f, .80f, .85f, 1f);
         private static readonly Color CrewGold = new Color(.91f, .75f, .43f, 1f);
         private static readonly Color CrewCyan = new Color(.49f, .77f, .81f, 1f);
+        private Coroutine crewDetailReveal;
 
         private static void CrewRect(Transform target, float x0, float y0, float x1, float y1)
         {
@@ -107,11 +97,11 @@ namespace TheLastArk.UI
             if (shade != null) shade.gameObject.SetActive(false);
             StyleCrewTrain(root);
 
-            CrewRect(roster, .62f, .39f, .96f, .765f);
+            CrewRect(roster, .62f, .13f, .96f, .765f);
             CrewSurface(roster, CrewInk);
-            CrewPanel(roster, "HeaderRule", new Color(.5f,.65f,.72f,.22f), .055f,.875f,.945f,.879f);
-            CrewLabel(roster, "GridHeader", "승무원 선택", 25, CrewWhite, .055f,.895f,.47f,.99f).fontStyle = FontStyles.Bold;
-            CrewLabel(roster, "RosterCaption", "리더 1명 선택", 15, CrewMuted, .47f,.895f,.73f,.99f,TextAlignmentOptions.MidlineRight);
+            CrewPanel(roster, "HeaderRule", new Color(.5f,.65f,.72f,.32f), .045f,.912f,.955f,.915f);
+            CrewLabel(roster, "GridHeader", "승무원 선택", 25, CrewWhite, .045f,.917f,.58f,.995f).fontStyle = FontStyles.Bold;
+            CrewLabel(roster, "RosterCaption", "리더 1명 선택", 16, CrewMuted, .58f,.917f,.955f,.995f,TextAlignmentOptions.MidlineRight);
             var portraitGrid = ConfigureCrewRoster(roster);
 
             var crew = new List<CharacterData>();
@@ -126,17 +116,19 @@ namespace TheLastArk.UI
             if (selectedCharacterData != null)
                 portraitGrid.EnsureVisible(characterListContainer.Find("Card_" + selectedCharacterData.DataId) as RectTransform);
 
-            // The dedicated background is the hero image; the dossier occupies only the right edge.
-            CrewRect(detail, .62f,.13f,.96f,.39f);
+            // Float above the illustration, clear of both the roster and the footer.
+            detail.gameObject.SetActive(selectedCharacterData != null);
+            CrewRect(detail, .04f,.13f,.605f,.292f);
             CrewSurface(detail, Color.clear);
-            var dossier = CrewPanel(detail, "DossierSurface", CrewInk, 0,0,1,1);
+            var dossier = CrewPanel(detail, "DossierSurface", new Color(.018f,.041f,.064f,.84f), 0,0,1,1);
             dossier.transform.SetAsFirstSibling();
+            CrewPanel(detail, "SectionRule", new Color(.68f,.84f,.89f,.30f), .479f,.12f,.4805f,.88f);
             foreach (string name in new[] { "DetailPortrait", "HeroPlaceholder", "HeroCaption", "HeroRule", "HeroName" })
             { var old = detail.Find(name); if (old != null) old.gameObject.SetActive(false); }
             if (detailPortraitImageComponent != null) detailPortraitImageComponent.gameObject.SetActive(false);
 
             var info = detail.Find("InfoContainer");
-            CrewRect(info, .055f,.60f,.945f,.98f);
+            CrewRect(info, .023f,.16f,.457f,.86f);
             foreach (string oldName in new[] { "DossierCaption", "InfoRule", "StatsHeading" })
             { var old = info.Find(oldName); if (old != null) old.gameObject.SetActive(false); }
             if (detailStatsTextComponent != null) detailStatsTextComponent.gameObject.SetActive(false);
@@ -146,15 +138,42 @@ namespace TheLastArk.UI
             StyleCrewActions(root);
             CommonMenuSkin.Frame(roster);
             CommonMenuSkin.Frame(detail);
+            if (Application.isPlaying && isActiveAndEnabled && detail.gameObject.activeInHierarchy)
+            {
+                if (crewDetailReveal != null) StopCoroutine(crewDetailReveal);
+                crewDetailReveal = StartCoroutine(RevealCrewDetail((RectTransform)detail));
+            }
             StyleCrewBackground(root);
             if (!Application.isPlaying) ApplyTrainCustomizationState(false);
             RefreshArkFeatureVisibility();
         }
 
+        private System.Collections.IEnumerator RevealCrewDetail(RectTransform detail)
+        {
+            if (!detail.TryGetComponent<CanvasGroup>(out var group)) group = detail.gameObject.AddComponent<CanvasGroup>();
+            Vector2 target = detail.anchoredPosition;
+            const float duration = .16f;
+            for (float elapsed = 0; elapsed < duration; elapsed += Time.unscaledDeltaTime)
+            {
+                float t = 1 - elapsed / duration;
+                group.alpha = 1 - t * t;
+                detail.anchoredPosition = target + Vector2.down * (14 * t * t);
+                yield return null;
+            }
+            detail.anchoredPosition = target;
+            group.alpha = 1;
+            crewDetailReveal = null;
+        }
+
         private CrewPortraitGridLayout ConfigureCrewRoster(Transform roster)
         {
+            foreach (var name in new[] { "PreviousCrew", "NextCrew", "RosterIndex" })
+            {
+                var old = roster.Find(name);
+                if (old != null) old.gameObject.SetActive(false);
+            }
             var viewport = CrewChild(roster, "RosterViewport").GetComponent<RectTransform>();
-            CrewRect(viewport, .055f,.025f,.945f,.85f);
+            CrewRect(viewport, .045f,.035f,.955f,.89f);
             if (viewport.GetComponent<UnityEngine.UI.RectMask2D>() == null) viewport.gameObject.AddComponent<UnityEngine.UI.RectMask2D>();
             var hit = viewport.GetComponent<UnityEngine.UI.Image>();
             if (hit == null) hit = viewport.gameObject.AddComponent<UnityEngine.UI.Image>();
@@ -162,40 +181,30 @@ namespace TheLastArk.UI
             if (characterListContainer.parent != viewport) characterListContainer.SetParent(viewport, false);
             var scroll = viewport.GetComponent<UnityEngine.UI.ScrollRect>();
             if (scroll == null) scroll = viewport.gameObject.AddComponent<UnityEngine.UI.ScrollRect>();
-            scroll.viewport = viewport; scroll.content = characterListContainer as RectTransform;
-            scroll.horizontal = true; scroll.vertical = false;
-            scroll.movementType = UnityEngine.UI.ScrollRect.MovementType.Clamped;
-            scroll.scrollSensitivity = 35; scroll.inertia = true;
-            // Navigation uses complete eight-card pages, so dragging cannot leave half a row visible.
-            scroll.enabled = false;
+            if (scroll.verticalScrollbar == null)
+            {
+                var track = CrewPanel(roster, "RosterScrollTrack", Color.clear, .957f,.035f,.992f,.89f);
+                track.raycastTarget = true;
+                CrewPanel(track.transform, "Rail", new Color(.4f,.56f,.63f,.30f), .36f,0,.64f,1);
+                var handle = CrewChild(track.transform, "Handle");
+                CrewRect(handle.transform, 0,0,1,1);
+                var thumb = CrewPanel(handle.transform, "Thumb", CrewCyan, .30f,0,.70f,1);
+                if (!track.TryGetComponent<UnityEngine.UI.Scrollbar>(out var bar))
+                    bar = track.gameObject.AddComponent<UnityEngine.UI.Scrollbar>();
+                bar.direction = UnityEngine.UI.Scrollbar.Direction.BottomToTop;
+                bar.handleRect = (RectTransform)handle.transform;
+                bar.targetGraphic = thumb;
+                scroll.verticalScrollbar = bar;
+                scroll.verticalScrollbarVisibility = UnityEngine.UI.ScrollRect.ScrollbarVisibility.AutoHide;
+            }
             var grid = characterListContainer.GetComponent<UnityEngine.UI.GridLayoutGroup>();
             if (grid != null) grid.enabled = true;
             var fitter = characterListContainer.GetComponent<UnityEngine.UI.ContentSizeFitter>();
             if (fitter != null) fitter.enabled = false;
             var portraitGrid = characterListContainer.GetComponent<CrewPortraitGridLayout>();
             if (portraitGrid == null) portraitGrid = characterListContainer.gameObject.AddComponent<CrewPortraitGridLayout>();
-            var previous = CrewRosterArrow(roster, "PreviousCrew", "‹", .755f, .815f);
-            var next = CrewRosterArrow(roster, "NextCrew", "›", .89f, .95f);
-            var pageLabel = CrewLabel(roster, "RosterIndex", "", 14, CrewMuted, .815f,.895f,.89f,.99f,TextAlignmentOptions.Center);
-            pageLabel.gameObject.SetActive(true);
-            portraitGrid.Configure(viewport, scroll, previous, next, pageLabel);
+            portraitGrid.Configure(viewport, scroll);
             return portraitGrid;
-        }
-
-        private UnityEngine.UI.Button CrewRosterArrow(Transform roster, string name, string label, float x0, float x1)
-        {
-            var image = CrewPanel(roster, name, new Color(.10f,.17f,.20f,1), x0,.895f,x1,.99f);
-            image.raycastTarget = true;
-            var button = image.GetComponent<UnityEngine.UI.Button>();
-            if (button == null) button = image.gameObject.AddComponent<UnityEngine.UI.Button>();
-            button.targetGraphic = image;
-            CrewLabel(image.transform,"Text",label,30,CrewWhite,0,0,1,1,TextAlignmentOptions.Center);
-            return button;
-        }
-
-        private CrewBackgroundFrame FindCrewBackgroundFrame(CharacterData data)
-        {
-            return crewBackgroundFrames.Find(frame => frame != null && frame.character == data);
         }
 
         private void StyleCrewBackground(Transform root)
@@ -223,8 +232,8 @@ namespace TheLastArk.UI
                 characterAliveEffect.swayAmplitude = 3;
                 characterAliveEffect.breatheScaleAmount = .006f;
                 characterAliveEffect.tiltAngle = .08f;
-                var frame = FindCrewBackgroundFrame(selectedCharacterData);
-                characterAliveEffect.SetFraming(frame != null ? frame.faceFocus : new Vector2(.5f,.75f), frame != null ? frame.zoom : 1f);
+                CrewIllustrationCatalog.Resolve(selectedCharacterData, out var focus, out float zoom);
+                characterAliveEffect.SetFraming(focus, zoom);
             }
         }
 
@@ -237,7 +246,7 @@ namespace TheLastArk.UI
             CrewSurface(header,CrewInk);
             var title = header.Find("TitleText")?.GetComponent<TextMeshProUGUI>();
             CrewRect(title != null ? title.transform : null,.015f,.82f,.60f,.98f);
-            if (title != null) { title.text = "방주 열차"; title.fontSize = 22; title.color = CrewWhite; }
+            if (title != null) { title.text = "방주 기차"; title.fontSize = 22; title.color = CrewWhite; }
             var hint = header.Find("TrainHint");
             CrewRect(hint,.61f,.82f,.985f,.98f);
             CrewRect(header.Find("TrackLine"),.015f,.035f,.985f,.045f);
@@ -315,7 +324,7 @@ namespace TheLastArk.UI
                 button.colors = colors;
             }
             var portrait = card.Find("Portrait");
-            CrewRect(portrait,0,.16f,1,1);
+            CrewRect(portrait,0,.31f,1,1);
             var portraitImage = portrait.GetComponent<UnityEngine.UI.Image>();
             portraitImage.rectTransform.offsetMin = new Vector2(5, 0);
             portraitImage.rectTransform.offsetMax = new Vector2(-5, -5);
@@ -325,14 +334,16 @@ namespace TheLastArk.UI
             var missing = CrewLabel(card,"PortraitPlaceholder","준비 중",18,CrewMuted,.08f,.25f,.92f,.9f,TextAlignmentOptions.Center);
             missing.enableWordWrapping = true;
             missing.gameObject.SetActive(portraitImage.sprite == null);
-            var shade = CrewPanel(card,"NameShade",new Color(.015f,.025f,.04f,.94f),0,0,1,.16f).rectTransform;
+            var shade = CrewPanel(card,"NameShade",new Color(.015f,.025f,.04f,.94f),0,0,1,.31f).rectTransform;
             shade.offsetMin = new Vector2(4, 3);
             shade.offsetMax = new Vector2(-4, 1);
             shade.SetAsLastSibling();
-            var name=CrewLabel(card,"NameText",data.DisplayName,16,selected?CrewGold:CrewWhite,.035f,.005f,.965f,.155f,TextAlignmentOptions.Center);
+            var name=CrewLabel(card,"NameText",data.DisplayName,17,selected?CrewGold:CrewWhite,.06f,.145f,.94f,.305f,TextAlignmentOptions.Center);
             name.transform.SetAsLastSibling();
             name.enableWordWrapping = false;
             name.fontSizeMin=11;
+            var role = CrewLabel(card,"RoleText",data.JobDisplayName,13,CrewMuted,.06f,.035f,.94f,.155f,TextAlignmentOptions.Center);
+            role.transform.SetAsLastSibling();
             foreach (var oldName in new[] { "SelectionBar", "SelectedMarker", "SelectedMarkerBg", "CrewNumber" })
             {
                 var old = card.Find(oldName);
@@ -349,10 +360,12 @@ namespace TheLastArk.UI
             { var old = syn.Find(oldName); if (old != null) old.gameObject.SetActive(false); }
             int count = selectedCharacterData != null && selectedCharacterData.synergies != null ? selectedCharacterData.synergies.Count : 0;
             float infoWidth = Mathf.Max(1, ((RectTransform)info).rect.width);
-            const float side = 48, gap = 7;
+            const float gap = 7;
+            float side = Mathf.Min(46, infoWidth * .102f, ((RectTransform)info).rect.height * .44f);
             float badgeWidth = count * side + Mathf.Max(0,count-1)*gap;
-            float badgeFraction = Mathf.Min(.4f, badgeWidth/infoWidth);
-            CrewRect(syn,.945f-.89f*badgeFraction,.79f,.945f,.98f);
+            var infoRect = (RectTransform)info;
+            float right = infoRect.anchorMax.x;
+            CrewRect(syn, right - (right - infoRect.anchorMin.x) * badgeWidth / infoWidth, .51f, right, .86f);
             CrewRect(detailSynergiesContainer,0,0,1,1);
             var layout = detailSynergiesContainer.GetComponent<UnityEngine.UI.HorizontalLayoutGroup>();
             if (layout != null) { layout.spacing=gap; layout.childAlignment=TextAnchor.MiddleRight; }
@@ -364,9 +377,9 @@ namespace TheLastArk.UI
                 var element=badge.GetComponent<UnityEngine.UI.LayoutElement>();
                 if(element!=null){element.minWidth=element.preferredWidth=side;element.minHeight=element.preferredHeight=side;}
                 var bg=badge.GetComponent<UnityEngine.UI.Image>();
-                if(bg!=null) bg.color=Color.clear;
-                var edge=badge.GetComponent<UnityEngine.UI.Outline>();
-                if(edge!=null) edge.enabled=false;
+                if (bg != null) bg.color = ManagementTheme.Background;
+                var edge = badge.GetComponent<UnityEngine.UI.Outline>() ?? badge.gameObject.AddComponent<UnityEngine.UI.Outline>();
+                edge.enabled = true; edge.effectColor = ManagementTheme.Line; edge.effectDistance = new Vector2(1,-1);
                 var oldText=badge.Find("Text");if(oldText!=null)oldText.gameObject.SetActive(false);
                 TheLastArk.Data.SynergyType type;
                 if(!System.Enum.TryParse(badge.name.Substring("Synergy_".Length),out type))continue;
@@ -391,13 +404,13 @@ namespace TheLastArk.UI
                 }
             }
             float available=infoWidth-badgeWidth-16;
-            float jobWidth=Mathf.Min(120,available*.36f);
+            float jobWidth=Mathf.Min(90,available*.31f);
             if(detailJobTextComponent!=null)
             {
                 detailJobTextComponent.text=selectedCharacterData!=null?selectedCharacterData.JobDisplayName:"";
                 detailJobTextComponent.fontSize=17;detailJobTextComponent.enableAutoSizing=true;
                 detailJobTextComponent.fontSizeMin=12;detailJobTextComponent.fontSizeMax=17;
-                detailJobTextComponent.color=new Color(.85f,.91f,.96f,.44f);
+                detailJobTextComponent.color=CrewMuted;
                 detailJobTextComponent.enableWordWrapping=false;detailJobTextComponent.alignment=TextAlignmentOptions.MidlineLeft;
             }
             float nameWidth=available-jobWidth-10;
@@ -405,7 +418,7 @@ namespace TheLastArk.UI
             {
                 detailNameTextComponent.fontSize=28;detailNameTextComponent.enableAutoSizing=false;
                 nameWidth=Mathf.Min(nameWidth,detailNameTextComponent.GetPreferredValues(detailNameTextComponent.text).x+4);
-                detailNameTextComponent.enableAutoSizing=true;detailNameTextComponent.fontSizeMin=20;detailNameTextComponent.fontSizeMax=28;
+                detailNameTextComponent.enableAutoSizing=true;detailNameTextComponent.fontSizeMin=16;detailNameTextComponent.fontSizeMax=28;
                 detailNameTextComponent.enableWordWrapping=false;detailNameTextComponent.color=CrewWhite;
                 detailNameTextComponent.alignment=TextAlignmentOptions.MidlineLeft;
                 CrewRect(detailNameTextComponent.transform,0,.50f,nameWidth/infoWidth,1);
@@ -440,12 +453,13 @@ namespace TheLastArk.UI
         private void StyleCrewSkills(Transform detail)
         {
             if (detailSkillsContainer == null) return;
-            CrewLabel(detail,"SkillsHeading","전투 스킬",16,CrewMuted,.055f,.51f,.945f,.58f);
+            CrewLabel(detail,"PassiveHeading","패시브",15,CrewGold,.5f,.79f,.59f,.96f,TextAlignmentOptions.Center);
+            CrewLabel(detail,"SkillsHeading","전투 스킬",15,CrewMuted,.61f,.79f,.98f,.96f);
             var skillsHint=detail.Find("SkillsHint"); if(skillsHint!=null)skillsHint.gameObject.SetActive(false);
-            CrewRect(detailSkillsContainer,.055f,.07f,.945f,.49f);
+            CrewRect(detailSkillsContainer,.5f,.22f,.98f,.76f);
             var passive=detailSkillsContainer.Find("PassiveRow");
             var active=detailSkillsContainer.Find("ActiveRow");
-            CrewRect(passive,0,0,.18f,1);
+            CrewRect(passive,0,0,.195f,1);
             CrewRect(active,.22f,0,1,1);
             foreach(var row in new[]{passive,active})
             {
@@ -460,13 +474,13 @@ namespace TheLastArk.UI
                     float width=1f/Mathf.Max(row==passive?1:4,slots.Count);
                     CrewRect(slot,i*width,.05f,(i+1)*width-.035f,.95f);
                     var bg=slot.GetComponent<UnityEngine.UI.Image>();
-                    if(bg!=null) bg.color=Color.clear;
+                    if(bg!=null) bg.color=slot.Find("Icon") != null ? Color.clear : ManagementTheme.Background;
                     var edge=slot.GetComponent<UnityEngine.UI.Outline>();
                     if(edge!=null) edge.enabled=false;
                     var square=slot.GetComponent<UnityEngine.UI.AspectRatioFitter>();
                     if(square!=null) square.enabled=false;
                     var slotRect=(RectTransform)slot;
-                    float side=Mathf.Min(((RectTransform)row).rect.height*.9f, ((RectTransform)row).rect.width*width-8f);
+                    float side=Mathf.Min(((RectTransform)row).rect.height*.95f, ((RectTransform)row).rect.width*width-12f);
                     slotRect.anchorMin=slotRect.anchorMax=new Vector2((i+.5f)*width,.5f);
                     slotRect.pivot=new Vector2(.5f,.5f); slotRect.sizeDelta=Vector2.one*Mathf.Max(1,side); slotRect.anchoredPosition=Vector2.zero;
                     var icon=slot.Find("Icon");
@@ -478,17 +492,32 @@ namespace TheLastArk.UI
                         cost.gameObject.SetActive(row!=passive);
                         var costRect=(RectTransform)cost;
                         costRect.anchorMin=costRect.anchorMax=new Vector2(0,1);
-                        costRect.pivot=new Vector2(.5f,.5f);costRect.sizeDelta=new Vector2(32,32);
-                        costRect.anchoredPosition=new Vector2(9,-9);
+                        costRect.pivot=new Vector2(.5f,.5f);costRect.sizeDelta=new Vector2(40,40);
+                        costRect.anchoredPosition=new Vector2(12,-12);
                         var costImage=cost.GetComponent<UnityEngine.UI.Image>();costImage.sprite=crewCostCircle;
                         costImage.type=UnityEngine.UI.Image.Type.Simple;costImage.color=new Color(.025f,.34f,.83f,1);
                         costImage.preserveAspect=true;
                         var costEdge=cost.GetComponent<UnityEngine.UI.Outline>();if(costEdge!=null)costEdge.enabled=false;
                         var number=cost.GetComponentInChildren<TextMeshProUGUI>(true);
-                        if(number!=null){number.color=Color.white;number.fontSize=20;number.alignment=TextAlignmentOptions.Center;}
+                        if (number != null)
+                        {
+                            CrewRect(number.transform,.12f,.1f,.88f,.9f);
+                            number.color=Color.white;
+                            number.enableWordWrapping=false;
+                            number.enableAutoSizing=true;
+                            number.fontSizeMin=10;
+                            number.fontSizeMax=19;
+                            number.alignment=TextAlignmentOptions.Center;
+                        }
                         cost.SetAsLastSibling();
                     }
-                    if(row==passive)CrewLabel(slot,"PassiveLabel","패시브",12,CrewMuted,0,-.2f,1,-.015f,TextAlignmentOptions.Center);
+                    var hover = slot.GetComponent<UIHoverTrigger>();
+                    if (hover != null && icon != null)
+                    {
+                        var caption = CrewLabel(slot, "SkillName", hover.title, 15, CrewWhite,
+                            -.06f,-.33f,1.06f,-.035f,TextAlignmentOptions.Center);
+                        caption.fontSizeMin = 10;
+                    }
                 }
             }
         }

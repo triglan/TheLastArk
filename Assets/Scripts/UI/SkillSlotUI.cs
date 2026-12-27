@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using TMPro;
@@ -25,6 +25,7 @@ namespace UI
         private GameObject _diceBorder;
         private TextMeshProUGUI _frostPreview;
         private TextMeshProUGUI _fallbackLabel;
+        internal bool HasFangPreview { get; private set; }
 
         private static Color ReasonColor(string reason)
         {
@@ -42,6 +43,7 @@ namespace UI
         private void UpdateDiceHighlight(int dieId)
         {
             bool visible = dieId >= 0 && _battle != null && _battle.CanAcceptDieOnSkill(dieId, currentActor, currentSkill);
+            HasFangPreview = visible && _battle.WillUseHuntBoost(currentActor, currentSkill);
             if (visible && _diceBorder == null)
             {
                 _diceBorder = new GameObject("UsableDieBorder", typeof(RectTransform), typeof(LayoutElement));
@@ -165,26 +167,46 @@ namespace UI
                         ? (manager != null ? manager.GetDiceRule(skill, actor) : skill.levels[skillLevelIdx]?.diceInput) : null;
                     if (manager != null && manager.UsesDice)
                     {
-                        string condition = rule?.ShortLabel() ?? "1개 · 자유";
+                        bool chargeReady = rule != null && rule.IsCharge && manager.IsChargeReady(actor, skill);
+                        string condition = CompactSlotCondition(rule, chargeReady,
+                            rule != null && rule.IsCharge ? manager.GetDiceCharge(actor, skill) : 0);
                         var special = skill.levels[skillLevelIdx].special;
                         if (special == SkillSpecial.PreparedShot || special == SkillSpecial.ElectromagneticField)
                             condition += manager.GetSkillUsesThisTurn(actor, skill) == 0 ? " · 준비" : " · 공격";
-                        bool chargeReady = rule != null && rule.IsCharge && manager.IsChargeReady(actor, skill);
                         int usesPerTurn = manager.GetSkillUsesPerTurn(actor, skill);
-                        if (usesPerTurn > 1) condition += $" · {manager.GetSkillUsesThisTurn(actor, skill)}/{usesPerTurn}회";
-                        if (rule != null && rule.IsCharge)
-                            condition += chargeReady ? " · 준비 완료" : $" · 충전 {manager.GetDiceCharge(actor, skill)}/{rule.chargeTarget}";
+                        bool complete = special == SkillSpecial.Masterpiece && manager.MasterpieceDice >= BattleManager.MasterpieceLimit;
+                        if (special == SkillSpecial.Execution) condition += " · 연속";
+                        else if (special == SkillSpecial.Masterpiece)
+                        {
+                            if (complete)
+                                condition = $"걸작 완료 +{manager.MasterpieceDice}";
+                            else if (manager.MasterpieceDice > 0)
+                                condition = $"{manager.GetDiceCharge(actor, skill)}/{rule.chargeTarget} · +{manager.MasterpieceDice}";
+                        }
+                        else if (special == SkillSpecial.Tackle && manager.GetSkillUsesThisTurn(actor, skill) == 1)
+                            condition = "자유 · 재시전";
+                        else if (usesPerTurn > 1) condition += $" · {manager.GetSkillUsesThisTurn(actor, skill)}/{usesPerTurn}";
                         string reason = manager.GetDiceSkillUnavailableReason(actor, skill);
-                        // Full restrictions stay in the hover detail; the card keeps a readable short status.
                         string shortReason = reason;
                         int separator = reason?.IndexOf('·') ?? -1;
                         if (separator >= 0) shortReason = reason.Substring(0, separator).Trim();
-                        costText.text = reason == null ? condition : $"{condition}\n{shortReason}";
+                        // Keep the next required pip visible when no matching die is currently available.
+                        if (reason == null || complete || special == SkillSpecial.Execution)
+                            costText.text = condition;
+                        else if (reason == BattleManager.DiceReasonUsed)
+                            costText.text = usesPerTurn > 1 ? $"사용 {usesPerTurn}/{usesPerTurn}" : reason;
+                        else if (special == SkillSpecial.ForgeDie)
+                            costText.text = shortReason;
+                        else
+                            costText.text = $"{condition}\n{shortReason}";
                         if (manager.IsRestorableSkillUsed(actor, skill))
+                        {
+                            int restoreCost = manager.SkillRestoreCost(actor, skill);
                             costText.text = manager.CanRestoreSkill(actor, skill)
-                                ? $"클릭하여 복구 · 마력 {manager.SkillRestoreCost(actor, skill)}"
-                                : $"복구에 마력 {manager.SkillRestoreCost(actor, skill)} 필요";
-                        costText.color = reason == null ? (chargeReady ? ReadyColor : Color.white) : ReasonColor(reason);
+                                ? $"복구 (마력 {restoreCost})"
+                                : $"마력 {restoreCost} 필요";
+                        }
+                        costText.color = complete ? UsedColor : reason == null ? (chargeReady ? ReadyColor : Color.white) : ReasonColor(reason);
                         costText.enableAutoSizing = true;
                         costText.fontSizeMin = 12;
                         costText.fontSizeMax = 14;
@@ -192,7 +214,7 @@ namespace UI
                     }
                     else
                     {
-                        string reason = manager != null ? manager.GetPanicSkillUnavailableReason(actor, skill) : null;
+                        string reason = manager != null ? manager.GetDiceSkillUnavailableReason(actor, skill) : null;
                         costText.text = reason == null ? $"{cost}" : $"{cost}\n{reason}";
                         costText.color = reason == null ? Color.white : new Color(1f, 0.6f, 0.55f);
                     }
@@ -274,6 +296,30 @@ namespace UI
         {
             SkillTooltipUI.Instance.HideTooltip(transform as RectTransform);
         }
+
+        private static string CompactSlotCondition(TheLastArk.Skills.DiceInputRule rule, bool chargeReady, int currentCharge)
+        {
+            if (rule == null) return "자유";
+            if (rule.IsCharge)
+            {
+                string charge = chargeReady ? "발동" : $"충전 {currentCharge}/{rule.chargeTarget}";
+                return rule.condition == TheLastArk.Skills.DiceCondition.Any ? charge : $"{ShortCondition(rule)} · {charge}";
+            }
+            string cond = ShortCondition(rule);
+            return rule.diceCount > 1 ? $"{rule.diceCount}개 · {cond}" : cond;
+        }
+
+        private static string ShortCondition(TheLastArk.Skills.DiceInputRule rule) => rule.condition switch
+        {
+            TheLastArk.Skills.DiceCondition.Even => "짝수",
+            TheLastArk.Skills.DiceCondition.Odd => "홀수",
+            TheLastArk.Skills.DiceCondition.AtLeast => $"{rule.value}+",
+            TheLastArk.Skills.DiceCondition.AtMost => $"{rule.value}-",
+            TheLastArk.Skills.DiceCondition.Range => $"{rule.value}~{rule.maxValue}",
+            TheLastArk.Skills.DiceCondition.Exact => $"{rule.value}",
+            TheLastArk.Skills.DiceCondition.Either => $"{rule.value}/{rule.maxValue}",
+            _ => "자유"
+        };
 
         private void OnDisable()
         {

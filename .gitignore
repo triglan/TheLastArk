@@ -129,6 +129,13 @@ InitTestScene*.unity*
 # Auto-generated scenes by play mode tests
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
 
-# Local game sound files
-/Assets/Resources/Sound/Battle/
-/Assets/Resources/Sound/Battle.meta
+# Local tool settings and temporary folders
+.claude/
+itch/
+false/
+
+# Local game sound and test candidate files
+/Assets/Resources/Sound/
+/Assets/Resources/Sound.meta
+/Assets/Resources/SoundCandidates/
+/Assets/Resources/SoundCandidates.meta

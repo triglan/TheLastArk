@@ -21,6 +21,7 @@ public class RunManager : MonoBehaviour
         }
     }
     public const int MaxPartySize = 4;
+    public event System.Action PartyFormationChanged;
 
     // ── 싱글톤 ────────────────────────────────────────────────────
     private static RunManager _instance;
@@ -259,6 +260,7 @@ public class RunManager : MonoBehaviour
         {
             State.ApplyArkLeaderBonuses(status);
         }
+        PartyFormationChanged?.Invoke();
     }
 
     // ── 편의 메서드 ───────────────────────────────────────────────

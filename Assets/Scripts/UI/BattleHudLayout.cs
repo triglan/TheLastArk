@@ -5,51 +5,33 @@ namespace TheLastArk.UI
     /// <summary>Battle-only spacing; the shared exploration HUD keeps its map layout.</summary>
     public static class BattleHudLayout
     {
-        public const float TrayHeight = 324f;
+        public const float TrayHeight = 360f;
         public const float TrayWidth = 1320f;
-        public const float SkillSize = 84f;
+        public const float SkillSize = 110f;
 
         public static void Apply(Transform canvas, bool diceMode)
         {
             if (canvas == null) return;
             var hud = canvas.Find("ExplorationHUD");
-            if (hud != null)
-            {
-                var frame = hud.Find("BattleTopFrame") as RectTransform;
-                if (frame != null)
-                {
-                    frame.anchorMin = new Vector2(0f, 1f);
-                    frame.anchorMax = Vector2.one;
-                    frame.pivot = new Vector2(0.5f, 1f);
-                    frame.anchoredPosition = Vector2.zero;
-                    frame.sizeDelta = new Vector2(0f, 140f);
-                    var art = frame.Find("TopFrameArt")?.GetComponent<UnityEngine.UI.Image>();
-                    if (art != null)
-                    {
-                        var strip = frame.GetComponent<BattleTopBarGraphic>() ?? frame.gameObject.AddComponent<BattleTopBarGraphic>();
-                        strip.SetSource(art.sprite);
-                        art.enabled = false;
-                    }
-                }
-                Set(hud, "ManagementIcons", new Vector2(-20f, -44f), scale: 0.72f);
-                Set(hud, "Consumables", new Vector2(490f, -44f), scale: 0.72f);
-                Set(hud, "GoldText", new Vector2(35f, -44f));
-                Set(hud, "ResourcePanel", new Vector2(220f, -10f), height: 68f);
-                Set(hud, "ResourcePanel/TrainHpTrack", new Vector2(0f, 8f), height: 8f);
-            }
+            if (hud != null) StyleHeader(hud);
 
             var tray = canvas.Find("BattleSkillTray") as RectTransform;
             if (tray == null) return;
             var trayImage = tray.GetComponent<UnityEngine.UI.Image>();
-            if (trayImage != null) trayImage.raycastTarget = true;
+            if (trayImage != null)
+            {
+                trayImage.color = ManagementTheme.Background;
+                trayImage.raycastTarget = true;
+                CommonMenuSkin.Frame(tray);
+            }
             tray.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, TrayWidth);
-            tray.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, diceMode ? TrayHeight : 216f);
+            tray.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, diceMode ? TrayHeight : 272f);
             FitTrayToCanvas(tray, canvas as RectTransform);
             ApplySkillGrid(tray, diceMode);
             // The battle tray displays the dice themselves; the old AP/count card is redundant.
             tray.Find("ActionPoints")?.gameObject.SetActive(false);
-            Set(tray, "CommandDivider", new Vector2(-140f, 0f), height: diceMode ? 292f : 184f);
-            Set(tray, "TurnEndButton", new Vector2(-70f, 70f), scale: 0.85f);
+            Set(tray, "CommandDivider", new Vector2(-140f, 0f), height: diceMode ? 324f : 240f);
+            Set(tray, "TurnEndButton", new Vector2(-70f, 97f), scale: 0.85f);
             var clock = canvas.GetComponentInChildren<BattleTurnClock>(true);
             if (clock != null) clock.DockToTray(tray);
             var accent = tray.Find("TrayAccent") as RectTransform;
@@ -62,12 +44,46 @@ namespace TheLastArk.UI
                 var text = label.GetComponent<TMPro.TextMeshProUGUI>();
                 text.rectTransform.anchorMin = text.rectTransform.anchorMax = new Vector2(0.5f, 0f);
                 text.rectTransform.sizeDelta = new Vector2(110f, 26f);
-                text.rectTransform.anchoredPosition = new Vector2(0f, -14f);
+                text.rectTransform.anchoredPosition = new Vector2(0f, -10f);
                 text.text = "턴 종료"; text.fontSize = 20f;
                 text.alignment = TMPro.TextAlignmentOptions.Center;
                 text.color = new Color(0.88f, 0.82f, 0.66f); text.raycastTarget = false;
                 TMPFontManager.ApplyFont(text);
             }
+        }
+
+        private static void StyleHeader(Transform hud)
+        {
+            hud.Find("BattleTopFrame")?.gameObject.SetActive(false);
+            hud.Find("MapFrame")?.gameObject.SetActive(false);
+            if (hud.Find("BattleHeader") == null)
+            {
+                var header = CommonMenuSkin.FramedPanel("BattleHeader", hud, ManagementTheme.Background);
+                ManagementTheme.Top(header, 10, 78, 18, 18);
+                header.SetAsFirstSibling();
+                var title = ManagementTheme.Label(header, "전투", 31, ManagementTheme.Text);
+                ManagementTheme.Place(title.rectTransform, Vector2.zero, Vector2.up, new Vector2(22, 2), new Vector2(104, -2));
+                var coin = ManagementTheme.Rect("Coin", header).gameObject.AddComponent<UnityEngine.UI.Image>();
+                coin.sprite = Resources.Load<Sprite>("UI/icon_gold");
+                coin.preserveAspect = true; coin.raycastTarget = false;
+                ManagementTheme.Place(coin.rectTransform, new Vector2(0,.5f), new Vector2(0,.5f),
+                    new Vector2(110,-16), new Vector2(142,16));
+                BattleEnemyInspection.Create(header);
+            }
+            Set(hud, "GoldText", new Vector2(168f, -49f));
+            Set(hud, "ResourcePanel", new Vector2(306f, -14f), height: 68f);
+            Set(hud, "ResourcePanel/TrainHpTrack", new Vector2(0f, 8f), height: 8f);
+            Set(hud, "Consumables", new Vector2(572f, -48f), scale: .72f);
+            var slots = hud.Find("Consumables");
+            if (slots != null)
+            {
+                foreach (Transform slot in slots)
+                {
+                    var background = slot.GetComponent<UnityEngine.UI.Image>();
+                    if (background != null) CommonMenuSkin.Sliced(background, CommonMenuSkin.Slot);
+                }
+            }
+            Set(hud, "ManagementIcons", new Vector2(-40f, -49f), scale: .70f);
         }
 
         public static void FitTrayToCanvas(RectTransform tray, RectTransform canvas)
@@ -85,14 +101,14 @@ namespace TheLastArk.UI
             grid.anchorMin = grid.anchorMax = Vector2.zero;
             grid.pivot = Vector2.zero;
             grid.anchoredPosition = new Vector2(18f, 6f);
-            grid.sizeDelta = new Vector2(1152f, 204f);
+            grid.sizeDelta = new Vector2(1152f, 256f);
             var row = grid.GetComponent<UnityEngine.UI.HorizontalLayoutGroup>();
             if (row != null) row.spacing = 12f;
             foreach (var group in grid.GetComponentsInChildren<UnityEngine.UI.GridLayoutGroup>(true))
             {
                 float width = 279f;
                 var rect = group.transform as RectTransform;
-                rect.sizeDelta = new Vector2(width, 204f);
+                rect.sizeDelta = new Vector2(width, 256f);
                 group.cellSize = Vector2.one * SkillSize;
                 group.spacing = Vector2.one * 8f;
                 group.padding.top = 28;

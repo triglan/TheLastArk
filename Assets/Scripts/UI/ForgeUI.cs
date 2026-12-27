@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using System.Collections.Generic;
@@ -174,9 +174,11 @@ namespace TheLastArk.UI
                     if (!resources.TryPurchaseEquipment(item, slot.price, out string reason))
                     {
                         slot.sold = false;
+                        SfxPlayer.Play(SfxPlayer.UiError);
                         NotificationManager.Instance?.ShowMessage(reason, ManagementTheme.Gold);
                         RefreshUI(); return;
                     }
+                    SfxPlayer.Play(SfxPlayer.ShopBuy);
                     NotificationManager.Instance?.ShowMessage($"장비 [{name}] 구매 완료!", ManagementTheme.Cyan);
                     RefreshUI();
                 }, item);
@@ -193,10 +195,12 @@ namespace TheLastArk.UI
         {
             if (!ResourceManager.Instance.TrySynthesize(selectedIndex1, selectedIndex2, out var result, out string reason))
             {
+                SfxPlayer.Play(SfxPlayer.UiError);
                 NotificationManager.Instance?.ShowMessage(reason, ManagementTheme.Gold);
                 RefreshUI();
                 return;
             }
+            SfxPlayer.Play(SfxPlayer.ForgeCraft);
             NotificationManager.Instance?.ShowMessage($"합성 완료! [{result.starLevel}성] {result.equipmentName}", ManagementTheme.Cyan);
             selectedIndex1 = selectedIndex2 = -1;
             RefreshUI();

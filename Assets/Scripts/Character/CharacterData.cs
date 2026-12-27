@@ -203,7 +203,10 @@ public enum PassiveTrait
     PrimordialMana,
     /// <summary>철의 축전로: value = own-turn gain, charges = capacity, secondaryValue = shield absorption threshold.</summary>
     IronCapacitor,
-    ProphecyBook
+    ProphecyBook,
+    MastersBrand,
+    GrandDuel,
+    PoisonGarden, SoulLedger
 }
 
 /// <summary>Skill mechanics that can't be expressed as plain effects.</summary>
@@ -222,11 +225,21 @@ public enum SkillSpecial
     SkipProphecyPages,
     ResetProphecyPage,
     AdvanceAndReadProphecyPages,
-    BleedOnHit
+    BleedOnHit,
+    ForgeDie,
+    StokeEmbers,
+    Masterpiece,
+    GladiatorSwing,
+    DownwardCleave,
+    Tackle,
+    TackleReturn,
+    Execution,
+    PoisonScent, PainPerfume, FullBloom, DeathGarden,
+    SoulPledge, CrawlingSerpent, SoulAltar, Eternity
 }
 
 /// <summary>Stat a scaled effect multiplies.</summary>
-public enum EffectStatSource { Auto, Attack, SpellPower, SelfShield, AllyShieldTotal, CurrentSelfShield }
+public enum EffectStatSource { Auto, Attack, SpellPower, SelfShield, AllyShieldTotal, CurrentSelfShield, MissingHealth }
 
 /// <summary>Who an effect lands on, relative to the skill's targets.</summary>
 public enum EffectTargetScope { SkillTargets, Self, AllAllies }
@@ -249,6 +262,7 @@ public class SkillLevelData
     [Tooltip("발동 시 시전자 보호막을 전부 소비 (소비 전 값이 S)")]
     public bool consumeSelfShield;
     public SkillSpecial special;
+    [System.NonSerialized] public int recastCount;
     [Tooltip("예언서 재발동 눈금 등 특수 규칙의 수치")]
     public int specialCount;
     [Tooltip("분할 후 보관함 개수 제한 (0 = 제한 없음)")] public int splitPoolLimit;
@@ -331,6 +345,7 @@ public class EffectEntry
     public bool focusOnlyThisSkill;
     [Tooltip("대상의 잃은 체력 중 피해에 더할 비율(%)")]
     public float targetMissingHealthPercent;
+    public float selfMissingHealthPercent;
     [Tooltip("체력이 최대인 대상에게 피해 증가(%)")]
     public float fullHealthDamageBonusPercent;
     [Tooltip("체력이 절반 미만인 대상에게 피해 증가(%)")]
@@ -468,7 +483,10 @@ public enum EffectType
     // 다음 주사위 사용 시 눈금 보너스 (value = 보너스, charges = 적용 개수)
     DiceBoost = 33,
     // 회피: charges + floor(D/valuePerDieDivisor), secondaryValue: 0 = HP damage, 1 = all damage, 2 = physical only.
-    Evasion = 34
+    Evasion = 34,
+    DuelTarget = 35,
+    StrengthScale = 36,
+    ForgedDie = 37, Despair = 38
 }
 public enum DamageType { Physical, Magical, True }
 public enum StatusDurationType

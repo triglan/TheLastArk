@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class EnemyAI : MonoBehaviour
@@ -295,8 +295,13 @@ public class EnemyAI : MonoBehaviour
                 if (action.effect == null || (action.effect.type != EffectType.Damage && action.effect.type != EffectType.MentalDamage)
                     || (action.actionType != EnemyPatternActionType.Effect && action.actionType != EnemyPatternActionType.ResolveDamageCheck)) continue;
                 var effect = BuildIntentEffect(action, values);
-                string kind = effect.EffectType == EffectType.MentalDamage ? "정신" : "물리";
-                intent.Forecast = $"예고: {future.patternName} {kind} {effect.Value:0.#} × {effect.HitCount}";
+                string kind = effect.EffectType == EffectType.MentalDamage
+                    ? "정신"
+                    : effect.DamageType == DamageType.Magical ? "마법"
+                    : effect.DamageType == DamageType.True ? "고정" : "물리";
+                intent.Forecast = effect.HitCount > 1
+                    ? $"예고: {future.patternName} {kind} {effect.Value:0.#} × {effect.HitCount}"
+                    : $"예고: {future.patternName} {kind} {effect.Value:0.#}";
                 break;
             }
         }

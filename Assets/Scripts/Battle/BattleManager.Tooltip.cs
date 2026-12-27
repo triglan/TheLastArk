@@ -8,12 +8,18 @@ public partial class BattleManager
 {
     // Read the same input and effect values as a cast without spending dice or status charges.
     public Vector2Int? PreviewSkillDice(BattleCharacter actor, SkillInfo skill)
+        => PreviewSkillDice(actor, skill, out _);
+
+    internal Vector2Int? PreviewSkillDice(BattleCharacter actor, SkillInfo skill, out float forgeBonus)
     {
+        forgeBonus = 0f;
         if (!UsesDice) return Vector2Int.zero;
         var level = GetSkillLevel(skill, actor);
         var rule = GetDiceRule(skill, actor);
         if (rule.IsCharge)
         {
+            if (chargedForgers.TryGetValue((actor, skill), out var forger))
+                forgeBonus = SkillCast.BrandBonus(forger);
             if (level?.chargeUsesLastDie != true) return Vector2Int.zero;
             if (IsChargeReady(actor, skill) && _lastChargeDie.TryGetValue((actor, skill), out int last))
                 return new Vector2Int(last, last);
@@ -38,14 +44,24 @@ public partial class BattleManager
         {
             var die = _dicePool.Find(fixedDice[i]);
             if (i >= needed || die == null || !die.IsAvailable || !rule.AcceptsValue(GetDieInputValue(actor, die))) return null;
+            if (die.IsForged) forgeBonus = SkillCast.BrandBonus(die.Forger);
             sum += GetDieEffectValue(actor, die, bonuses[i], maxValue);
         }
 
         var available = new List<ActionDie>();
+        int ordinary = 0;
+        BattleCharacter availableForger = null;
         foreach (var die in _dicePool.Dice)
             if (die.IsAvailable && !fixedDice.Contains(die.Id) && rule.AcceptsValue(GetDieInputValue(actor, die)))
+            {
                 available.Add(die);
+                if (die.IsForged) availableForger = die.Forger;
+                else ordinary++;
+            }
         if (available.Count + fixedDice.Count < needed) return null;
+        // Without a held die, only promise the bonus if every legal selection includes a forged die.
+        if (forgeBonus == 0f && ordinary + fixedDice.Count < needed)
+            forgeBonus = SkillCast.BrandBonus(availableForger);
         int low = int.MaxValue, high = int.MinValue;
         void Complete(int slot, int total)
         {

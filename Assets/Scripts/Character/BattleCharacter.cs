@@ -40,6 +40,10 @@ public class BattleCharacter : MonoBehaviour, IDamageable
     public CharacterStatus status;
     public CharacterView view;
     public bool isLeader;
+    public int ForgeCount { get; internal set; }
+    public BattleCharacter DuelTarget { get; internal set; }
+    public int DuelRounds { get; internal set; }
+    internal float NextStrengthScale { get; set; }
 
     public string characterName => (status != null && status.origin != null) ? status.origin.characterName : gameObject.name;
 
@@ -137,6 +141,9 @@ public class BattleCharacter : MonoBehaviour, IDamageable
             SkillLevelData source = baseSkill?.levels != null && baseSkill.levels.Length > l ? baseSkill.levels[l] : null;
             endless.levels[l] = new SkillLevelData
             {
+                description = l >= 1
+                    ? $"체력을 {{amount0}} 회복하고 보호막을 {{amount1}} 얻습니다.\n발동한 턴 동안 가르기를 총 {EndlessCleaveUses[l]}회 사용할 수 있으며, 추가 가르기 피해가 25% 증가합니다."
+                    : $"체력을 {{amount0}} 회복하고 보호막을 {{amount1}} 얻습니다.\n발동한 턴 동안 가르기를 총 {EndlessCleaveUses[l]}회 사용할 수 있습니다.",
                 overrideCost = source?.overrideCost ?? -1,
                 targetType = source?.targetType ?? TargetType.Self,
                 diceInput = new TheLastArk.Skills.DiceInputRule
@@ -159,6 +166,19 @@ public class BattleCharacter : MonoBehaviour, IDamageable
     /// <summary>마법장 갑주 already negated a hit this battle.</summary>
     [HideInInspector] public bool magicShellUsed;
     public event System.Action<BattleCharacter> MentalDepleted;
+
+    public int LedgerTriggers { get; internal set; }
+    public bool EternityUsed { get; internal set; }
+
+    public bool TrySpendMental(float cost)
+    {
+        if (status == null || cost <= 0f || status.currentMental < cost) return false;
+        status.currentMental -= cost;
+        SynchronizePanic();
+        view?.UpdateVisual(status);
+        if (status.currentMental <= 0f) MentalDepleted?.Invoke(this);
+        return true;
+    }
     public event System.Action<BattleCharacter> PanicChanged;
 
     /// <summary>
@@ -209,13 +229,14 @@ public class BattleCharacter : MonoBehaviour, IDamageable
         return ReceiveDamageDetailed(amount, attacker, damageType, triggerResponses).HealthDamage;
     }
 
-    public DamageResult ReceiveDamageDetailed(float amount, BattleCharacter attacker, DamageType damageType, bool triggerResponses = true)
-        => ReceiveDamageInternal(amount, attacker, damageType, triggerResponses, true);
+    public DamageResult ReceiveDamageDetailed(float amount, BattleCharacter attacker, DamageType damageType, bool triggerResponses = true,
+        bool playHitFeedback = true)
+        => ReceiveDamageInternal(amount, attacker, damageType, triggerResponses, true, playHitFeedback);
 
     internal void ReceiveEquipmentSelfDamage(float amount)
         => ReceiveDamageInternal(amount, null, DamageType.Physical, false, false);
 
-    private DamageResult ReceiveDamageInternal(float amount, BattleCharacter attacker, DamageType damageType, bool triggerResponses, bool triggerBleed)
+    private DamageResult ReceiveDamageInternal(float amount, BattleCharacter attacker, DamageType damageType, bool triggerResponses, bool triggerBleed, bool playHitFeedback = true)
     {
         if (status == null || amount <= 0f)
             return new DamageResult(amount, 0f, 0f, 0f, 0f, this, false);
@@ -259,7 +280,7 @@ public class BattleCharacter : MonoBehaviour, IDamageable
                     redirected = true;
                 }
             }
-            var hit = receiver.ApplyHit(amount, attacker, damageType, reduction, context, redirected);
+            var hit = receiver.ApplyHit(amount, attacker, damageType, reduction, context, redirected, playHitFeedback);
             if (triggerBleed && damageType == DamageType.Physical && hit.HealthDamage > 0f)
                 receiver.TriggerBleed();
             return hit;
@@ -290,7 +311,7 @@ public class BattleCharacter : MonoBehaviour, IDamageable
     }
 
     /// <summary>Defense → protect reduction → floor → shield → HP. Responses are deferred to the attack's end.</summary>
-    private DamageResult ApplyHit(float amount, BattleCharacter attacker, DamageType damageType, float protectReduction, AttackContext context, bool viaProtectOrTaunt = false)
+    private DamageResult ApplyHit(float amount, BattleCharacter attacker, DamageType damageType, float protectReduction, AttackContext context, bool viaProtectOrTaunt, bool playHitFeedback)
     {
         if (TryEvade(false, damageType))
         {
@@ -313,6 +334,7 @@ public class BattleCharacter : MonoBehaviour, IDamageable
         float markBonus = context != null && attacker?.status?.origin != null && !attacker.status.origin.isEnemy
             ? status.GetStatusValue(EffectType.HuntMark) * 0.01f : 0f;
         var damageModifier = new ValueModifier().AddIncrease(markBonus).AddDecrease(protectReduction);
+        TheLastArk.Skills.GladiatorRules.ApplyDuelDamage(attacker, this, damageModifier);
         if (status.panic != null && status.panic.Type == PanicType.Agitation) damageModifier.AddMultiplier(PanicState.AgitationDamageMultiplier);
         // 거석 방패 부동: below 20% HP right before the hit, physical damage −50% (protected hits included).
         if (damageType == DamageType.Physical && status.HasEquipment("MegalithShield") && status.currentHp * 5f < status.FinalMaxHp)
@@ -376,6 +398,7 @@ public class BattleCharacter : MonoBehaviour, IDamageable
         }
         status.currentHp = Mathf.Max(0f, hpBefore - healthDamage);
         float appliedHealthDamage = hpBefore - status.currentHp;
+        TheLastArk.Skills.GladiatorRules.DrainDuelTarget(attacker, this, appliedHealthDamage);
         if (mentalDamage > 0f && status.currentMental > 0f)
             ApplyMentalLoss(mentalDamage, RelicRules.IsAlly(attacker));
 
@@ -408,7 +431,11 @@ public class BattleCharacter : MonoBehaviour, IDamageable
             status.currentHp <= 0f);
         TheLastArk.Skills.CapacitorRules.OnShieldAbsorbed(this, shieldDamage);
         DamageResolved?.Invoke(result);
-        if (appliedHealthDamage > 0f || shieldDamage > 0f) TheLastArk.Battle.BattleSound.Play("hit");
+        if (playHitFeedback && (appliedHealthDamage > 0f || shieldDamage > 0f))
+        {
+            TheLastArk.Skills.CrewCombatEffects.OnHit(this, shieldOnly: appliedHealthDamage <= 0f);
+            TheLastArk.Battle.BattleSound.Play("hit");
+        }
         return result;
     }
 
@@ -428,6 +455,11 @@ public class BattleCharacter : MonoBehaviour, IDamageable
             float counterDamage = status.FinalAttack + Mathf.Max(0f, counter.damagePerTurn);
             status.ConsumeStatusCharge(EffectType.Counter);
             attacker.ReceiveDamage(counterDamage, this, DamageType.Physical, false);
+            if (Application.isPlaying)
+            {
+                var stamp = TheLastArk.Skills.CrewCombatEffects.Attack(status.origin, null, EffectType.Damage);
+                TheLastArk.Skills.BattleEffectLayer.Show(stamp, attacker, Color.white, false);
+            }
         }
 
         var reflect = status.GetStatus(EffectType.Reflect);
@@ -449,7 +481,13 @@ public class BattleCharacter : MonoBehaviour, IDamageable
         status.currentHp -= spent;
         view?.UpdateVisual(status);
         if (status.currentHp <= 0f) GetComponent<EnemyBattleCharacter>()?.ClaimDefeatReward();
+        if (spent > 0f && status.currentHp <= 0f) PlayDefeatSound();
         return spent;
+    }
+
+    private void PlayDefeatSound()
+    {
+        TheLastArk.Battle.BattleSound.Play(status.origin != null && status.origin.isEnemy ? "enemy_die" : "ally_down");
     }
 
     private BattleCharacter FindTaunter()
@@ -489,7 +527,9 @@ public class BattleCharacter : MonoBehaviour, IDamageable
             convertedHit = ReceiveDamageDetailed(amount * DepletedEnemyConversion, null, DamageType.True, false);
             return convertedHit.Value.HealthDamage;
         }
-        return TryEvade(true) ? 0f : ApplyMentalLoss(amount, fromAlly);
+        float loss = TryEvade(true) ? 0f : ApplyMentalLoss(amount, fromAlly);
+        if (loss > 0f) TheLastArk.Skills.CrewCombatEffects.OnHit(this, mental: true);
+        return loss;
     }
 
     private float ApplyMentalLoss(float amount, bool fromAlly)

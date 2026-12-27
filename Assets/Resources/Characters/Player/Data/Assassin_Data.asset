@@ -15,7 +15,7 @@ MonoBehaviour:
   characterId: 01
   characterName: "\uCE74\uC5D0\uB370"
   jobName: Assassin
-  jobDisplayName: 
+  jobDisplayName: "\uC554\uC0B4\uC790"
   synergies: 0b00000007000000
   isEnemy: 0
   regionId: temp
@@ -54,8 +54,8 @@ MonoBehaviour:
     baseCost: 3
     passiveTrait: 3
     levels:
-    - description: "\uACF5\uACA9 \uC2A4\uD0AC\uC744 3\uD68C \uC0AC\uC6A9\uD560 \uB54C
-        \uB9C8\uB2E4 \uB208\uAE08\uC774 0\uC778 \uC8FC\uC0AC\uC704 1\uAC1C\uB97C
+    - description: "\uACF5\uACA9 \uC2A4\uD0AC\uC744 3\uD68C \uC0AC\uC6A9\uD560 \uB54C\uB9C8\uB2E4
+        \uB208\uAE08\uC774 0\uC778 \uC8FC\uC0AC\uC704 1\uAC1C\uB97C
         \uC5BB\uC2B5\uB2C8\uB2E4."
       overrideCost: -1
       diceInput:
@@ -159,8 +159,8 @@ MonoBehaviour:
         belowQuarterHealthDamageBonusPercent: 0
         noAdjacentFinalDamageBonusPercent: 0
         spentManaBonusIsFinalDamage: 0
-    - description: "\uACF5\uACA9 \uC2A4\uD0AC\uC744 2\uD68C \uC0AC\uC6A9\uD560 \uB54C
-        \uB9C8\uB2E4 \uB208\uAE08\uC774 0\uC778 \uC8FC\uC0AC\uC704 1\uAC1C\uB97C
+    - description: "\uACF5\uACA9 \uC2A4\uD0AC\uC744 2\uD68C \uC0AC\uC6A9\uD560 \uB54C\uB9C8\uB2E4
+        \uB208\uAE08\uC774 0\uC778 \uC8FC\uC0AC\uC704 1\uAC1C\uB97C
         \uC5BB\uC2B5\uB2C8\uB2E4."
       overrideCost: -1
       diceInput:
@@ -264,8 +264,8 @@ MonoBehaviour:
         belowQuarterHealthDamageBonusPercent: 0
         noAdjacentFinalDamageBonusPercent: 0
         spentManaBonusIsFinalDamage: 0
-    - description: "\uACF5\uACA9 \uC2A4\uD0AC\uC744 2\uD68C \uC0AC\uC6A9\uD560 \uB54C
-        \uB9C8\uB2E4 \uB208\uAE08\uC774 0\uC778 \uC8FC\uC0AC\uC704 1\uAC1C\uB97C
+    - description: "\uACF5\uACA9 \uC2A4\uD0AC\uC744 2\uD68C \uC0AC\uC6A9\uD560 \uB54C\uB9C8\uB2E4
+        \uB208\uAE08\uC774 0\uC778 \uC8FC\uC0AC\uC704 1\uAC1C\uB97C
         \uC5BB\uC2B5\uB2C8\uB2E4."
       overrideCost: -1
       diceInput:

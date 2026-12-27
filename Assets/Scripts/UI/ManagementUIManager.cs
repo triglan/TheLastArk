@@ -30,6 +30,9 @@ namespace TheLastArk.UI
             }
         }
 
+        public static bool IsCharacterDetailOpen => instance != null && instance.charDetailPopupPanel != null
+            && instance.charDetailPopupPanel.activeInHierarchy;
+
         public enum TabType
         {
             Train,      // 기차
@@ -47,7 +50,10 @@ namespace TheLastArk.UI
         private Transform contentContainer;
 
         // Detail Popup UI References
-        private Image detailStandingImage;
+        private GameObject managementDock;
+        private CharacterAliveIllustration detailIllustration;
+        private CrewSelectionBackdrop detailBackdrop;
+        private TextMeshProUGUI detailRankText;
         private TextMeshProUGUI detailTitleText;
         private readonly TextMeshProUGUI[] detailStatValues = new TextMeshProUGUI[(int)CrewStat.Critical + 1];
         private Transform detailSynergiesArea;
@@ -56,8 +62,6 @@ namespace TheLastArk.UI
         private Button detailDeckButton;
         private TextMeshProUGUI detailDeckButtonText;
         private GameObject equipSelectModalPanel;
-
-        private CharacterData currentDetailCharacter;
 
         private void Awake()
         {
@@ -74,6 +78,7 @@ namespace TheLastArk.UI
 
         private void Update()
         {
+            if (BattleMapPopupUI.BlocksBattleInput) return;
             // Toggle Management Window with Shortcut Hotkey 'M' or 'C'
             if (Input.GetKeyDown(KeyCode.M) || Input.GetKeyDown(KeyCode.C))
             {
@@ -192,8 +197,7 @@ namespace TheLastArk.UI
 
         private void RefreshTab()
         {
-            if (charDetailPopupPanel != null) charDetailPopupPanel.SetActive(false);
-            if (equipSelectModalPanel != null) equipSelectModalPanel.SetActive(false);
+            CloseCharacterDetail();
             // Clear content container
             foreach (Transform child in contentContainer)
             {
@@ -394,28 +398,35 @@ namespace TheLastArk.UI
             BuildDetailShell();
         }
 
+        private void CloseCharacterDetail()
+        {
+            if (equipSelectModalPanel != null) equipSelectModalPanel.SetActive(false);
+            if (charDetailPopupPanel != null) charDetailPopupPanel.SetActive(false);
+            if (managementDock != null) managementDock.SetActive(true);
+        }
+
         private void ShowCharacterDetailPopup(CharacterData data)
         {
             if (data == null) return;
             if (charDetailPopupPanel == null) CreateCharacterDetailPopupUI();
 
-            currentDetailCharacter = data;
             string charId = data.DataId;
 
             var partyIDs = RunManager.Instance != null ? RunManager.Instance.State.partyDataIDs : new List<string>();
             bool inParty = partyIDs.Contains(charId);
 
-            // 1. Standing Sprite Illustration
-            if (data.standingSprite != null) detailStandingImage.sprite = data.standingSprite;
-            else if (data.PortraitSprite != null) detailStandingImage.sprite = data.PortraitSprite;
-            else detailStandingImage.sprite = null;
+            var illustration = CrewIllustrationCatalog.Resolve(data, out var focus, out float zoom);
+            managementDock.SetActive(false);
+            detailBackdrop.SetIllustration(illustration);
+            charDetailPopupPanel.SetActive(true);
+            detailIllustration.SetFraming(focus, zoom);
+            if (illustration == null || detailIllustration.targetImage.sprite != illustration)
+                detailIllustration.SetIllustration(illustration);
 
-            // 2. Character Status & 7 Stats Display
             CharacterStatus status = ResolveManagementStatus(data);
+            detailTitleText.text = data.DisplayName;
+            detailRankText.text = $"{data.JobDisplayName}   /   Lv.{status.charLevel}  ·  {status.LevelTitle}";
 
-            detailTitleText.text = $"{data.DisplayName}\n<size=18>Lv.{status.charLevel}  ·  {status.LevelTitle}</size>";
-            detailStandingImage.enabled = detailStandingImage.sprite != null;
-            
             // 7종 스탯 (공격력, 주문력, 체력, 정신력, 방어력, 마법저항력, 치명)
             detailStatValues[(int)CrewStat.Health].text = $"{status.currentHp:0}/{status.FinalMaxHp:0}";
             detailStatValues[(int)CrewStat.Mental].text = $"{status.currentMental:0}/{status.FinalMaxMental:0}";
@@ -429,9 +440,14 @@ namespace TheLastArk.UI
             var partySynergies = SynergyCalculator.CalculateActiveSynergies();
             foreach (var type in data.synergies?.Distinct() ?? Enumerable.Empty<TheLastArk.Data.SynergyType>())
             {
-                var badge = DetailSlot(detailSynergiesArea, "Synergy_" + type, 54);
+                var badge = ManagementTheme.Panel("Synergy_" + type, detailSynergiesArea, ManagementTheme.Background);
+                var size = badge.gameObject.AddComponent<LayoutElement>();
+                size.preferredWidth = 150;
+                size.preferredHeight = 65;
                 var item = badge.gameObject.AddComponent<SynergyItemUI>();
                 item.bgImage = badge.GetComponent<Image>();
+                item.badgeText = ManagementTheme.Label(badge, "", 20);
+                item.ShowName();
                 partySynergies.TryGetValue(type, out int count);
                 item.SetupItem(type, count);
             }
@@ -446,18 +462,16 @@ namespace TheLastArk.UI
             {
                 int slot = i;
                 var item = status.GetEquippedItem(slot);
-                var frame = DetailSlot(detailEquipmentsArea, "EquipSlot_" + slot, 76);
+                var frame = DetailEntry(detailEquipmentsArea, "EquipSlot_" + slot, $"슬롯 {slot + 1}",
+                    item != null ? item.equipmentName : "빈 슬롯", out var icon);
                 var button = frame.gameObject.AddComponent<Button>();
                 ManagementTheme.StyleButton(button);
                 button.onClick.AddListener(() => ShowEquipmentSelectModal(data, status, slot));
                 string tooltip = "장비 장착";
                 if (item == null)
-                    ManagementTheme.Label(frame, "+", 30, ManagementTheme.Muted, TextAlignmentOptions.Center);
+                    ManagementTheme.Label(icon, "+", 30, ManagementTheme.Muted, TextAlignmentOptions.Center);
                 else
                 {
-                    var icon = ManagementTheme.Rect("ItemArt", frame);
-                    icon.offsetMin = new Vector2(4, 4);
-                    icon.offsetMax = new Vector2(-4, -4);
                     DrawItemIcon(icon, item.icon, InventoryCategory.Equipment);
                     tooltip = $"<b>{item.equipmentName}</b>\n{ManagementInventory.EquipmentDescription(item)}".TrimEnd();
                 }
@@ -490,7 +504,6 @@ namespace TheLastArk.UI
                 }
             });
 
-            charDetailPopupPanel.SetActive(true);
             TMPFontManager.ApplyFontToAll(charDetailPopupPanel.transform);
         }
 
@@ -503,12 +516,26 @@ namespace TheLastArk.UI
             }
         }
 
-        private static RectTransform DetailSlot(Transform parent, string name, float side)
+        private static RectTransform DetailEntry(Transform parent, string name, string category, string title, out RectTransform icon)
         {
-            var slot = CommonMenuSkin.SlotPanel(name, parent);
-            var size = slot.gameObject.AddComponent<LayoutElement>();
-            size.preferredHeight = size.preferredWidth = side;
-            return slot;
+            var entry = ManagementTheme.Panel(name, parent, ManagementTheme.Surface);
+            var size = entry.gameObject.AddComponent<LayoutElement>();
+            size.flexibleWidth = size.flexibleHeight = 1;
+            var well = CommonMenuSkin.SlotPanel("IconFrame", entry);
+            ManagementTheme.Place(well, new Vector2(0, .5f), new Vector2(0, .5f), new Vector2(8, -30), new Vector2(68, 30));
+            icon = ManagementTheme.Rect("Art", well);
+            icon.offsetMin = new Vector2(3, 3);
+            icon.offsetMax = new Vector2(-3, -3);
+            var kind = ManagementTheme.Label(entry, category, 15, ManagementTheme.Muted);
+            ManagementTheme.Place(kind.rectTransform, new Vector2(0, .5f), new Vector2(1, .5f),
+                new Vector2(78, 0), new Vector2(-8, 24));
+            var label = ManagementTheme.Label(entry, title, 22);
+            ManagementTheme.Place(label.rectTransform, new Vector2(0, .5f), new Vector2(1, .5f),
+                new Vector2(78, -31), new Vector2(-8, 2));
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 15;
+            label.fontSizeMax = 22;
+            return entry;
         }
 
         private void AddDetailSkill(SkillInfo skill, int rank, string name, CharacterStatus status)
@@ -516,10 +543,9 @@ namespace TheLastArk.UI
             if (skill == null || string.IsNullOrWhiteSpace(skill.skillName)) return;
             var level = skill.levels != null && skill.levels.Length > 0
                 ? skill.levels[Mathf.Clamp(rank, 0, skill.levels.Length - 1)] : null;
-            var slot = DetailSlot(detailSkillsArea, name, 84);
-            var art = ManagementTheme.Rect("SkillArt", slot).gameObject.AddComponent<Image>();
-            art.rectTransform.offsetMin = new Vector2(4, 4);
-            art.rectTransform.offsetMax = new Vector2(-4, -4);
+            var slot = DetailEntry(detailSkillsArea, name, skill == status.origin.passiveSkill ? "패시브" : "액티브",
+                skill.skillName, out var icon);
+            var art = icon.gameObject.AddComponent<Image>();
             art.sprite = skill.skillIcon != null ? skill.skillIcon : CrewStatIcons.Get(CrewStat.SpellPower);
             art.preserveAspect = true;
             art.raycastTarget = false;

@@ -1,106 +1,94 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace TheLastArk.UI
 {
-    /// <summary>Four columns and two rows of crew, paged without disabling character objects or their bindings.</summary>
+    /// <summary>Size the scroll content to whole rows, keeping the chosen leader in view.</summary>
     [ExecuteAlways]
-    [RequireComponent(typeof(UnityEngine.UI.GridLayoutGroup))]
+    [RequireComponent(typeof(GridLayoutGroup))]
     public sealed class CrewPortraitGridLayout : MonoBehaviour
     {
         [SerializeField] private RectTransform viewport;
-        [SerializeField] private UnityEngine.UI.ScrollRect scroll;
-        [SerializeField] private UnityEngine.UI.Button previous, next;
-        [SerializeField] private TMPro.TextMeshProUGUI pageLabel;
-        private const int Columns = 4, PageSize = 8;
-        private int currentPage;
-        private int pageCount = 1;
+        [SerializeField] private ScrollRect scroll;
+        private const int Columns = 5;
+        private const float Gap = 10f;
+        private const float CardHeightRatio = 1.42f; // Square portrait and two lines of text
         private bool applying;
-        private void OnEnable() { BindControls(); ApplyLayout(); }
+
+        private void OnEnable() => ApplyLayout();
         private void OnRectTransformDimensionsChange() => ApplyLayout();
         private void OnTransformChildrenChanged() => ApplyLayout();
 
-        public void Configure(RectTransform view, UnityEngine.UI.ScrollRect scroller,
-            UnityEngine.UI.Button back, UnityEngine.UI.Button forward, TMPro.TextMeshProUGUI counter = null)
+        public void Configure(RectTransform view, ScrollRect scroller)
         {
-            viewport = view; scroll = scroller; previous = back; next = forward;
-            pageLabel = counter;
-            BindControls();
+            viewport = view;
+            scroll = scroller;
+            scroll.viewport = viewport;
+            scroll.content = (RectTransform)transform;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 55;
+            scroll.inertia = true;
+            scroll.enabled = true;
+
+            // Older scene previews hid every card beyond the first page.
+            foreach (Transform child in transform)
+            {
+                if (child.TryGetComponent<LayoutElement>(out var element)) element.ignoreLayout = false;
+                if (!child.TryGetComponent<CanvasGroup>(out var group)) continue;
+                group.alpha = 1;
+                group.interactable = group.blocksRaycasts = true;
+            }
             ApplyLayout();
-        }
-
-        private void BindControls()
-        {
-            if (previous != null) { previous.onClick.RemoveAllListeners(); previous.onClick.AddListener(() => Move(-1)); }
-            if (next != null) { next.onClick.RemoveAllListeners(); next.onClick.AddListener(() => Move(1)); }
-        }
-
-        private void Move(int direction)
-        {
-            currentPage = Mathf.Clamp(currentPage + direction, 0, pageCount - 1);
-            ApplyLayout();
-        }
-
-        private void RefreshArrows()
-        {
-            if (previous != null) previous.interactable = currentPage > 0;
-            if (next != null) next.interactable = currentPage < pageCount - 1;
-            if (pageLabel != null) pageLabel.text = (currentPage + 1) + "/" + pageCount;
         }
 
         public void EnsureVisible(RectTransform card)
         {
-            if (card == null || viewport == null) return;
+            if (card == null || card.parent != transform || !card.gameObject.activeSelf || viewport == null) return;
             int index = 0;
             foreach (Transform child in transform)
             {
                 if (child == card) break;
                 if (child.gameObject.activeSelf) index++;
             }
-            currentPage = index / PageSize;
-            ApplyLayout();
+            // The grid may not have positioned newly added cards yet.
+            float height = GetComponent<GridLayoutGroup>().cellSize.y;
+            float top = (index / Columns) * (height + Gap);
+            var content = (RectTransform)transform;
+            float offset = Mathf.Clamp(content.anchoredPosition.y, top + height - viewport.rect.height, top);
+            if (scroll != null) scroll.StopMovement();
+            content.anchoredPosition = new Vector2(0, Mathf.Max(0, offset));
         }
 
         public void ApplyLayout()
         {
             if (applying || viewport == null) return;
             var rect = transform as RectTransform;
-            var grid = GetComponent<UnityEngine.UI.GridLayoutGroup>();
+            var grid = GetComponent<GridLayoutGroup>();
             if (rect == null || grid == null || viewport.rect.width <= 0 || viewport.rect.height <= 0) return;
             applying = true;
-            const float gap = 10;
             int count = 0;
             foreach (Transform child in transform) if (child.gameObject.activeSelf) count++;
-            pageCount = Mathf.Max(1, Mathf.CeilToInt(count / (float)PageSize));
-            currentPage = Mathf.Clamp(currentPage, 0, pageCount - 1);
-            float width = Mathf.Max(1, (viewport.rect.width - gap * (Columns - 1)) / Columns);
-            float height = Mathf.Max(1, Mathf.Min(width*1.15f, (viewport.rect.height - gap) / 2));
-            int index = 0;
-            foreach (Transform child in transform)
-            {
-                if (!child.gameObject.activeSelf) continue;
-                bool visible = index++ / PageSize == currentPage;
-                var element = child.GetComponent<UnityEngine.UI.LayoutElement>();
-                if (element == null) element = child.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
-                element.ignoreLayout = !visible;
-                var visibility = child.GetComponent<CanvasGroup>();
-                if (visibility == null) visibility = child.gameObject.AddComponent<CanvasGroup>();
-                visibility.alpha = visible ? 1 : 0;
-                visibility.interactable = visible;
-                visibility.blocksRaycasts = visible;
-            }
+            int rows = Mathf.CeilToInt(count / (float)Columns);
+            float width = Mathf.Max(1, (viewport.rect.width - Gap * (Columns - 1)) / Columns);
+            float height = Mathf.Min(width * CardHeightRatio, viewport.rect.height);
+            float contentHeight = Mathf.Max(viewport.rect.height, rows * (height + Gap) - Gap);
+            float offset = Mathf.Clamp(rect.anchoredPosition.y, 0, contentHeight - viewport.rect.height);
             grid.padding = new RectOffset();
-            grid.constraint = UnityEngine.UI.GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             grid.constraintCount = Columns;
-            grid.startCorner = UnityEngine.UI.GridLayoutGroup.Corner.UpperLeft;
-            grid.startAxis = UnityEngine.UI.GridLayoutGroup.Axis.Horizontal;
+            grid.startCorner = GridLayoutGroup.Corner.UpperLeft;
+            grid.startAxis = GridLayoutGroup.Axis.Horizontal;
             grid.childAlignment = TextAnchor.UpperLeft;
-            grid.spacing = new Vector2(gap, gap);
+            grid.spacing = new Vector2(Gap, Gap);
             grid.cellSize = new Vector2(width, height);
-            rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one; rect.pivot = new Vector2(.5f, .5f);
-            rect.offsetMin = rect.offsetMax = Vector2.zero;
-            if (scroll != null) { scroll.StopMovement(); scroll.enabled = false; }
+            rect.anchorMin = Vector2.up;
+            rect.anchorMax = Vector2.one;
+            rect.pivot = new Vector2(.5f, 1);
+            rect.sizeDelta = new Vector2(0, contentHeight);
+            rect.anchoredPosition = new Vector2(0, offset);
             applying = false;
-            RefreshArrows();
         }
     }
 }

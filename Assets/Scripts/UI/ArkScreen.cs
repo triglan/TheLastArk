@@ -196,7 +196,7 @@ namespace TheLastArk.UI
                 case ArkNodeKind.StartingGold:return "시작 골드";
                 case ArkNodeKind.VictoryMemory:return "승리 시  " + MemoryIcon;
                 case ArkNodeKind.RelicSummon:return "유물 소환";
-                case ArkNodeKind.TrainCustomization:return "열차 커스텀";
+                case ArkNodeKind.TrainCustomization:return "기차 커스텀";
                 case ArkNodeKind.Character:return "승무원";
                 default:return "총 보너스";
             }

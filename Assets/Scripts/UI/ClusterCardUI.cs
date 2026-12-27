@@ -287,7 +287,7 @@ namespace TheLastArk.UI
             int level = currentNexusCar != null ? currentNexusCar.level : 0;
             int divisor = Mathf.Max(1, 5 - level);
 
-            subInfoText.text = $"<color=yellow>넥서스 Lv.{level}</color> | 남은 재시도: <color=#00FFCC><b>{session.remainingRerolls}</b>회</color> | 효과 수식: <b>[숫자 / {divisor}]</b> | 카드를 클릭하여 교체 선택";
+            subInfoText.text = $"<color=yellow>넥서스 Lv.{level}</color> · 남은 교체 <color=#00FFCC><b>{session.remainingRerolls}</b>회</color> · 카드를 클릭해 교체 선택";
 
             // Render cards in container
             foreach (Transform child in cardsContainer)
@@ -368,8 +368,8 @@ namespace TheLastArk.UI
                 string effDesc = card.resolvedSuit switch
                 {
                     CardSuit.Spade => $"<color=#4DABF7>적 피해 {suitVal}</color>",
-                    CardSuit.Diamond => $"<color=#FFD700>아군 보호 {suitVal}</color>",
-                    CardSuit.Heart => $"<color=#FF5555>방어막 {suitVal}</color>",
+                    CardSuit.Diamond => $"<color=#FFD700>아군 견고 {suitVal}</color>",
+                    CardSuit.Heart => $"<color=#FF5555>보호막 {suitVal}</color>",
                     CardSuit.Clover => $"<color=#55FF77>♣AP {card.resolvedNumber * 7}%</color>",
                     _ => ""
                 };
@@ -382,12 +382,12 @@ namespace TheLastArk.UI
             // Hand Status Text
             string handColor = currentPreviewResult.handType >= PokerHandType.Straight ? "#FFD700" : (currentPreviewResult.handType >= PokerHandType.TwoPair ? "#00FFCC" : "#FFFFFF");
             string ampStr = currentPreviewResult.hasPatternAmplifier ? " <color=#FFD700>(+문양증폭 1AP)</color>" : "";
-            handStatusText.text = $"완성 족보: <color={handColor}><b>[{currentPreviewResult.handNameKorean}]</b></color> -> <b>기본 +{currentPreviewResult.baseHandAP} AP</b>{ampStr}";
+            handStatusText.text = $"족보: <color={handColor}><b>{currentPreviewResult.handNameKorean}</b></color> → <b>기본 +{currentPreviewResult.baseHandAP} AP</b>{ampStr}";
 
             // Result Summary Text (Effect Breakdown)
-            string spadeStr = currentPreviewResult.spadeDamageTotal > 0 ? $"<color=#4DABF7>♠적 피해: {currentPreviewResult.spadeDamageTotal}</color>  " : "";
-            string heartStr = currentPreviewResult.heartShieldTotal > 0 ? $"<color=#FF5555>♥아군 방어막: {currentPreviewResult.heartShieldTotal}</color>  " : "";
-            string diaStr = currentPreviewResult.diamondProtectionTotal > 0 ? $"<color=#FFD700>♦아군 보호: {currentPreviewResult.diamondProtectionTotal}</color>  " : "";
+            string spadeStr = currentPreviewResult.spadeDamageTotal > 0 ? $"<color=#4DABF7>♠적 피해 {currentPreviewResult.spadeDamageTotal}</color>  " : "";
+            string heartStr = currentPreviewResult.heartShieldTotal > 0 ? $"<color=#FF5555>♥아군 보호막 {currentPreviewResult.heartShieldTotal}</color>  " : "";
+            string diaStr = currentPreviewResult.diamondProtectionTotal > 0 ? $"<color=#FFD700>♦아군 견고 {currentPreviewResult.diamondProtectionTotal}</color>  " : "";
             string cloverStr = $"<color=#55FF77>♣클로버 확률 AP 보너스</color>";
 
             resultSummaryText.text = $"{spadeStr}{heartStr}{diaStr}\n{cloverStr} (확정 시 확률 판정 적용)";

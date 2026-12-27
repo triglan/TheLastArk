@@ -15,7 +15,7 @@ MonoBehaviour:
   characterId: 03
   characterName: "\uB9C8\uCEE4\uC2A4 \uBE14\uB799\uC3DC"
   jobName: Arbalist
-  jobDisplayName: 
+  jobDisplayName: "\uC11D\uAD81\uC218"
   synergies: 050000000c000000
   isEnemy: 0
   regionId: temp
@@ -137,6 +137,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -243,6 +244,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -349,6 +351,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -459,6 +462,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 1
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -517,6 +521,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -621,6 +626,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 1
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -679,6 +685,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -785,6 +792,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 1
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -843,6 +851,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -954,6 +963,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1060,6 +1070,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1166,6 +1177,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1276,6 +1288,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1334,6 +1347,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1439,6 +1453,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1497,6 +1512,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1602,6 +1618,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1660,6 +1677,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1772,6 +1790,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1830,6 +1849,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 30
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -1854,229 +1874,6 @@ MonoBehaviour:
         spentManaBonusIsFinalDamage: 0
     - description: "\uCCAB \uC0AC\uC6A9: 1\uD134\uAC04 \uBAA8\uB4E0 \uC2A4\uD0AC\uC5D0
         \uC9D1\uC911, \uAD00\uD1B5\uC774 \uC801\uC6A9\uB429\uB2C8\uB2E4.\n\n\uC7AC\uC0AC\uC6A9:
-        \uC801 1\uBA85\uC5D0\uAC8C {amount1}\uC758 \uBB3C\uB9AC \uD53C\uD574\uB97C
-        \uC90D\uB2C8\uB2E4. \n\uB300\uC0C1 \uC783\uC740 \uCCB4\uB825\uC758 30%\uB9CC\uD07C
-        \uCD94\uAC00 \uBB3C\uB9AC \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4."
-      overrideCost: -1
-      diceInput:
-        diceCount: 1
-        condition: 2
-        value: 5
-        maxValue: 6
-        chargeTarget: 0
-        chargeByDiceCount: 0
-      targetType: 10
-      customVfxName: 
-      visualEffect:
-        prefab: {fileID: 0}
-        placement: 0
-        scale: 1
-        lifetime: 2
-        offset: {x: 0, y: 0}
-        rotation: {x: 0, y: 0, z: 0}
-        preservePrefabMaterials: 0
-      usesPerTurn: 2
-      excludeSelf: 0
-      consumeSelfShield: 0
-      special: 4
-      specialCount: 0
-      splitPoolLimit: 0
-      primalManaRestoreCost: 0
-      chargeReducedByCapacitor: 0
-      chargeUsesLastDie: 0
-      primalManaRequired: 0
-      primalManaCost: 0
-      consumeAllPrimalMana: 0
-      primalManaGain: 0
-      primalManaGainFromDie: 0
-      primalManaLowDieBonus: 0
-      primalManaGainBeforeEffects: 0
-      primalManaRepeatThreshold: 0
-      primalManaRepeatCost: 0
-      primalManaRepeatDelay: 0.3
-      primalManaDualEffectThreshold: 0
-      capacitorGain: 0
-      capacitorSpendThreshold: 0
-      capacitorMaxSpend: 0
-      consumeAllCapacitor: 0
-      capacitorRefundPercent: 0
-      effects:
-      - type: 24
-        damageType: 0
-        multiplier: 1
-        fixedValue: 0
-        useActualResult: 0
-        value: 0
-        secondaryValue: 0
-        hitCount: 1
-        duration: 1
-        charges: 3
-        durationType: 1
-        skillSlot: -1
-        statusIcon: {fileID: 0}
-        customVfxName: 
-        visualEffect:
-          prefab: {fileID: 0}
-          placement: 0
-          scale: 1
-          lifetime: 2
-          offset: {x: 0, y: 0}
-          rotation: {x: 0, y: 0, z: 0}
-          preservePrefabMaterials: 0
-        multiplierPerDie: 0
-        fixedPerDie: 0
-        valuePerDieDivisor: 0
-        chance: 100
-        chancePerDie: 0
-        minDie: 0
-        statSource: 0
-        targetScope: 1
-        splashAdjacentPercent: 0
-        bonusPercentPerTargetBleed: 0
-        matchedHitCount: 0
-        matchedArmorIgnorePercent: 0
-        focusOnlyThisSkill: 0
-        targetMissingHealthPercent: 0
-        fullHealthDamageBonusPercent: 0
-        belowHalfHealthDamageBonusPercent: 0
-        armorIgnorePercent: 0
-        splashUsesActualDamage: 0
-        splashAllPercent: 0
-        prophecyPageScaling: 0
-        depletedMentalBonusPercent: 0
-        primalManaScaling: 0
-        spentPrimalManaScaling: 0
-        spentPrimalManaBonusThreshold: 0
-        spentPrimalManaDamageBonusPercent: 0
-        splashOtherEnemiesPercent: 0
-        loneTargetDamageBonusPercent: 0
-        additionalSpellPowerMultiplier: 0
-        capacitorScaling: 0
-        spentCapacitorScaling: 0
-        damageBonusPercentPerSpentCapacitor: 0
-        minSpentCapacitor: 0
-        minCurrentCapacitor: 0
-        belowQuarterHealthDamageBonusPercent: 0
-        noAdjacentFinalDamageBonusPercent: 0
-        spentManaBonusIsFinalDamage: 0
-      - type: 22
-        damageType: 0
-        multiplier: 1
-        fixedValue: 0
-        useActualResult: 0
-        value: 100
-        secondaryValue: 0
-        hitCount: 1
-        duration: 1
-        charges: 3
-        durationType: 1
-        skillSlot: -1
-        statusIcon: {fileID: 0}
-        customVfxName: 
-        visualEffect:
-          prefab: {fileID: 0}
-          placement: 0
-          scale: 1
-          lifetime: 2
-          offset: {x: 0, y: 0}
-          rotation: {x: 0, y: 0, z: 0}
-          preservePrefabMaterials: 0
-        multiplierPerDie: 0
-        fixedPerDie: 0
-        valuePerDieDivisor: 0
-        chance: 100
-        chancePerDie: 0
-        minDie: 0
-        statSource: 0
-        targetScope: 1
-        splashAdjacentPercent: 0
-        bonusPercentPerTargetBleed: 0
-        matchedHitCount: 0
-        matchedArmorIgnorePercent: 0
-        focusOnlyThisSkill: 0
-        targetMissingHealthPercent: 0
-        fullHealthDamageBonusPercent: 0
-        belowHalfHealthDamageBonusPercent: 0
-        armorIgnorePercent: 0
-        splashUsesActualDamage: 0
-        splashAllPercent: 0
-        prophecyPageScaling: 0
-        depletedMentalBonusPercent: 0
-        primalManaScaling: 0
-        spentPrimalManaScaling: 0
-        spentPrimalManaBonusThreshold: 0
-        spentPrimalManaDamageBonusPercent: 0
-        splashOtherEnemiesPercent: 0
-        loneTargetDamageBonusPercent: 0
-        additionalSpellPowerMultiplier: 0
-        capacitorScaling: 0
-        spentCapacitorScaling: 0
-        damageBonusPercentPerSpentCapacitor: 0
-        minSpentCapacitor: 0
-        minCurrentCapacitor: 0
-        belowQuarterHealthDamageBonusPercent: 0
-        noAdjacentFinalDamageBonusPercent: 0
-        spentManaBonusIsFinalDamage: 0
-      - type: 0
-        damageType: 0
-        multiplier: 2
-        fixedValue: 0
-        useActualResult: 0
-        value: 0
-        secondaryValue: 0
-        hitCount: 1
-        duration: 3
-        charges: 3
-        durationType: 0
-        skillSlot: -1
-        statusIcon: {fileID: 0}
-        customVfxName: 
-        visualEffect:
-          prefab: {fileID: 0}
-          placement: 0
-          scale: 1
-          lifetime: 2
-          offset: {x: 0, y: 0}
-          rotation: {x: 0, y: 0, z: 0}
-          preservePrefabMaterials: 0
-        multiplierPerDie: 0
-        fixedPerDie: 0
-        valuePerDieDivisor: 0
-        chance: 100
-        chancePerDie: 0
-        minDie: 0
-        statSource: 0
-        targetScope: 0
-        splashAdjacentPercent: 0
-        bonusPercentPerTargetBleed: 0
-        matchedHitCount: 0
-        matchedArmorIgnorePercent: 0
-        focusOnlyThisSkill: 0
-        targetMissingHealthPercent: 30
-        fullHealthDamageBonusPercent: 0
-        belowHalfHealthDamageBonusPercent: 0
-        armorIgnorePercent: 0
-        splashUsesActualDamage: 0
-        splashAllPercent: 0
-        prophecyPageScaling: 0
-        depletedMentalBonusPercent: 0
-        primalManaScaling: 0
-        spentPrimalManaScaling: 0
-        spentPrimalManaBonusThreshold: 0
-        spentPrimalManaDamageBonusPercent: 0
-        splashOtherEnemiesPercent: 0
-        loneTargetDamageBonusPercent: 0
-        additionalSpellPowerMultiplier: 0
-        capacitorScaling: 0
-        spentCapacitorScaling: 0
-        damageBonusPercentPerSpentCapacitor: 0
-        minSpentCapacitor: 0
-        minCurrentCapacitor: 0
-        belowQuarterHealthDamageBonusPercent: 0
-        noAdjacentFinalDamageBonusPercent: 0
-        spentManaBonusIsFinalDamage: 0
-    - description: "\uCCAB \uC0AC\uC6A9: 1\uD134\uAC04 \uBAA8\uB4E0 \uC2A4\uD0AC\uC5D0
-        \uC9D1\uC911\uC774 \uC801\uC6A9\uB429\uB2C8\uB2E4.\n\n\uC7AC\uC0AC\uC6A9:
         \uC801 1\uBA85\uC5D0\uAC8C {amount2}\uC758 \uBB3C\uB9AC \uD53C\uD574\uB97C
         \uC90D\uB2C8\uB2E4. \n\uB300\uC0C1 \uC783\uC740 \uCCB4\uB825\uC758 30%\uB9CC\uD07C
         \uCD94\uAC00 \uBB3C\uB9AC \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4."
@@ -2160,6 +1957,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -2218,6 +2016,233 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
+        fullHealthDamageBonusPercent: 0
+        belowHalfHealthDamageBonusPercent: 0
+        armorIgnorePercent: 0
+        splashUsesActualDamage: 0
+        splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
+        primalManaScaling: 0
+        spentPrimalManaScaling: 0
+        spentPrimalManaBonusThreshold: 0
+        spentPrimalManaDamageBonusPercent: 0
+        splashOtherEnemiesPercent: 0
+        loneTargetDamageBonusPercent: 0
+        additionalSpellPowerMultiplier: 0
+        capacitorScaling: 0
+        spentCapacitorScaling: 0
+        damageBonusPercentPerSpentCapacitor: 0
+        minSpentCapacitor: 0
+        minCurrentCapacitor: 0
+        belowQuarterHealthDamageBonusPercent: 0
+        noAdjacentFinalDamageBonusPercent: 0
+        spentManaBonusIsFinalDamage: 0
+      - type: 0
+        damageType: 0
+        multiplier: 2
+        fixedValue: 0
+        useActualResult: 0
+        value: 0
+        secondaryValue: 0
+        hitCount: 1
+        duration: 3
+        charges: 3
+        durationType: 0
+        skillSlot: -1
+        statusIcon: {fileID: 0}
+        customVfxName: 
+        visualEffect:
+          prefab: {fileID: 0}
+          placement: 0
+          scale: 1
+          lifetime: 2
+          offset: {x: 0, y: 0}
+          rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
+        multiplierPerDie: 0
+        fixedPerDie: 0
+        valuePerDieDivisor: 0
+        chance: 100
+        chancePerDie: 0
+        minDie: 0
+        statSource: 0
+        targetScope: 0
+        splashAdjacentPercent: 0
+        bonusPercentPerTargetBleed: 0
+        matchedHitCount: 0
+        matchedArmorIgnorePercent: 0
+        focusOnlyThisSkill: 0
+        targetMissingHealthPercent: 30
+        selfMissingHealthPercent: 0
+        fullHealthDamageBonusPercent: 0
+        belowHalfHealthDamageBonusPercent: 0
+        armorIgnorePercent: 0
+        splashUsesActualDamage: 0
+        splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
+        primalManaScaling: 0
+        spentPrimalManaScaling: 0
+        spentPrimalManaBonusThreshold: 0
+        spentPrimalManaDamageBonusPercent: 0
+        splashOtherEnemiesPercent: 0
+        loneTargetDamageBonusPercent: 0
+        additionalSpellPowerMultiplier: 0
+        capacitorScaling: 0
+        spentCapacitorScaling: 0
+        damageBonusPercentPerSpentCapacitor: 0
+        minSpentCapacitor: 0
+        minCurrentCapacitor: 0
+        belowQuarterHealthDamageBonusPercent: 0
+        noAdjacentFinalDamageBonusPercent: 0
+        spentManaBonusIsFinalDamage: 0
+    - description: "\uCCAB \uC0AC\uC6A9: 1\uD134\uAC04 \uBAA8\uB4E0 \uC2A4\uD0AC\uC5D0
+        \uC9D1\uC911, \uAD00\uD1B5\uC774 \uC801\uC6A9\uB429\uB2C8\uB2E4.\n\n\uC7AC\uC0AC\uC6A9:
+        \uC801 1\uBA85\uC5D0\uAC8C {amount2}\uC758 \uBB3C\uB9AC \uD53C\uD574\uB97C
+        \uC90D\uB2C8\uB2E4. \n\uB300\uC0C1 \uC783\uC740 \uCCB4\uB825\uC758 30%\uB9CC\uD07C
+        \uCD94\uAC00 \uBB3C\uB9AC \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4."
+      overrideCost: -1
+      diceInput:
+        diceCount: 1
+        condition: 2
+        value: 5
+        maxValue: 6
+        chargeTarget: 0
+        chargeByDiceCount: 0
+      targetType: 10
+      customVfxName: 
+      visualEffect:
+        prefab: {fileID: 0}
+        placement: 0
+        scale: 1
+        lifetime: 2
+        offset: {x: 0, y: 0}
+        rotation: {x: 0, y: 0, z: 0}
+        preservePrefabMaterials: 0
+      usesPerTurn: 2
+      excludeSelf: 0
+      consumeSelfShield: 0
+      special: 4
+      specialCount: 0
+      splitPoolLimit: 0
+      primalManaRestoreCost: 0
+      chargeReducedByCapacitor: 0
+      chargeUsesLastDie: 0
+      primalManaRequired: 0
+      primalManaCost: 0
+      consumeAllPrimalMana: 0
+      primalManaGain: 0
+      primalManaGainFromDie: 0
+      primalManaLowDieBonus: 0
+      primalManaGainBeforeEffects: 0
+      primalManaRepeatThreshold: 0
+      primalManaRepeatCost: 0
+      primalManaRepeatDelay: 0.3
+      primalManaDualEffectThreshold: 0
+      capacitorGain: 0
+      capacitorSpendThreshold: 0
+      capacitorMaxSpend: 0
+      consumeAllCapacitor: 0
+      capacitorRefundPercent: 0
+      effects:
+      - type: 24
+        damageType: 0
+        multiplier: 1
+        fixedValue: 0
+        useActualResult: 0
+        value: 0
+        secondaryValue: 0
+        hitCount: 1
+        duration: 1
+        charges: 3
+        durationType: 1
+        skillSlot: -1
+        statusIcon: {fileID: 0}
+        customVfxName: 
+        visualEffect:
+          prefab: {fileID: 0}
+          placement: 0
+          scale: 1
+          lifetime: 2
+          offset: {x: 0, y: 0}
+          rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
+        multiplierPerDie: 0
+        fixedPerDie: 0
+        valuePerDieDivisor: 0
+        chance: 100
+        chancePerDie: 0
+        minDie: 0
+        statSource: 0
+        targetScope: 1
+        splashAdjacentPercent: 0
+        bonusPercentPerTargetBleed: 0
+        matchedHitCount: 0
+        matchedArmorIgnorePercent: 0
+        focusOnlyThisSkill: 0
+        targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
+        fullHealthDamageBonusPercent: 0
+        belowHalfHealthDamageBonusPercent: 0
+        armorIgnorePercent: 0
+        splashUsesActualDamage: 0
+        splashAllPercent: 0
+        prophecyPageScaling: 0
+        depletedMentalBonusPercent: 0
+        primalManaScaling: 0
+        spentPrimalManaScaling: 0
+        spentPrimalManaBonusThreshold: 0
+        spentPrimalManaDamageBonusPercent: 0
+        splashOtherEnemiesPercent: 0
+        loneTargetDamageBonusPercent: 0
+        additionalSpellPowerMultiplier: 0
+        capacitorScaling: 0
+        spentCapacitorScaling: 0
+        damageBonusPercentPerSpentCapacitor: 0
+        minSpentCapacitor: 0
+        minCurrentCapacitor: 0
+        belowQuarterHealthDamageBonusPercent: 0
+        noAdjacentFinalDamageBonusPercent: 0
+        spentManaBonusIsFinalDamage: 0
+      - type: 22
+        damageType: 0
+        multiplier: 1
+        fixedValue: 0
+        useActualResult: 0
+        value: 100
+        secondaryValue: 0
+        hitCount: 1
+        duration: 1
+        charges: 3
+        durationType: 1
+        skillSlot: -1
+        statusIcon: {fileID: 0}
+        customVfxName: 
+        visualEffect:
+          prefab: {fileID: 0}
+          placement: 0
+          scale: 1
+          lifetime: 2
+          offset: {x: 0, y: 0}
+          rotation: {x: 0, y: 0, z: 0}
+          preservePrefabMaterials: 0
+        multiplierPerDie: 0
+        fixedPerDie: 0
+        valuePerDieDivisor: 0
+        chance: 100
+        chancePerDie: 0
+        minDie: 0
+        statSource: 0
+        targetScope: 1
+        splashAdjacentPercent: 0
+        bonusPercentPerTargetBleed: 0
+        matchedHitCount: 0
+        matchedArmorIgnorePercent: 0
+        focusOnlyThisSkill: 0
+        targetMissingHealthPercent: 0
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
@@ -2276,6 +2301,7 @@ MonoBehaviour:
         matchedArmorIgnorePercent: 0
         focusOnlyThisSkill: 0
         targetMissingHealthPercent: 30
+        selfMissingHealthPercent: 0
         fullHealthDamageBonusPercent: 0
         belowHalfHealthDamageBonusPercent: 0
         armorIgnorePercent: 0
